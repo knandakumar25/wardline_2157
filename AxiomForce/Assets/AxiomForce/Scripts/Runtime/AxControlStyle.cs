@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace AxiomForce
 {
-    /// <summary>Draws an authored the original style box or nine patch and follows the local uGUI selection state.</summary>
+    /// <summary>Draws the authored style box or nine patch and follows the local uGUI selection state.</summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class AxControlStyle : MaskableGraphic, IPointerEnterHandler, IPointerExitHandler,
         IPointerDownHandler, IPointerUpHandler, ISelectHandler, IDeselectHandler
@@ -38,6 +38,9 @@ namespace AxiomForce
         /// <summary>Secondary caption animated by the CyberButton skin.</summary>
         public TMP_Text IndexCaption;
 
+        /// <summary>Shows the highlight texture on an unavailable control that still accepts navigation focus.</summary>
+        internal bool HighlightDisabledSelection { private get; set; }
+
         private Selectable _button;
         private bool _pointer, _selected, _down;
         private int _state;
@@ -50,7 +53,13 @@ namespace AxiomForce
         public override Texture mainTexture => Current.Texture != null ? Current.Texture : base.mainTexture;
 
         /// <summary>The style resource for the active interaction state.</summary>
-        private Skin Current => _state switch { 1 => Hover, 2 => Pressed, 3 => Disabled, _ => Normal };
+        private Skin Current => _state switch
+        {
+            1 => Hover,
+            2 => Pressed,
+            3 => _selected && HighlightDisabledSelection ? Hover : Disabled,
+            _ => Normal
+        };
 
         /// <summary>Looks up the local control and refreshes after reactivation.</summary>
         protected override void OnEnable()
@@ -109,9 +118,18 @@ namespace AxiomForce
             if (data.button == PointerEventData.InputButton.Left) { _down = false; UpdateState(); }
         }
         /// <summary>Highlights the selected control for keyboard and controller navigation.</summary>
-        public void OnSelect(BaseEventData data) { _selected = true; UpdateState(); SetVerticesDirty(); }
+        public void OnSelect(BaseEventData data) => SetSelected(true);
         /// <summary>Clears keyboard selection while preserving a pointer hover.</summary>
-        public void OnDeselect(BaseEventData data) { _selected = false; _down = false; UpdateState(); SetVerticesDirty(); }
+        public void OnDeselect(BaseEventData data) { _down = false; SetSelected(false); }
+
+        /// <summary>Refreshes selection even when a disabled control keeps its caption and animation state.</summary>
+        private void SetSelected(bool selected)
+        {
+            _selected = selected;
+            UpdateState();
+            SetVerticesDirty();
+            if (_state == 3 && HighlightDisabledSelection) SetMaterialDirty();
+        }
 
         /// <summary>
         /// Runs the per-frame state check of <see cref="LateUpdate"/> now. Parity captures step many the original ticks

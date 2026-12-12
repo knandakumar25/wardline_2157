@@ -17,6 +17,8 @@ A 2D cyber-action platformer with a twelve-mission campaign and a top-down open 
 ## Run
 
 - Open with `unity open AxiomForce` or from Unity Hub, then run the `Boot` scene.
+- Use the D-pad or arrow keys to move through the main menu. Play and Squad Roster show the selection highlight while signed out. Sign in or play as a guest to open either option.
+- While signed out, move right from Play to reach Epic Account and left to return to Play.
 - **With the Epic plugin and its settings** (`AxiomForce/Packages/com.playeveryware.eos/` and `AxiomForce/Assets/StreamingAssets/EOS/`, both local and kept out of Git), see "Sign-in and saves" below.
 - **Without them**, the game uses the accounts service, as follows.
 - The account service needs the accounts stack. Set `AXIOM_API_BASE_URL` (including `/api`) to use another endpoint.

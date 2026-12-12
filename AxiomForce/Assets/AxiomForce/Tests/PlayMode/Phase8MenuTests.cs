@@ -9,6 +9,8 @@ using NUnit.Framework;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -157,6 +159,81 @@ namespace AxiomForce.Tests
             FindButton("ButtonContainer/Play").onClick.Invoke();
             yield return null;
             Assert.That(Screen().Node("NewGamePopup").gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>Checks that real menu input visibly selects both signed-out rows while submit remains gated.</summary>
+        [UnityTest]
+        public IEnumerator SignedOutGamepadFocusIsVisibleOnRosterAndPlay()
+        {
+            var pad = InputSystem.AddDevice<Gamepad>();
+            try
+            {
+                Screen().Focus(FindButton("ButtonContainer/Instructions"));
+                var roster = FindButton("ButtonContainer/Roster");
+                var play = FindButton("ButtonContainer/Play");
+                foreach (var button in new[] { roster, play })
+                {
+                    yield return TapGamepad(pad, GamepadButton.DpadUp);
+
+                    var style = button.GetComponent<AxControlStyle>();
+                    Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(button.gameObject));
+                    Assert.That(button.interactable, Is.False);
+                    Assert.That(style.Hover.Texture, Is.Not.SameAs(style.Disabled.Texture));
+                    Assert.That(style.mainTexture, Is.SameAs(style.Hover.Texture), button.name + " shows its selection");
+
+                    yield return TapGamepad(pad, GamepadButton.South);
+                    Assert.That(FrontEndHost.Instance!.CurrentScreenId, Is.EqualTo("main_menu"));
+                    Assert.That(Screen().Node("NewGamePopup").gameObject.activeSelf, Is.False);
+                }
+
+                var rosterStyle = roster.GetComponent<AxControlStyle>();
+                Assert.That(rosterStyle.mainTexture, Is.SameAs(rosterStyle.Disabled.Texture));
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(pad);
+            }
+        }
+
+        /// <summary>Checks reciprocal D-pad focus between Play and sign-in, including return from the second account action.</summary>
+        [UnityTest]
+        public IEnumerator SignedOutGamepadMovesBetweenPlayAndSignIn()
+        {
+            var play = FindButton("ButtonContainer/Play");
+            var signIn = FindButton(Profile + "BrowserSignInUI/AUTH_LOGIN");
+            var secondAccountAction = FindButton(Profile + "BrowserSignInUI/AUTH_SIGNUP");
+            Assert.That(play.interactable, Is.False);
+            Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(play.gameObject));
+
+            var pad = InputSystem.AddDevice<Gamepad>();
+            try
+            {
+                yield return TapGamepad(pad, GamepadButton.DpadRight);
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(signIn.gameObject));
+
+                yield return TapGamepad(pad, GamepadButton.DpadLeft);
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(play.gameObject));
+
+                yield return TapGamepad(pad, GamepadButton.DpadRight);
+                yield return TapGamepad(pad, GamepadButton.DpadRight);
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(secondAccountAction.gameObject));
+
+                yield return TapGamepad(pad, GamepadButton.DpadLeft);
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(signIn.gameObject));
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(pad);
+            }
+        }
+
+        /// <summary>Queues one press and release on separate frames so the menu host consumes both states.</summary>
+        private static IEnumerator TapGamepad(Gamepad pad, GamepadButton button)
+        {
+            InputSystem.QueueStateEvent(pad, new GamepadState(button));
+            yield return null;
+            InputSystem.QueueStateEvent(pad, new GamepadState());
+            yield return null;
         }
 
         /// <summary>Signs the fixture in through the synthetic browser flow and waits until the account and its saves are ready.</summary>

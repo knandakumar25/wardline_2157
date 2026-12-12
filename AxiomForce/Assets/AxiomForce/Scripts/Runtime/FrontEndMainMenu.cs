@@ -53,13 +53,16 @@ namespace AxiomForce
             _lastGeneration = SessionManager.Instance?.AccountGeneration ?? -1;
             UISoundManager.AutoWireButtons(transform, customButtonsClickTwice: true);
 
-            _play = WirePrimary("Play", () => { if (AccountReady) Open("NewGamePopup", Actions + "ConfirmButton", animate: true); });
+            _play = WirePrimary("Play", () => { if (AccountReady) Open("NewGamePopup", Actions + "ConfirmButton", animate: true); },
+                highlightDisabledSelection: true);
             _continue = WirePrimary("ContinueButton", _account.OpenHistory);
-            _roster = WirePrimary("Roster", () => { if (AccountReady) _screen.Host.Load("app://scenes/main_menu/character_selection.scene"); });
+            _roster = WirePrimary("Roster", () => { if (AccountReady) _screen.Host.Load("app://scenes/main_menu/character_selection.scene"); },
+                highlightDisabledSelection: true);
             var instructions = WirePrimary("Instructions", () => Open("InstructionsPopup", Box + "CloseButton"));
             var settings = WirePrimary("Settings", _settings.OpenSettings);
             var quit = WirePrimary("QuitButton", () => Open("QuitPopup", Actions + "NoButton"));
             _screen.SetVerticalColumn(_play, _continue, _roster, instructions, settings, quit);
+            _screen.SetHorizontalPair(_play, _account.SignInButton);
             Wire("QuitPopup" + Actions + "YesButton", Application.Quit);
             Wire("QuitPopup" + Actions + "NoButton", Close);
             Wire("InstructionsPopup" + Box + "CloseButton", Close);
@@ -112,12 +115,18 @@ namespace AxiomForce
             return button;
         }
 
-        /// <summary>Preserves the native ControlsButton cue played during the transition from each primary action.</summary>
-        private Button WirePrimary(string name, Action clicked) => Wire(Primary + name, () =>
+        /// <summary>Wires a primary action's cue and optionally highlights the row while it is gated and selected.</summary>
+        private Button WirePrimary(string name, Action clicked, bool highlightDisabledSelection = false)
         {
-            PlayPopupResetCue();
-            clicked();
-        });
+            var button = Wire(Primary + name, () =>
+            {
+                PlayPopupResetCue();
+                clicked();
+            });
+            if (highlightDisabledSelection && button != null && button.TryGetComponent(out AxControlStyle style))
+                style.HighlightDisabledSelection = true;
+            return button;
+        }
 
         /// <summary>Plays the transient focus cue without routing input to the hidden settings subtree.</summary>
         private static void PlayPopupResetCue() => UISoundManager.Instance?.PlayHoverSound();

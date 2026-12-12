@@ -42,6 +42,9 @@ namespace AxiomForce
         /// <summary>True while a confirmation or list read is running for the visible account.</summary>
         internal bool ActionBusy => _pending != null;
 
+        /// <summary>The first sign-in action, shown as Epic Account when Epic services are active.</summary>
+        internal Button SignInButton => _login;
+
         /// <summary>Wires authored panels and creates the account frame supplied by the original reference's script.</summary>
         internal void Initialize(FrontEndMainMenu menu)
         {

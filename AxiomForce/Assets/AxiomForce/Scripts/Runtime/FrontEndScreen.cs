@@ -18,6 +18,7 @@ namespace AxiomForce
         private float _repeatAt;
         private MoveDirection _previousMove;
         private Selectable?[] _verticalColumn = Array.Empty<Selectable?>();
+        private (Selectable? Left, Selectable? Right) _horizontalPair;
         private readonly HashSet<Selectable> _disabledFocus = new();
 
         /// <summary>The canvas and route owner for this instance.</summary>
@@ -38,6 +39,9 @@ namespace AxiomForce
 
         /// <summary>Registers the authored column whose disabled CyberButtons retain keyboard and controller focus.</summary>
         internal void SetVerticalColumn(params Selectable?[] controls) => _verticalColumn = controls;
+
+        /// <summary>Links two controls for reciprocal Left and Right navigation when both can receive focus.</summary>
+        internal void SetHorizontalPair(Selectable? left, Selectable? right) => _horizontalPair = (left, right);
 
         /// <summary>
         /// Lets a control keep focus while disabled, as the original's <c>GrabFocus</c> does on a disabled button: it shows the
@@ -146,7 +150,7 @@ namespace AxiomForce
             if (!fresh && Time.unscaledTime < _repeatAt) return;
             _repeatAt = Time.unscaledTime + (fresh ? .4f : .1f);
             _previousMove = direction;
-            if (dropdown == null && MoveInColumn(selected, direction, scope)) return;
+            if (dropdown == null && (MoveInColumn(selected, direction, scope) || MoveAcrossPair(selected, direction, scope))) return;
             var move = new AxisEventData(events) { moveDir = direction, moveVector = new Vector2(x, y) };
             ExecuteEvents.Execute(selected.gameObject, move, ExecuteEvents.moveHandler);
             if (dropdown != null) return;
@@ -168,6 +172,20 @@ namespace AxiomForce
                 return true;
             }
             return false;
+        }
+
+        /// <summary>Follows an explicit horizontal neighbor before Unity searches by position.</summary>
+        private bool MoveAcrossPair(Selectable selected, MoveDirection direction, Transform scope)
+        {
+            var next = direction switch
+            {
+                MoveDirection.Right when selected == _horizontalPair.Left => _horizontalPair.Right,
+                MoveDirection.Left when selected == _horizontalPair.Right => _horizontalPair.Left,
+                _ => null
+            };
+            if (!CanFocus(next, scope)) return false;
+            Focus(next);
+            return true;
         }
 
         /// <summary>Finds the current dropdown that owns its temporary list and outside-click blocker.</summary>

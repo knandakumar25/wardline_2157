@@ -43,7 +43,9 @@ namespace AxiomForce
         internal static int BuildIndex(string target)
         {
             if (string.IsNullOrEmpty(target)) return -1;
-            bool sourcePath = target == WorldCatalog.Scene;
+            bool sourcePath = target == WorldCatalog.Scene
+                || target.StartsWith("app://scenes/ui/", StringComparison.Ordinal)
+                || target.StartsWith("app://scenes/cutscenes/", StringComparison.Ordinal);
             for (int i = 1; !sourcePath && i <= LevelCatalog.Count; i++)
                 sourcePath = target == LevelCatalog.ScenePath(i);
             int result = -1;

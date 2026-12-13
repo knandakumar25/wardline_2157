@@ -39,7 +39,13 @@ namespace AxiomForce
 
         public void Forget(string id) => _seen.Remove(id);
 
-        private void Update() => Step(Time.unscaledDeltaTime);
+        /// <summary>Advances speech and ducks the mission score only while audible speech is playing.</summary>
+        private void Update()
+        {
+            Step(Time.unscaledDeltaTime);
+            if (Mission != null)
+                WardlineScore.SetDialogue(Mission, !Mission.SpeechSuspended && _player?.Playing == true);
+        }
 
         public void Step(float delta)
         {
@@ -92,8 +98,10 @@ namespace AxiomForce
             }
         }
 
+        /// <summary>Clears pending speech and immediately releases score attenuation.</summary>
         public void Cancel()
         {
+            if (Mission != null) WardlineScore.SetDialogue(Mission, false);
             foreach (var cue in _pending) _seen.Remove(cue.Id);
             _pending.Clear();
             _current = null;

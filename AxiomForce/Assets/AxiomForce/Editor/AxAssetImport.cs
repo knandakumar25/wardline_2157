@@ -126,7 +126,8 @@ namespace AxiomForce.Editor
         {
             long bytes = new System.IO.FileInfo(assetPath).Length;
             bool isWav = assetPath.EndsWith(".wav", StringComparison.OrdinalIgnoreCase);
-            bool streams = bytes > StreamingThresholdBytes;
+            bool wardlineScore = assetPath.Contains("/assets/music/wardline/", StringComparison.Ordinal);
+            bool streams = wardlineScore || bytes > StreamingThresholdBytes;
 
             importer.forceToMono = false;
             importer.ambisonic = false;
@@ -136,7 +137,7 @@ namespace AxiomForce.Editor
             s.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate;
             s.loadType = streams ? AudioClipLoadType.Streaming : AudioClipLoadType.CompressedInMemory;
             s.compressionFormat = isWav ? AudioCompressionFormat.PCM : AudioCompressionFormat.Vorbis;
-            s.quality = 1f;
+            s.quality = wardlineScore ? 0.65f : 1f;
             s.preloadAudioData = !streams;
             importer.defaultSampleSettings = s;
         }

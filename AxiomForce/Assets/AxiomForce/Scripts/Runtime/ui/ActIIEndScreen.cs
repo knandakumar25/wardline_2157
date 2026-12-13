@@ -32,8 +32,15 @@ namespace AxiomForce
         private bool _navigating;
         private bool _built;
 
-        /// <summary>Builds the UI on the first frame (mirrors the original's <c>_Ready</c>).</summary>
-        private void Start() => EnsureBuilt();
+        /// <summary>Builds the debrief and starts the act-card score.</summary>
+        private void Start()
+        {
+            EnsureBuilt();
+            WardlineScore.Play(WardlineScore.ActCard, this);
+        }
+
+        /// <summary>Releases the debrief score when leaving the act-card scene.</summary>
+        private void OnDestroy() => WardlineScore.Release(this);
 
         /// <summary>Builds the UI once. Public so the parity harness, which ticks without Unity frames, can build it directly.</summary>
         public void EnsureBuilt()
@@ -95,7 +102,7 @@ namespace AxiomForce
             if (_navigating) return;
             _navigating = true;
             LevelSelectRequested?.Invoke();
-            if (AutoNavigate) FrontEndHost.Open("level_selection");
+            if (AutoNavigate) FrontEndHost.Open("app://scenes/main_menu/level_selection.scene");
         }
 
         /// <summary>Handles the main-menu button.</summary>
@@ -104,7 +111,7 @@ namespace AxiomForce
             if (_navigating) return;
             _navigating = true;
             MainMenuRequested?.Invoke();
-            if (AutoNavigate) FrontEndHost.Open("main_menu");
+            if (AutoNavigate) FrontEndHost.Open("app://scenes/main_menu/main_menu.scene");
         }
     }
 }

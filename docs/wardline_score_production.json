@@ -1,0 +1,1001 @@
+{
+  "tracks": [
+    {
+      "cue_id": "mission-01",
+      "title": "Ghost in the Gridlock",
+      "generation": {
+        "timesignature": "4",
+        "lyrics": "[Instrumental]",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "keyscale": "D minor",
+        "output_format": "wav16",
+        "shift": 3,
+        "caption": "Original instrumental cyberpunk action-platformer score, swung neon breakbeat, hard snare ghost notes, rubber sub bass and rain-bright FM plucks. A D-F-E-A four-note figure, short short long short, passes from pluck to bass. Start on the groove, repeat eight-bar phrases, return to opening harmony and drums for an unbroken loop. No voices, fade, big intro or final crash.",
+        "seed": 2157101,
+        "inference_steps": 8,
+        "duration": 116,
+        "bpm": 136,
+        "guidance_scale": 1
+      },
+      "job_id": "8537a734fe15eb0d",
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 100.678229,
+      "source_sha256": "642b12851bc197ad17f81c97aee277de85a4e628af5ddce1abbf0a70d46d6c30",
+      "duration_seconds": 100.588229,
+      "target_lufs": -29.0,
+      "integrated_lufs": -29.0,
+      "true_peak_dbtp": -15.2,
+      "master_gain_db": -15.7,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.0018312539905309677,
+      "sha256": "346e08b8c956a2c81083c652e7d1b1da198005ba5b4668f26765b82edd78fe24",
+      "source_ogg_bytes": 2026736
+    },
+    {
+      "cue_id": "mission-02",
+      "title": "The Concrete Wildfire",
+      "job_id": "c331f13ae6f049ee",
+      "generation": {
+        "caption": "Instrumental industrial breakbeat, shuffling syncopated kicks and iron plate snares, grinding broken bass and detuned warning synths. D-F-E-A short short long short on muted oscillators between snare phrases. Start on the groove, repeat eight-bar phrases, return to opening harmony and drums for an unbroken loop. No voices, fade, big intro or final crash.",
+        "bpm": 142,
+        "duration": 116,
+        "seed": 2157102,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 104.878729,
+      "source_sha256": "28c971b1645e442d8cba167584eef63ef4e72f581f5af932a436ffcd4ce12cfe",
+      "duration_seconds": 104.788729,
+      "target_lufs": -29.0,
+      "integrated_lufs": -29.1,
+      "true_peak_dbtp": -13.3,
+      "master_gain_db": -13.9,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.0005213990807533264,
+      "sha256": "ed6e8998748eeec00969fbe5c9a3d62de2818c25eb4ca8f710220228598ec44f",
+      "source_ogg_bytes": 1912430
+    },
+    {
+      "cue_id": "mission-03",
+      "title": "Neon Rust and Data Dust",
+      "job_id": "0498cda0564759a5",
+      "generation": {
+        "caption": "Instrumental rusted electro breakbeat, rail-joint clicks and close drum breaks, crushed electric bass and glass arpeggios. A short-short-long-short G-B-flat-A-D figure loops across the stereo field. Start on the groove, repeat eight-bar phrases, return to opening harmony and drums for an unbroken loop. No voices, fade, big intro or final crash.",
+        "bpm": 148,
+        "duration": 116,
+        "seed": 2157103,
+        "keyscale": "G minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 107.117021,
+      "source_sha256": "71a9d3ac6bccb77d7eca7bd1f0cfe59e4c3b56c9d620d93a9e7f588d9b3a8409",
+      "duration_seconds": 107.027021,
+      "target_lufs": -29.0,
+      "integrated_lufs": -29.0,
+      "true_peak_dbtp": -16.6,
+      "master_gain_db": -17.3,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.002260252833366394,
+      "sha256": "c8f6afbe75c8e3cc5bde01c96e4f886ebeb5119a02faa5bedddf162be9c6c66f",
+      "source_ogg_bytes": 2120489
+    },
+    {
+      "cue_id": "mission-04",
+      "title": "Shattered Aegis",
+      "job_id": "9715cb9bfe6ce676",
+      "generation": {
+        "caption": "Instrumental industrial boss breakbeat, heavy floor toms, distorted gated bass and broken synth-brass chords. D-F-E-A short short long short rings on a hollow iron bell while tight drum cuts keep the pulse moving. Start on the groove, repeat eight-bar phrases, return to opening harmony and drums for an unbroken loop. No voices, fade, big intro or final crash.",
+        "bpm": 132,
+        "duration": 116,
+        "seed": 2157104,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 103.726354,
+      "source_sha256": "befc51b8ec04c3a92b239e5f165ebbef8fe5e9798f0a4aed3284488b73dc64e0",
+      "duration_seconds": 103.636354,
+      "target_lufs": -29.0,
+      "integrated_lufs": -28.9,
+      "true_peak_dbtp": -13.4,
+      "master_gain_db": -13.9,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.0009864568710327148,
+      "sha256": "2e33b9bdffcf4fd0053b6174a21431ac98a3bd35035abc8b7fc7c5b927de8263",
+      "source_ogg_bytes": 2185359
+    },
+    {
+      "cue_id": "mission-05",
+      "title": "Names Without Numbers",
+      "job_id": "4ad24fff5e51fe9c",
+      "generation": {
+        "caption": "Instrumental dark electro infiltration score. Vented machine grooves, close mechanical ticks, narrow analog bass and uneasy detuned square notes. D-F-E-A short short long short appears in the low register, with space around each note. Start on the groove, repeat eight-bar phrases, return to opening harmony and drums for an unbroken loop. No voices, fade, big intro or final crash.",
+        "bpm": 114,
+        "duration": 116,
+        "seed": 2157105,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 103.247896,
+      "source_sha256": "90d8dfd766a10c9601be13bcf9174b6c2abc979d377b5d00462712ff764ea226",
+      "duration_seconds": 103.157896,
+      "target_lufs": -29.0,
+      "integrated_lufs": -29.0,
+      "true_peak_dbtp": -10.6,
+      "master_gain_db": -10.9,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.0053311921656131744,
+      "sha256": "298f9a8b65e2c310341f52b73a04278ac81bf6f43b6f23f5b404895bc4991d02",
+      "source_ogg_bytes": 1812132
+    },
+    {
+      "cue_id": "mission-06",
+      "title": "Cyber-Grave Labs",
+      "job_id": "ecdd5081679852e8",
+      "generation": {
+        "caption": "Instrumental machinery techno for salvage laboratories, damp hydraulic thumps, granular breathing filters, short circuit glitches and submerged bass. F-A-flat-G-C short short long short on a brittle resonator above the rhythm. Start on the groove, repeat eight-bar phrases, return to opening harmony and drums for an unbroken loop. No voices, fade, big intro or final crash.",
+        "bpm": 126,
+        "duration": 116,
+        "seed": 2157106,
+        "keyscale": "F minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 104.851896,
+      "source_sha256": "5f134e626950678aa059139da88aaba2fb90326c97f526d37103eebfb0a9e9cd",
+      "duration_seconds": 104.761896,
+      "target_lufs": -29.0,
+      "integrated_lufs": -29.0,
+      "true_peak_dbtp": -13.2,
+      "master_gain_db": -13.9,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.00042811024468392134,
+      "sha256": "c033fa5c1cad7bf52ce9f0c0afac4f72e354a22225decd07e197b81cd551f884",
+      "source_ogg_bytes": 1461787
+    },
+    {
+      "cue_id": "mission-07",
+      "title": "The Foundry Forge",
+      "job_id": "c9d8472cabf3a877",
+      "generation": {
+        "caption": "Instrumental dark industrial electro, pneumatic metal strikes, tuned hammer patterns and hard saw-bass octaves. D-F-E-A short short long short on low synth brass, answered by pitched steel, with a dense urgent half-time feel. Start on the groove, repeat eight-bar phrases, return to opening harmony and drums for an unbroken loop. No voices, fade, big intro or final crash.",
+        "bpm": 140,
+        "duration": 116,
+        "seed": 2157107,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 3.0,
+      "source_end_seconds": 107.611437,
+      "source_sha256": "4ec4fdb2ad3cecf66ea042ef58f7b6207fc5f8d9b9dbb1238e3c99d075fc354c",
+      "duration_seconds": 104.571438,
+      "target_lufs": -29.0,
+      "integrated_lufs": -29.0,
+      "true_peak_dbtp": -15.3,
+      "master_gain_db": -15.9,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 8.919338142732158E-05,
+      "sha256": "bea068d0aedfe7b499aaca593b42f4c04bd2ec59d7cc47a52a5c9ba8546f216e",
+      "source_ogg_bytes": 2235615
+    },
+    {
+      "cue_id": "mission-08",
+      "title": "Stratos Docks",
+      "job_id": "b0593537b35fa648",
+      "generation": {
+        "caption": "Instrumental electronic-orchestral score for exposed freight platforms, an open string ostinato and suspended horn notes over uneven crate percussion, stuttering drums and shifting sub bass. A-C-B-E short short long short on a lonely sonar lead across the wide mix. Start on the groove, repeat eight-bar phrases, return to opening harmony and drums for an unbroken loop. No voices, fade, big intro or final crash.",
+        "bpm": 128,
+        "duration": 116,
+        "seed": 2157108,
+        "keyscale": "A minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 110.715,
+      "source_sha256": "c8b9093556b83f08ecca7d8fe97af7f57f5d83d75d386fc538826f98cdae91cb",
+      "duration_seconds": 110.625,
+      "target_lufs": -29.0,
+      "integrated_lufs": -28.9,
+      "true_peak_dbtp": -10.4,
+      "master_gain_db": -10.6,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.000556696206331253,
+      "sha256": "cef44e981e00889fb98de7108f221f6dbb10e5fffe89680103d8db52050b8c71",
+      "source_ogg_bytes": 2082257
+    },
+    {
+      "cue_id": "mission-09",
+      "title": "Spire Outer Hull",
+      "job_id": "4e161623c79d113c",
+      "generation": {
+        "caption": "Instrumental wide electronic-orchestral action, arcing string harmonics and running sequencer octaves above spare cinematic drums. D-F-E-A short short long short in high tremolo strings with an open stereo sound and a clear rhythmic center. Start on the groove, repeat eight-bar phrases, return to opening harmony and drums for an unbroken loop. No voices, fade, big intro or final crash.",
+        "bpm": 134,
+        "duration": 116,
+        "seed": 2157109,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 107.552688,
+      "source_sha256": "e68e51ee82220574f3139c29b72b97f491a9cb4e8f0ad3aefbc80b23b6f0234b",
+      "duration_seconds": 107.462688,
+      "target_lufs": -29.0,
+      "integrated_lufs": -29.0,
+      "true_peak_dbtp": -15.2,
+      "master_gain_db": -15.5,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.000935237854719162,
+      "sha256": "e9dd428108f71cfe3e64b920bb1baaddc8d438d2f4eb5b72774768f0908346ba",
+      "source_ogg_bytes": 2197357
+    },
+    {
+      "cue_id": "mission-10",
+      "title": "The Cyber-Nexus",
+      "job_id": "d4713f163a24d465",
+      "generation": {
+        "caption": "Instrumental electronic-orchestral action score, contrapuntal electronic pulses, granular glass counterlines, wide string ostinato and kinetic low drums. E-G-F-sharp-B short short long short answered by clipped synth chords. Start on the groove, repeat eight-bar phrases, return to opening harmony and drums for an unbroken loop. No voices, fade, big intro or final crash.",
+        "bpm": 138,
+        "duration": 116,
+        "seed": 2157110,
+        "keyscale": "E minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 100.959563,
+      "source_sha256": "25ca6e6eb79dbf84fa1848ecb5aec22f0a6d8ec2f198b3b81fdea351e69c4394",
+      "duration_seconds": 100.869563,
+      "target_lufs": -29.0,
+      "integrated_lufs": -29.0,
+      "true_peak_dbtp": -14.1,
+      "master_gain_db": -14.2,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.00037050771061331034,
+      "sha256": "1123b2a22515d230c5ee977cbf6fe816517d0b58665fce313ffb42679f0a609e",
+      "source_ogg_bytes": 2108928
+    },
+    {
+      "cue_id": "mission-11",
+      "title": "The Apex Bastion",
+      "job_id": "dae64ccffe93b297",
+      "generation": {
+        "caption": "Instrumental electronic-orchestral siege music, broad stopped horns, narrow glitch percussion, steady gated analog bass and sharp spiccato strings. D-F-E-A short short long short, both in the horn melody and as a clipped arpeggio. Start on the groove, repeat eight-bar phrases, return to opening harmony and drums for an unbroken loop. No voices, fade, big intro or final crash.",
+        "bpm": 130,
+        "duration": 124,
+        "seed": 2157111,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 103.474625,
+      "source_sha256": "7c22e3d703474fd73cda5e0673d627defa7bbbd988e44f72b930db9d039a0527",
+      "duration_seconds": 103.384625,
+      "target_lufs": -29.0,
+      "integrated_lufs": -28.9,
+      "true_peak_dbtp": -14.2,
+      "master_gain_db": -15.5,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.003675602376461029,
+      "sha256": "0dfda5a3efc5012a9341e2fdd5d680b44b679839a59bdd67058a425778d23a82",
+      "source_ogg_bytes": 2289679
+    },
+    {
+      "cue_id": "mission-12",
+      "title": "Judgment Day",
+      "job_id": "8868ccb8b23f8641",
+      "generation": {
+        "caption": "Original instrumental electronic-orchestral finale. Polyrhythmic battery and glass synth arpeggios under virtuosic strings and dark wide brass chords. D-F-E-A short short long short becomes a full unison counter to the fast percussion. Start on the groove, repeat eight-bar phrases, return to opening harmony and drums for an unbroken loop. No voices, fade, big intro or final crash.",
+        "bpm": 144,
+        "duration": 116,
+        "seed": 2157112,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 106.756667,
+      "source_sha256": "bef561cb4d814c3dee2881ae676e2db1e5e21cdf0d4af0b824ad47a3ddae00a0",
+      "duration_seconds": 106.666667,
+      "target_lufs": -29.0,
+      "integrated_lufs": -29.0,
+      "true_peak_dbtp": -14.6,
+      "master_gain_db": -14.9,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.003029397688806057,
+      "sha256": "f9c620b5a63bd80656f53e99a0382723c162b06154a3d9d77b8ce497ad6c1c71",
+      "source_ogg_bytes": 2209835
+    },
+    {
+      "cue_id": "cinematic-act-1",
+      "title": "Street Signal",
+      "generation": {
+        "timesignature": "4",
+        "lyrics": "[Instrumental]",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "keyscale": "D minor",
+        "output_format": "wav16",
+        "shift": 3,
+        "caption": "Original sparse instrumental dialogue underscore for street-level cyberpunk resistance, understated glass felt piano and warm filtered pads. Slow D-F-E-A four-note signal, short short long short, mostly low and distant, center clear for speech. Stable opening and ending harmony, no vocals, drums, sharp attacks or final crash.",
+        "seed": 2157121,
+        "inference_steps": 8,
+        "duration": 76,
+        "bpm": 70,
+        "guidance_scale": 1
+      },
+      "job_id": "acbf48dc0cbd1cf7",
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 61.804292,
+      "source_sha256": "314d8b7d24ac479ca2eee2dd3b0be222e897d818d6ff16f1f9f1bdeb2946fe21",
+      "duration_seconds": 61.714292,
+      "target_lufs": -36.0,
+      "integrated_lufs": -35.9,
+      "true_peak_dbtp": -16.0,
+      "master_gain_db": -16.1,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.001026146113872528,
+      "sha256": "340c074b24c2f1d02730c628b0ed9bfc30f3d77ef2abf9155ae824ca50fca0f1",
+      "source_ogg_bytes": 1112756
+    },
+    {
+      "cue_id": "cinematic-act-2",
+      "title": "Below the Register",
+      "job_id": "c62605a8e6aa97b3",
+      "generation": {
+        "caption": "Instrumental dialogue underscore, uneasy dark synth swells and soft machine resonances, long static notes over a very low pedal. D-F-E-A short short long short appears only as a rounded shadow in the bass. Stable opening and ending harmony, center clear for speech. No voices, drums, sharp attacks or final crash.",
+        "bpm": 64,
+        "duration": 76,
+        "seed": 2157122,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 60.09,
+      "source_sha256": "28242a1002266da0cfe8c8cbd1c90af549ed763be28fcb93a7fa23b5cda36d27",
+      "duration_seconds": 60.0,
+      "target_lufs": -36.0,
+      "integrated_lufs": -36.0,
+      "true_peak_dbtp": -20.4,
+      "master_gain_db": -20.6,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.0007138429209589958,
+      "sha256": "b0a7d0e93e0d6f86237b79514363ac9fef2297110814f737e6258c647967d2ac",
+      "source_ogg_bytes": 967753
+    },
+    {
+      "cue_id": "cinematic-act-3",
+      "title": "Beneath the Skyglass",
+      "job_id": "1d0ee58552dd8d24",
+      "generation": {
+        "caption": "Instrumental dialogue underscore, open string harmonics and lonely high piano with soft low analog drones. Long breaths around the D-F-E-A short short long short sign in low strings; quiet orchestral width without crescendos. Stable opening and ending harmony, center clear for speech. No voices, drums, sharp attacks or final crash.",
+        "bpm": 68,
+        "duration": 76,
+        "seed": 2157123,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 63.619417,
+      "source_sha256": "ddd778e7babded69cd03707584e8bc6ae15888e1df50c9abac7c17645eaa62b5",
+      "duration_seconds": 63.529417,
+      "target_lufs": -36.0,
+      "integrated_lufs": -36.0,
+      "true_peak_dbtp": -18.1,
+      "master_gain_db": -18.3,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.0005854591727256775,
+      "sha256": "1211379f66cd0710b72cb36daf0efb2639bc2c553f9acf60e51607822ddd1c86",
+      "source_ogg_bytes": 1086298
+    },
+    {
+      "cue_id": "menu",
+      "title": "Wardline Signal",
+      "job_id": "0dcf2b27b3ae5ce4",
+      "generation": {
+        "caption": "Original subdued instrumental main menu theme. One D-F-E-A short short long short signal on soft glass electric keys, answered by a warm bass pedal and distant filtered drums. Four stable chords, repeating eight-bar phrases, immediate soft pulse, continuous dynamic level for loading and navigation. Seamless loop, no vocals or fade.",
+        "bpm": 86,
+        "duration": 78,
+        "seed": 2157131,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.8,
+      "source_end_seconds": 62.235354,
+      "source_sha256": "a7cb3fafb812a352b22eddf902216693166cb02c8cec223bf4f8495b2bc71ce0",
+      "duration_seconds": 61.395354,
+      "target_lufs": -29.0,
+      "integrated_lufs": -29.0,
+      "true_peak_dbtp": -10.5,
+      "master_gain_db": -10.6,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.00023593171499669552,
+      "sha256": "73f16aa9aeeeaf8d7b3f7a149c37f80e022f560ed128072fe74e0e5202210b08",
+      "source_ogg_bytes": 1156156
+    },
+    {
+      "cue_id": "exploration",
+      "title": "Rain Between Buildings",
+      "job_id": "281ed28950d19478",
+      "generation": {
+        "caption": "Instrumental street exploration score, warm restrained trip-hop rim clicks, brushed cymbals, sub bass and slow rainy chords. G-B-flat-A-D short short long short on a distant glass lead. Immediate relaxed groove, same opening and ending harmony, continuous loop, no voices.",
+        "bpm": 92,
+        "duration": 78,
+        "seed": 2157132,
+        "keyscale": "G minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 60.09,
+      "source_sha256": "f3d62f5da272ecc058832b6c08519fae29538d3078d312f8e2dddef4b41f80f4",
+      "duration_seconds": 60.0,
+      "target_lufs": -29.0,
+      "integrated_lufs": -29.0,
+      "true_peak_dbtp": -14.1,
+      "master_gain_db": -14.3,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.0014759600162506104,
+      "sha256": "8864fae38bfc5c6fccba3d6c7ab91c96ba7a9b18f431a020016c7a71041a3c24",
+      "source_ogg_bytes": 1096522
+    },
+    {
+      "cue_id": "side-operation",
+      "title": "Back Channel",
+      "job_id": "7de44247e0eefc5b",
+      "generation": {
+        "caption": "Instrumental side-operation groove, clipped drums with reedy analog bass and tucked-in metallic percussion, tactical rather than bombastic. D-F-E-A short short long short on an FM gate; return to the opening drum groove for a continuous loop, no vocals or fade.",
+        "bpm": 120,
+        "duration": 78,
+        "seed": 2157133,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 60.09,
+      "source_sha256": "7f7492c434ae1bb4847b962ff04df3ff87189775381530bb52f900f57a60b6e4",
+      "duration_seconds": 60.0,
+      "target_lufs": -29.0,
+      "integrated_lufs": -28.9,
+      "true_peak_dbtp": -15.0,
+      "master_gain_db": -15.5,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.0020939968526363373,
+      "sha256": "301574177a96552d5fdb9baa3b4ce8178c4327018f34c0caec8ec9017cacc8b1",
+      "source_ogg_bytes": 842666
+    },
+    {
+      "cue_id": "results",
+      "title": "After Contact",
+      "job_id": "6611aec9fc0496d9",
+      "generation": {
+        "caption": "Instrumental results-screen background underneath a separate fanfare. Sparse warm Rhodes, soft bass and gentle syncopated percussion, low mids left open. D-F-E-A short short long short as a quiet reply, no lead brass or prominent melody. Seamless loop, no voices or fade.",
+        "bpm": 86,
+        "duration": 75,
+        "seed": 2157134,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 61.485354,
+      "source_sha256": "1a4c4bb0ac8172ea1acc4a73a6d3d7e202408ec224188efc28f6159f750e878c",
+      "duration_seconds": 61.395354,
+      "target_lufs": -29.0,
+      "integrated_lufs": -29.0,
+      "true_peak_dbtp": -11.1,
+      "master_gain_db": -11.3,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.0001340801827609539,
+      "sha256": "73b8905fd1944881930f656c3e20b138ea67a107a59f2672127e799cd09affd7",
+      "source_ogg_bytes": 1169620
+    },
+    {
+      "cue_id": "act-card",
+      "title": "Wardline Passage",
+      "job_id": "29f3952710c22d70",
+      "generation": {
+        "caption": "Instrumental chapter card music, an immediate slow electronic pulse with broad low strings and shimmering glass overtones. D-F-E-A short short long short marks each phrase, no sharp transient or long intro, same beginning and ending harmony, loopable and no voices.",
+        "bpm": 80,
+        "duration": 74,
+        "seed": 2157135,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "source_start_seconds": 0.05,
+      "source_end_seconds": 63.09,
+      "source_sha256": "4b68ca9a281e19c5260e5bad963cfc2542ededd5b51d04987898af027ac8c728",
+      "duration_seconds": 63.0,
+      "target_lufs": -29.0,
+      "integrated_lufs": -28.9,
+      "true_peak_dbtp": -11.1,
+      "master_gain_db": -11.2,
+      "wrap_overlap_seconds": 0.04,
+      "max_boundary_sample_delta": 0.0007427223026752472,
+      "sha256": "171477f772bc1004d460b7bb3274340650be7ec071a49070af70329ae352283f",
+      "source_ogg_bytes": 1239694
+    },
+    {
+      "cue_id": "credits",
+      "title": "Signal at First Light",
+      "job_id": "2456c37b49b6564f",
+      "generation": {
+        "caption": "Original instrumental end credits score in a complete 45-second form. D-F-E-A short short long short on felt piano first, answered by warm bowed strings and a soft analog bass pulse. Last phrase relaxes the motif into a hopeful D-major chord and a short natural room decay. No voice, hard cutoff, loud percussion, or trailer hits.",
+        "bpm": 78,
+        "duration": 45,
+        "seed": 2157136,
+        "keyscale": "D minor",
+        "lyrics": "[Instrumental]",
+        "timesignature": "4",
+        "output_format": "wav16",
+        "synth_model": "acestep-v15-turbo-Q5_K_M.gguf",
+        "inference_steps": 8,
+        "guidance_scale": 1,
+        "shift": 3
+      },
+      "engine_version": "9eb75e8 (2026-11-13)",
+      "models": {
+        "lm": [],
+        "embedding": [
+          "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        ],
+        "dit": [
+          "acestep-v15-turbo-Q5_K_M.gguf"
+        ],
+        "vae": [
+          "vae-BF16.gguf"
+        ]
+      },
+      "credits_master_version": 2,
+      "pitch_preserving_tempo_scale": 0.882222,
+      "tail_fade_seconds": 0.65,
+      "source_start_seconds": 0.0,
+      "source_end_seconds": 39.7,
+      "source_sha256": "21363ffe0460c010d928373c7abdff82de64867c144123702ca1e4e7debbfeee",
+      "duration_seconds": 45.0,
+      "target_lufs": -29.0,
+      "integrated_lufs": -29.0,
+      "true_peak_dbtp": -12.2,
+      "master_gain_db": -12.3,
+      "wrap_overlap_seconds": 0,
+      "max_boundary_sample_delta": null,
+      "sha256": "6598c14dfc7e477d987c6e2e30f5b8c38e4c112515c45cb22cacfe06d88708ad",
+      "source_ogg_bytes": 875028
+    }
+  ],
+  "production": {
+    "renderer_url": "http://127.0.0.1:18003",
+    "renderer_version": "acestep.cpp 9eb75e8 (2026-11-13)",
+    "renderer_distribution": "ACE-Step Studio v4.0.2 Windows portable",
+    "renderer_distribution_url": "https://github.com/timoncool/ACE-Step-Studio/releases/tag/v4.0.2",
+    "renderer_distribution_sha256": "bb34f527e075f3ec03f4412576158ca512b363be78af664647b82564cff2b01a",
+    "backend": "Vulkan0",
+    "staged_model_loading": true,
+    "flash_attention": false,
+    "scheduler_solver": "Euler",
+    "model_repository_revision": "666ac70204440867d8c01ba4b119cc79c95b370a",
+    "models_sha256": {
+      "acestep-v15-turbo-Q5_K_M.gguf": "a241c9a721e3704cb04b17ce6a40c9aa714d3ee5cf49c2219972020eb761f5a4",
+      "Qwen3-Embedding-0.6B-Q8_0.gguf": "972f23255e46adfe744a0eb9a0039f3c63988f65753b0968d776e8b27168c321",
+      "vae-BF16.gguf": "0599862ac5d15cd308e1d2e368373aea6c02e25ebd1737ad4a4562a0901b0ef8"
+    },
+    "mastering_tool": "FFmpeg 9.1 essentials build, libvorbis quality 6",
+    "pilot_cues": [
+      "mission-01",
+      "cinematic-act-1"
+    ],
+    "native_jobs_completed": 22,
+    "rejected_generation": {
+      "cue_id": "mission-11",
+      "initial_source_seconds": 116,
+      "eligible_loop_window_seconds": 100.46,
+      "reason": "The initial window held no whole bar within the 100-second minimum. The accepted render uses 124 seconds with the same seed."
+    },
+    "first_request_at_local": "2026-12-13T10:55:50",
+    "last_master_at_local": "2026-12-13T11:39:27",
+    "elapsed_wall_seconds_including_pilots_and_rerender": 2617.56,
+    "packaged_duration_seconds": 1793.574523,
+    "source_vorbis_bytes": 34189097,
+    "mission_duration_seconds_range": [
+      100.588229,
+      110.625
+    ],
+    "support_loop_duration_seconds_range": [
+      60.0,
+      63.529417
+    ],
+    "max_true_peak_dbtp": -10.4,
+    "max_decoded_loop_boundary_sample_delta": 0.0053311921656131744,
+    "loopback_health_after_production": "ok",
+    "listening_review": "pending",
+    "motif_verification": "The D-F-E-A gesture and related transpositions are specified in the ACE-Step prompts. The resulting notes and musical seams still need listening review."
+  },
+  "unity_compressed_bytes": {
+    "mission-01": 1051712,
+    "mission-02": 894240,
+    "mission-03": 1121696,
+    "mission-04": 1110400,
+    "mission-05": 789280,
+    "mission-06": 576000,
+    "mission-07": 1171936,
+    "mission-08": 989408,
+    "mission-09": 1061984,
+    "mission-10": 1006656,
+    "mission-11": 1243072,
+    "mission-12": 1095200,
+    "cinematic-act-1": 462656,
+    "cinematic-act-2": 385920,
+    "cinematic-act-3": 460928,
+    "menu": 563968,
+    "exploration": 509312,
+    "side-operation": 345984,
+    "results": 630848,
+    "act-card": 611520,
+    "credits": 441824
+  }
+}

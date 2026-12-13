@@ -2,6 +2,8 @@
 
 A 2D cyber-action platformer with a twelve-mission campaign and a top-down open world, built in Unity.
 
+The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumentals, including a dedicated gameplay loop for each campaign mission. Continue after the final results to view the skippable campaign credits. The soundtrack record lists the cue assignments, local listening playlists, and 14 passing focused Unity checks.
+
 ## Layout
 
 | Folder | What it holds |

@@ -25,7 +25,9 @@ namespace AxiomForce
         private AxAudioStreamPlayer? _jinglePlayer;
         private TMP_Text? _saveLabel;
         private Button? _retrySaveBtn;
+        private bool _campaignComplete;
 
+        /// <summary>Binds the authored result controls and adds the campaign save feedback.</summary>
         private void Awake()
         {
             _rootPanel = transform.Find("RootPanel")?.gameObject;
@@ -39,15 +41,43 @@ namespace AxiomForce
             _mainMenuBtn = transform.Find("RootPanel/MainVBox/ButtonsHBox/MainMenuBtn")?.GetComponent<Button>();
             _continueBtn = transform.Find("RootPanel/MainVBox/ContinueBtn")?.GetComponent<Button>();
             _previewBtn = transform.Find("RootPanel/MainVBox/PreviewBtn")?.GetComponent<Button>();
-            _jinglePlayer = transform.Find("JinglePlayer")?.GetComponent<AxAudioStreamPlayer>();
+            BindFanfare();
 
-            if (_continueBtn != null) _continueBtn.onClick.AddListener(() => FrontEndHost.Open(WorldCatalog.Scene));
+            if (_continueBtn != null) _continueBtn.onClick.AddListener(ContinueFromResults);
             if (_replayBtn != null) _replayBtn.onClick.AddListener(() => FrontEndHost.Open("level_selection"));
             if (_levelSelectBtn != null) _levelSelectBtn.onClick.AddListener(() => FrontEndHost.Open("level_selection"));
             if (_mainMenuBtn != null) _mainMenuBtn.onClick.AddListener(() => FrontEndHost.Open("main_menu"));
 
             BuildSaveStatus();
             if (_rootPanel != null) _rootPanel.SetActive(false);
+        }
+
+        /// <summary>Routes the shipped victory jingle through the scorecard's authored audio node.</summary>
+        private void BindFanfare()
+        {
+            if (transform.Find("JinglePlayer") is not { } node) return;
+            _jinglePlayer = node.GetComponent<AxAudioStreamPlayer>() ?? node.gameObject.AddComponent<AxAudioStreamPlayer>();
+            _jinglePlayer.Stream ??= AxAudioStream.Load("app://assets/audio/sfx/victory_jingle.wav");
+            _jinglePlayer.Bus = "SFX";
+            _jinglePlayer.Finished += RestoreResultsLevel;
+        }
+
+        /// <summary>Raises the bed to its normal level after the fanfare, if these results are still visible.</summary>
+        private void RestoreResultsLevel() => WardlineScore.SetOffset(this, 0);
+
+        /// <summary>Routes confirmed final results to credits and keeps the existing world route for other results.</summary>
+        private void ContinueFromResults()
+        {
+            if (_rootPanel == null || !_rootPanel.activeInHierarchy || !CanLeaveResults) return;
+            if (!_campaignComplete)
+            {
+                FrontEndHost.Open(WorldCatalog.Scene);
+                return;
+            }
+
+            FrontEndHost.Open(FrontEndCredits.Route);
+            _jinglePlayer?.Stop();
+            _rootPanel.SetActive(false);
         }
 
         /// <summary>
@@ -96,7 +126,8 @@ namespace AxiomForce
         private string _runToken = "";
 
         /// <summary>Forward navigation needs a confirmed save, or direct play with no campaign to save.</summary>
-        private bool CanLeaveResults => !_saveConfigured || (!_savePending && _saveResult?.Status != CompletionSaveStatus.Failed);
+        private bool CanLeaveResults => !_saveConfigured ||
+            (!_savePending && _saveResult?.Status is CompletionSaveStatus.Saved or CompletionSaveStatus.NoActiveCampaign);
 
         /// <summary>
         /// Settles the mission's result through the account save store. A lost response retries with the same run token so
@@ -167,14 +198,14 @@ namespace AxiomForce
         /// <summary>Shows Act I complete header.</summary>
         public void ShowActScorecard(int score, int maxCombo, string operative)
         {
-            RenderScorecard(score, maxCombo, operative);
+            RenderScorecard(score, maxCombo, operative, WardlineScore.ActCard);
             if (_titleLabel != null) _titleLabel.text = "ACT I COMPLETE";
         }
 
         /// <summary>Shows Act II complete header.</summary>
         public void ShowActIIScorecard(int score, int maxCombo, string operative)
         {
-            RenderScorecard(score, maxCombo, operative);
+            RenderScorecard(score, maxCombo, operative, WardlineScore.ActCard);
             if (_titleLabel != null) _titleLabel.text = "ACT II COMPLETE";
         }
 
@@ -182,6 +213,7 @@ namespace AxiomForce
         public void ShowCampaignCompleteScorecard(int score, int maxCombo, string operative)
         {
             RenderScorecard(score, maxCombo, operative);
+            _campaignComplete = true;
             if (_titleLabel != null) _titleLabel.text = "CAMPAIGN COMPLETE";
         }
 
@@ -208,11 +240,13 @@ namespace AxiomForce
             if (_watchedLocale != null) _watchedLocale.LanguageChanged += OnLanguageChanged;
         }
 
-        /// <summary>Stops listening for language changes.</summary>
+        /// <summary>Stops listening for language changes and releases any cue still owned by the results.</summary>
         private void OnDisable()
         {
             if (_watchedLocale != null) _watchedLocale.LanguageChanged -= OnLanguageChanged;
             _watchedLocale = null;
+            _jinglePlayer?.Stop();
+            WardlineScore.Release(this);
         }
 
         /// <summary>Redraws the result texts only; the fanfare is not replayed and the data is not re-interpolated.</summary>
@@ -260,9 +294,11 @@ namespace AxiomForce
                     .Replace("{0}", DisplayOperative(_shownOperative));
         }
 
-        private void RenderScorecard(int score, int maxCombo, string operative)
+        /// <summary>Shows and records the result, starts its bed, and layers the existing fanfare over it.</summary>
+        private void RenderScorecard(int score, int maxCombo, string operative, string cue = WardlineScore.Results)
         {
             if (_rootPanel == null) return;
+            _campaignComplete = false;
             if (_titleLabel != null) _titleLabel.text = "MISSION COMPLETE";
             if (_previewBtn != null) _previewBtn.gameObject.SetActive(false);
             if (_continueBtn != null) _continueBtn.gameObject.SetActive(true);
@@ -271,7 +307,11 @@ namespace AxiomForce
             _shownScore = score; _shownCombo = maxCombo; _shownOperative = operative; _hasResult = true;
             ApplyResultTexts();
 
-            if (_jinglePlayer != null && gameObject.activeInHierarchy) _jinglePlayer.Play();
+            if (!gameObject.activeInHierarchy) return;
+            bool hasFanfare = _jinglePlayer?.Stream != null;
+            // The original jingle measures about −30 LUFS, so give it headroom over the −29 LUFS bed.
+            WardlineScore.Play(cue, this, hasFanfare ? -8f : 0f);
+            if (hasFanfare) _jinglePlayer!.Play();
         }
     }
 }

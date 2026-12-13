@@ -13,15 +13,17 @@ namespace AxiomForce
         private string? _checkpoint, _poses, _civilians, _siege, _blade;
         private static readonly float[] Starts = { 0f, 10f, 20f, 30f, 40f, 50f, 57.5f, 60f };
 
+        /// <summary>Loads the shipped checkpoint layers and the square blade sprite.</summary>
         protected override void LoadResources()
         {
-            _checkpoint = LoadTexturePath(ArtPath + "checkpoint_base.png");
+            _checkpoint = LoadTexturePath(ArtPath + "checkpoint_structure.png");
             _poses = LoadTexturePath(ArtPath + "poses.png");
             _civilians = LoadTexturePath(ArtPath + "civilians_structure.png");
             _siege = LoadTexturePath(ArtPath + "siege_structure.png");
-            _blade = LoadTexturePath(ArtPath + "blade_structure.png");
+            _blade = LoadTexturePath(ArtPath + "blade.png");
         }
 
+        /// <summary>Composes the scene-sized layers and samples one pose cell at a time.</summary>
         protected override void DrawStage(AxCanvas canvas)
         {
             DrawBackdrop(canvas, Hex("080d14"));
@@ -45,8 +47,15 @@ namespace AxiomForce
             if (_checkpoint != null) canvas.DrawTextureRect(_checkpoint, 0f, 0f, 1920f, 1080f, CanvasColor.FromFloat(1f, 1f, 1f, 1f));
             if (_civilians != null) canvas.DrawTextureRect(_civilians, 0f, 0f, 1920f, 1080f, CanvasColor.FromFloat(1f, 1f, 1f, 1f));
             if (_siege != null && shot >= 2) canvas.DrawTextureRect(_siege, 0f, 0f, 1920f, 1080f, CanvasColor.FromFloat(1f, 1f, 1f, 0.95f));
-            if (_blade != null && shot is 1 or 4 or 6) canvas.DrawTextureRect(_blade, 0f, 0f, 1920f, 1080f, CanvasColor.FromFloat(1f, 1f, 1f, 0.95f));
-            if (_poses != null) canvas.DrawTextureRect(_poses, 0f, 0f, 1920f, 1080f, CanvasColor.FromFloat(1f, 1f, 1f, 1f));
+            float x = t < 10 ? Mathf.Lerp(370, 530, u) : t < 40 ? 530 : t < 50 ? Mathf.Lerp(530, 760, u) : Mathf.Lerp(760, 1090, u);
+            float feet = t < 40 ? 590 : t < 50 ? Mathf.Lerp(590, 820, u) : 820;
+            float bob = t < 10 || t >= 40 ? Mathf.Sin(t * 10) * 3 : 0;
+            int pose = t < 10 || t >= 50 ? 0 : t < 40 ? 1 : 2;
+            if (_poses != null)
+                canvas.DrawTextureRectRegion(_poses, x - 205, feet - 358 + bob, 410, 410, pose * .25f, 0, (pose + 1) * .25f, 1,
+                    CanvasColor.FromFloat(1, 1, 1, 1));
+            if (_blade != null && shot == 1 && u < .5f)
+                canvas.DrawTextureRect(_blade, x - 15, feet - 155, 46, 46, CanvasColor.FromFloat(1, 1, 1, Mathf.Sin(u * 2 * Mathf.PI)));
         }
     }
 }

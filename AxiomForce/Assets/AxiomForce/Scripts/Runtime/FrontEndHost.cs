@@ -32,11 +32,26 @@ namespace AxiomForce
         /// <summary>Returns the active menu canvas scale for an original canvas_items expand viewport.</summary>
         internal static float ViewScale(int width, int height) => Mathf.Min(width / 1920f, height / 1080f);
 
-        /// <summary>Creates the host once and displays a front-end route.</summary>
-        public static void Open(string screenId) => GetOrCreate().Show(screenId);
+        /// <summary>Displays a front-end screen or sends an authored scene route through the loader.</summary>
+        public static void Open(string screenId)
+        {
+            var host = GetOrCreate();
+            if (screenId.StartsWith("app://scenes/", StringComparison.Ordinal)) host.Load(screenId);
+            else host.Show(screenId);
+        }
 
         /// <summary>Shows the pause overlay while remembering the previous simulation and UI ownership.</summary>
         public static void OpenPause() => GetOrCreate().Show("pause_menu");
+
+        /// <summary>Routes the remappable pause action when a gameplay scene owns input.</summary>
+        internal static bool TryOpenGameplayPause()
+        {
+            if (Time.timeScale <= 0 || !string.IsNullOrEmpty(Instance?.CurrentScreenId) ||
+                Instance?._changedFrame == Time.frameCount ||
+                InputPromptService.Instance?.Actions.WasPressed("escape") != true) return false;
+            OpenPause();
+            return true;
+        }
 
         /// <summary>Finds or creates the persistent host without overwriting another scene's EventSystem.</summary>
         private static FrontEndHost GetOrCreate()
@@ -82,9 +97,13 @@ namespace AxiomForce
             if (screenId == "pause_menu" && CurrentScreenId == screenId) return;
             if (screenId == "pause_menu") _pauseFocus = EventSystem.current?.currentSelectedGameObject;
             if (!Mount(screenId)) return;
+            if (screenId == "pause_menu") WardlineScore.SetPaused(true);
+            else if (screenId is not ("deployment_cutscene" or "story_intro" or "campaign_credits"))
+                WardlineScore.Play(WardlineScore.Menu, this);
             if (WiresButtonSounds(screenId)) UISoundManager.AutoWireButtons(_screen!.transform);
             switch (screenId)
             {
+                case FrontEndCredits.Route: FrontEndCredits.Bind(_screen!); break;
                 case "game_home": FrontEndHome.Bind(_screen!); break;
                 case "main_menu": FrontEndMainMenu.Bind(_screen!); break;
                 case "level_selection":
@@ -92,10 +111,11 @@ namespace AxiomForce
                 case "operative_upgrade_screen":
                 case "leaderboard": FrontEndSelectors.Bind(_screen!, screenId); break;
                 case "deployment_cutscene":
-                    FrontEndDeployment.Bind(_screen!, FinishDeployment);
+                    FrontEndDeployment.Bind(_screen!, FinishDeployment, scoreMission: DeploymentMission());
                     break;
                 case "story_intro":
-                    FrontEndBriefing.Bind(_screen!, () => Load(_deployment.ScenePath ?? LevelCatalog.ScenePath(1)));
+                    FrontEndBriefing.Bind(_screen!, () => Load(_deployment.ScenePath ?? LevelCatalog.ScenePath(1)),
+                        scoreMission: DeploymentMission());
                     break;
                 case "pause_menu":
                     _resume = FrontEndPause.Bind(_screen!);
@@ -119,6 +139,14 @@ namespace AxiomForce
             Show("deployment_cutscene");
         }
 
+        /// <summary>Finds the deployment mission or uses current campaign progress for a world resume.</summary>
+        private int DeploymentMission()
+        {
+            foreach (var mission in LevelCatalog.All)
+                if (mission.ScenePath == _deployment.ScenePath) return mission.Number;
+            return _deployment.ScenePath == WorldCatalog.Scene ? Global.Instance?.UnlockedLevels ?? 1 : 1;
+        }
+
         /// <summary>Runs the briefing once after deployment, or goes straight to the configured destination.</summary>
         private void FinishDeployment()
         {
@@ -130,6 +158,7 @@ namespace AxiomForce
         public void Load(string scenePath)
         {
             if (!Mount("loading_screen", preservePause: true)) return;
+            WardlineScore.Play(WardlineScore.Menu, _screen!, WardlineScore.LoadingDb);
             FrontEndLoading.Bind(_screen!, scenePath);
         }
 
@@ -144,17 +173,19 @@ namespace AxiomForce
         /// <summary>Clears front-end focus after successful scene activation.</summary>
         internal void Arrived()
         {
+            if (_screen != null) WardlineScore.Release(_screen);
             Clear();
             GameManager.Instance?.SetGameState(GameManager.State.Gameplay);
         }
 
-        /// <summary>Instantiates the authored layout, remembering the transition frame to prevent input carry-over.</summary>
+        /// <summary>Mounts the requested layout and records the transition frame to prevent input carry-over.</summary>
         private bool Mount(string screenId, bool preservePause = false)
         {
             if (_screen != null && _screen.TryGetComponent<FrontEndLoading>(out var loader) && loader.HasPendingScene)
                 return false;
-            var prefab = Resources.Load<GameObject>("FrontEnd/" + screenId);
-            if (prefab == null)
+            bool credits = screenId == FrontEndCredits.Route;
+            var prefab = credits ? null : Resources.Load<GameObject>("FrontEnd/" + screenId);
+            if (!credits && prefab == null)
             {
                 Debug.LogWarning("Front-end prefab is missing: " + screenId);
                 return false;
@@ -162,7 +193,8 @@ namespace AxiomForce
             Clear(preservePause);
             if (FrontEndGlow.UsesEnvironment(screenId)) EnableEnvironment(screenId == "pause_menu");
             _canvas.scaleFactor = ViewScale(Screen.width, Screen.height);
-            _screen = Instantiate(prefab, transform, false).AddComponent<FrontEndScreen>();
+            var root = credits ? FrontEndCredits.CreateLayoutRoot(transform) : Instantiate(prefab!, transform, false);
+            _screen = root.AddComponent<FrontEndScreen>();
             _screen.Initialize(this);
             CurrentScreenId = screenId;
             _changedFrame = Time.frameCount;
@@ -177,6 +209,7 @@ namespace AxiomForce
             var previous = _screen.gameObject;
             _screen = null;
             CurrentScreenId = "";
+            _changedFrame = Time.frameCount;
             previous.SetActive(false);
             Destroy(previous);
             DisableEnvironment();
@@ -267,6 +300,7 @@ namespace AxiomForce
             _resume = null;
             if (resume != null) _pauseFocus = null;
             resume?.Invoke();
+            WardlineScore.SetPaused(false);
         }
 
         /// <summary>Updates expand scaling and dispatches the unified keyboard and controller actions.</summary>
@@ -283,7 +317,9 @@ namespace AxiomForce
         /// <summary>Releases persistent state and any paused simulation when the root is destroyed.</summary>
         private void OnDestroy()
         {
-            _resume?.Invoke();
+            if (_screen != null) WardlineScore.Release(_screen);
+            WardlineScore.Release(this);
+            ReleasePause();
             if (_menuCamera != null) Destroy(_menuCamera.gameObject);
             if (_menuOutput != null) Destroy(_menuOutput.transform.parent.gameObject);
             if (_menuTexture != null) Destroy(_menuTexture);

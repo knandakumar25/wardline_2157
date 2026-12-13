@@ -28,9 +28,10 @@ namespace AxiomForce
         private float _lastAudio = -1;
         private float _stalled;
         private bool _assetsLoaded;
+        private string? _scoreCue;
 
         /// <summary>Starts the narration if the shipped stage layers are present and binds all skip routes.</summary>
-        internal static void Bind(FrontEndScreen screen, Action finished, bool playNarration = true)
+        internal static void Bind(FrontEndScreen screen, Action finished, bool playNarration = true, int scoreMission = 1)
         {
             FrontEndCinematicScope.Acquire(screen, false, "deployment_skip");
             var deployment = screen.gameObject.AddComponent<FrontEndDeployment>();
@@ -46,6 +47,7 @@ namespace AxiomForce
             screen.Focus(skip);
             if (InputPromptService.Instance is { } prompts) prompts.PromptsChanged += deployment.RefreshPrompt;
             deployment.RefreshPrompt();
+            if (deployment._assetsLoaded && playNarration) deployment._scoreCue = WardlineScore.Cinematic(scoreMission);
             deployment.Seek(0);
             if (!deployment._assetsLoaded || !playNarration) return;
             VoiceGain.Configure(deployment._voice, SpeechPaths.DeploymentNarration);
@@ -61,10 +63,11 @@ namespace AxiomForce
             return "";
         }
 
-        /// <summary>Samples the visual stage deterministically without seeking or restarting narration.</summary>
+        /// <summary>Samples the stage and score at the given time while narration retains its own playhead.</summary>
         internal void Seek(float time)
         {
             _elapsed = Mathf.Clamp(time, 0, Duration);
+            if (_scoreCue != null && _elapsed < Duration) WardlineScore.SeekCinematic(this, _scoreCue, _elapsed);
             if (_assetsLoaded) _stage.Sample(_elapsed);
             string text = SubtitleAt(_elapsed);
             if (_screen.Label("UI/SubtitlePanel/Subtitle") is { } subtitle) subtitle.text = text;
@@ -119,12 +122,14 @@ namespace AxiomForce
             var action = _finished;
             _finished = null;
             _voice.Stop();
+            WardlineScore.Release(this);
             action?.Invoke();
         }
 
         /// <summary>Releases narration and prompt updates when the screen is replaced.</summary>
         private void OnDisable()
         {
+            WardlineScore.Release(this);
             if (_voice != null) _voice.Stop();
             if (InputPromptService.Instance is { } prompts) prompts.PromptsChanged -= RefreshPrompt;
         }

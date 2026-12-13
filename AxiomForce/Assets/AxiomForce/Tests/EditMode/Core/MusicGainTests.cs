@@ -1,17 +1,12 @@
 using AxiomForce;
 using System.Text.Json;
-using System.Text.RegularExpressions;
+using UnityEditor;
+using UnityEngine;
 
-/// <summary>
-/// Checks the mission music gain table (assets/audio/music_gain.json) against the MusicPath tracks in
-/// scripts/gameplay and the shipped files, and the shared parsing.
-/// </summary>
+/// <summary>Checks the soundtrack catalog, imported streams and the decoded-file gain table.</summary>
 public class MusicGainTests
 {
-    /// <summary>The folder that <c>assets/...</c> paths are relative to.</summary>
-    private static string Root() => ProjectFiles.Resources;
-
-    /// <summary>The music limit is wider than the voice limit, because the default track needs a large cut.</summary>
+    /// <summary>Checks that the shared parser applies the wider score gain limit.</summary>
     [Test]
     public void ParseUsesTheMusicLimit()
     {
@@ -20,48 +15,54 @@ public class MusicGainTests
         Assert.That(gains["app://b.ogg"], Is.EqualTo(-17.7f));
     }
 
-    /// <summary>
-    /// Every MusicPath in scripts/gameplay (the same pattern tools/assets/music_gain.py reads) has a gain
-    /// measured from the shipped file, and the table lists nothing else. A new or changed track fails
-    /// here until tools/assets/music_gain.py is re-run.
-    /// </summary>
+    /// <summary>Verifies every stable ID resolves to a distinct stereo Vorbis stream of the approved duration.</summary>
     [Test]
-    public void TableCoversExactlyTheMissionTracksAndMatchesShippedFiles()
+    public void ScoreCatalogResolvesDistinctStreamingClipsAndCurrentGains()
     {
-        string root = Root();
-        var pattern = new Regex("MusicPath\\s*=>\\s*\"(app://[^\"]+)\"");
-        var tracks = Directory.GetFiles(Path.Combine(ProjectFiles.Scripts, "Runtime", "gameplay"), "*.cs")
-            .SelectMany(file => pattern.Matches(File.ReadAllText(file)).Cast<Match>().Select(match => match.Groups[1].Value))
-            .ToHashSet();
-        Assert.That(tracks, Has.Count.GreaterThan(1));
+        string root = ProjectFiles.Resources;
+        var ids = WardlineScore.CueIds().ToArray();
+        Assert.That(ids.Distinct().Count(), Is.EqualTo(21));
         using var table = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "assets/audio/music_gain.json")));
         var files = table.RootElement.GetProperty("files");
-        Assert.That(files.EnumerateObject().Select(entry => entry.Name).ToHashSet(), Is.EquivalentTo(tracks));
-        foreach (string resPath in tracks)
+        Assert.That(files.EnumerateObject().Select(entry => entry.Name), Is.EquivalentTo(ids.Select(WardlineScore.PathFor)));
+        var hashes = new System.Collections.Generic.HashSet<string>();
+        foreach (string id in ids)
         {
-            string hash = TestCompat.ToHexStringLower(TestCompat.Sha256(File.ReadAllBytes(Path.Combine(root, resPath["app://".Length..]))));
-            Assert.That(files.GetProperty(resPath).GetProperty("sha256").GetString(), Is.EqualTo(hash), "stale gain for " + resPath);
+            string path = WardlineScore.PathFor(id);
+            var clip = AssetPaths.Load<AudioClip>(path);
+            Assert.That(clip, Is.Not.Null, path);
+            var importer = (AudioImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(clip));
+            Assert.That(clip.channels, Is.EqualTo(2), path);
+            Assert.That(importer.defaultSampleSettings.loadType, Is.EqualTo(AudioClipLoadType.Streaming), path);
+            Assert.That(importer.defaultSampleSettings.compressionFormat, Is.EqualTo(AudioCompressionFormat.Vorbis), path);
+            if (id == WardlineScore.Credits) Assert.That(clip.length, Is.EqualTo(45f).Within(.15f), path);
+            else if (id.StartsWith("mission-")) Assert.That(clip.length, Is.InRange(100f, 120f), path);
+            else Assert.That(clip.length, Is.InRange(60f, 90f), path);
+            string hash = TestCompat.ToHexStringLower(TestCompat.Sha256(File.ReadAllBytes(Path.Combine(root, path["app://".Length..]))));
+            Assert.That(hashes.Add(hash), Is.True, "duplicate score audio " + path);
+            Assert.That(files.GetProperty(path).GetProperty("sha256").GetString(), Is.EqualTo(hash), "stale gain " + path);
         }
     }
 
-    /// <summary>Each gain brings its track to the target, capped so its true peak stays at or below the ceiling.</summary>
+    /// <summary>Checks the gain correction against the two loudness targets and a shared true-peak ceiling.</summary>
     [Test]
     public void GainsFollowTheTargetAndPeakCeiling()
     {
-        using var table = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root(), "assets/audio/music_gain.json")));
+        using var table = JsonDocument.Parse(File.ReadAllText(Path.Combine(ProjectFiles.Resources, "assets/audio/music_gain.json")));
         var root = table.RootElement;
         double target = root.GetProperty("target_lufs").GetDouble();
         double ceiling = root.GetProperty("ceiling_dbtp").GetDouble();
-        // Pinned so a regenerated table with a wrong target, ceiling or limit fails here.
-        Assert.That(target, Is.EqualTo(-29.0), "music_gain.py MUSIC_LUFS");
-        Assert.That(ceiling, Is.EqualTo(-1.0), "music_gain.py CEILING_DBTP");
-        Assert.That(root.GetProperty("max_gain_db").GetDouble(), Is.EqualTo(MusicGain.MaxGainDb), "music_gain.py MAX_GAIN_DB");
+        Assert.That(target, Is.EqualTo(-29.0));
+        Assert.That(ceiling, Is.EqualTo(-1.0));
+        Assert.That(root.GetProperty("max_gain_db").GetDouble(), Is.EqualTo(MusicGain.MaxGainDb));
         foreach (var entry in root.GetProperty("files").EnumerateObject())
         {
             double gain = entry.Value.GetProperty("gain_db").GetDouble();
             double loudness = entry.Value.GetProperty("loudness_lufs").GetDouble();
             double peak = entry.Value.GetProperty("true_peak_dbtp").GetDouble();
-            double expected = Math.Min(Math.Clamp(target - loudness, -MusicGain.MaxGainDb, MusicGain.MaxGainDb), ceiling - peak);
+            double cueTarget = entry.Value.GetProperty("target_lufs").GetDouble();
+            Assert.That(cueTarget, Is.EqualTo(entry.Name.Contains("/cinematic-act-") ? -36 : target), entry.Name);
+            double expected = Math.Min(Math.Clamp(cueTarget - loudness, -MusicGain.MaxGainDb, MusicGain.MaxGainDb), ceiling - peak);
             Assert.That(gain, Is.EqualTo(expected).Within(.02), entry.Name);
             Assert.That(peak + gain, Is.LessThanOrEqualTo(ceiling + .01), entry.Name);
         }

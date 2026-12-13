@@ -11,7 +11,6 @@ namespace AxiomForce
         protected override RectInt WorldBounds => new RectInt(0, -1600, 28500, 2400);
         protected override SkylinePalette SkylinePalette => SkylinePalette.Citadel;
         protected override Color PlatformTint => new Color(0.18f, 0.22f, 0.32f);
-        public override string MusicPath => "app://assets/cutscenes/apex_bastion_intro/atmosphere.ogg";
         protected override string TitleCardTitle(string narrativeTitle) => "THE APEX BASTION";
         protected override string IntroLine() => "SECTOR 11 // THE APEX BASTION // STRATOSPHERIC SUMMIT 4,000M";
         protected override string CompletionLine => "APEX BASTION DEFENSES SHATTERED // CITADEL THRONE ROOM BREACHED";

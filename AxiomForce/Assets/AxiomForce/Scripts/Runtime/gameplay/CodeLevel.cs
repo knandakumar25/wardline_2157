@@ -32,7 +32,11 @@ namespace AxiomForce
         protected virtual string? BackdropPath => null;
         protected virtual SkylinePalette SkylinePalette => SkylinePalette.Night;
         protected virtual Color PlatformTint => Color.white;
-        public virtual string MusicPath => "app://assets/music/Sakura-Girl-Yay-chosic.com_.mp3";
+        /// <summary>Indexed score asset for this mission or optional city operation.</summary>
+        public string MusicPath => WardlineScore.PathFor(ScoreCue);
+
+        /// <summary>Uses the shared operation cue only for missions launched as city activities.</summary>
+        private string ScoreCue => IsCityOperation ? WardlineScore.SideOperation : WardlineScore.Mission(MissionNumber);
         protected virtual IEnumerable<(string Name, Vector2 Position)> Shrines => Array.Empty<(string, Vector2)>();
         protected virtual IEnumerable<Vector2> FragmentPositions => Array.Empty<Vector2>();
         protected abstract void BuildGeometry();
@@ -75,7 +79,6 @@ namespace AxiomForce
         private LevelGameManager _gameManager = null!;
         private SkylineBackdrop? _skyline;
         private PaintedBackdrop? _painted;
-        private AxAudioStreamPlayer? _musicPlayer;
         private TMP_Text? _objectiveLabel;
         private string? _laidOutObjective;
         private TMP_Text? _fragmentLabel;
@@ -174,7 +177,7 @@ namespace AxiomForce
             BuildHazards();
             SpawnEnemies();
             BuildUserInterface();
-            BuildAudioAndPause();
+            WardlineScore.Play(ScoreCue, this);
 
             var speechGo = new GameObject("MissionSpeechQueue");
             speechGo.transform.SetParent(transform, false);
@@ -186,7 +189,13 @@ namespace AxiomForce
             OnLevelReady();
         }
 
-        protected virtual void Update() => StepVisual(Time.deltaTime);
+        /// <summary>Handles the pause action in live gameplay and updates the mission display.</summary>
+        protected virtual void Update()
+        {
+            if (_initialized && !SpeechSuspended && Time.frameCount != _arrivalReleasedFrame &&
+                FrontEndHost.TryOpenGameplayPause()) return;
+            StepVisual(Time.deltaTime);
+        }
 
         public void StepVisual(float dt)
         {
@@ -212,9 +221,12 @@ namespace AxiomForce
                 RecoverFromFall();
         }
 
+        /// <summary>Releases scene-owned score, speech, and subscriptions when the mission unloads.</summary>
         protected virtual void OnDestroy()
         {
             EndEpilogueFreeze();
+            if (ArrivalActive && Time.timeScale == 0f) Time.timeScale = _arrivalTimeScale;
+            WardlineScore.Release(this);
             Speech?.Cancel();
             if (_hintRoster != null) _hintRoster.OperativeUnlocked -= OnOperativeUnlocked;
         }
@@ -240,8 +252,9 @@ namespace AxiomForce
             _arrivalTimeScale = Time.timeScale;
             Time.timeScale = 0f;
             SetMissionHudsVisible(false);
-            if (_musicPlayer != null) _musicPlayer.StreamPaused = true;
             overlayGo.transform.SetParent(transform, false);
+            if (overlayGo.TryGetComponent<CutsceneOverlayBase>(out var cinematic))
+                WardlineScore.SeekCinematic(cinematic, WardlineScore.Cinematic(MissionNumber), 0);
             if (overlayGo.TryGetComponent<IMissionOverlay>(out var overlay))
                 overlay.Finished += RestoreArrivalState;
             else
@@ -249,6 +262,7 @@ namespace AxiomForce
         }
 
         private float _arrivalTimeScale = 1f;
+        private int _arrivalReleasedFrame = -1;
 
         /// <summary>
         /// Shows or hides both in-mission displays around a story scene. The combat HUD only stops drawing, so its
@@ -265,10 +279,11 @@ namespace AxiomForce
         {
             if (!ArrivalActive) return;
             ArrivalActive = false;
+            // Escape can skip the intro. Do not reuse that frame's press to open the pause overlay.
+            _arrivalReleasedFrame = Time.frameCount;
             // Only undo the freeze this presentation made; a pause that began meanwhile keeps its own value.
             if (Time.timeScale == 0f) Time.timeScale = _arrivalTimeScale;
             SetMissionHudsVisible(true);
-            if (_musicPlayer != null) _musicPlayer.StreamPaused = false;
             ShowSpeechSubtitle(IntroLine(), 11f);
         }
 
@@ -514,10 +529,12 @@ namespace AxiomForce
             ShowDialogue("Systems restored at the last recovery point.", 4f);
         }
 
+        /// <summary>Ends gameplay scoring and routes completion through the operation results or campaign epilogue.</summary>
         protected void CompleteMission()
         {
             if (_finishing) return;
             _finishing = MissionComplete = true;
+            WardlineScore.Release(this);
             Speech?.Cancel();
             _player.StopMovement();
             CurrentObjective = "Mission complete";
@@ -584,7 +601,6 @@ namespace AxiomForce
             _epilogueTimeScale = Time.timeScale;
             Time.timeScale = 0f;
             SetMissionHudsVisible(false);
-            if (_musicPlayer != null) _musicPlayer.StreamPaused = true;
             epilogue.Finished += () =>
             {
                 if (this == null) return;
@@ -793,21 +809,6 @@ namespace AxiomForce
             if (canSwap) text += "  |  " + Mark("squad_next", "Next operative") +
                 "  |  " + Mark("squad_previous", "Previous operative");
             Phase11Helper.SetText(_controlsLabel, text);
-        }
-
-        private void BuildAudioAndPause()
-        {
-            var stream = AxAudioStream.Load(MusicPath);
-            if (stream != null)
-            {
-                var musicGo = new GameObject("AudioStreamPlayer");
-                musicGo.transform.SetParent(transform, false);
-                _musicPlayer = musicGo.AddComponent<AxAudioStreamPlayer>();
-                _musicPlayer.Stream = stream;
-                _musicPlayer.Bus = MusicGain.Bus;
-                _musicPlayer.VolumeDb = MusicGain.GainDb(MusicPath);
-                _musicPlayer.Play();
-            }
         }
 
         public void ShowDialogue(string text, float seconds)

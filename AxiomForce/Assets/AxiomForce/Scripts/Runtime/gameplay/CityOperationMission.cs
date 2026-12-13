@@ -24,8 +24,10 @@ namespace AxiomForce
         protected override bool IsCityOperation => true;
         protected override int MissionNumber => 0;
 
+        /// <summary>Starts the operation results cue and persists the reward before returning to the city.</summary>
         protected override void OnCityOperationFinished(int score)
         {
+            WardlineScore.Play(WardlineScore.Results, this);
             BuildResults();
             _ = SaveRewardAsync();
         }

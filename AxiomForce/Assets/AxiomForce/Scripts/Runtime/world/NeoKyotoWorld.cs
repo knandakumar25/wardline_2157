@@ -76,10 +76,15 @@ namespace AxiomForce
         // Unsaved stand-ins for each city's database row, used only by the preview with no campaign.
         private readonly Dictionary<string, WorldSave> _previewRecords = new();
 
+        /// <summary>Initializes city exploration and takes ownership of the exploration cue.</summary>
         private void Awake()
         {
             EnsureInitialized();
+            WardlineScore.Play(WardlineScore.Exploration, this);
         }
+
+        /// <summary>Releases the exploration cue when leaving the world.</summary>
+        private void OnDestroy() => WardlineScore.Release(this);
 
         public void EnsureInitialized()
         {
@@ -255,7 +260,8 @@ namespace AxiomForce
         /// <summary>Reads this frame's world actions, moves the player, runs encounters and refreshes the HUD.</summary>
         private void Update()
         {
-            if (!_initialized) return;
+            if (!_initialized || Time.timeScale <= 0) return;
+            if (!_busy && !MapOpen && !_conversation.IsOpen && FrontEndHost.TryOpenGameplayPause()) return;
             var actions = InputPromptService.Instance?.Actions;
             if (actions != null)
             {

@@ -11,7 +11,6 @@ namespace AxiomForce
         protected override RectInt WorldBounds => new RectInt(0, -1400, 26500, 2200);
         protected override SkylinePalette SkylinePalette => SkylinePalette.Dawn;
         protected override Color PlatformTint => new Color(0.25f, 0.35f, 0.48f);
-        public override string MusicPath => "app://assets/cutscenes/stratos_docks_intro/atmosphere.ogg";
         protected override string TitleCardTitle(string narrativeTitle) => WildfireText.Get("STRATOS_DOCKS_TITLE", "STRATOS DOCKS");
         protected override string CompletionLine => "STRATOS DOCKS SECURED // VTOL GUNSHIP COMMANDEERED // ASCENDING TO THE CITADEL SPIRE";
 

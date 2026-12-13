@@ -10,7 +10,6 @@ namespace AxiomForce
         protected override int MissionNumber => 7;
         protected override RectInt WorldBounds => new RectInt(0, -1200, 26500, 2200);
         protected override Color PlatformTint => new Color(0.32f, 0.2f, 0.16f);
-        public override string MusicPath => "app://assets/cutscenes/foundry_forge_intro/atmosphere.ogg";
         protected override string TitleCardTitle(string narrativeTitle) => WildfireText.Get("CYBER_FORGE_TITLE", "THE FOUNDRY FORGE");
         protected override string TitleCardObjective(string narrativeObjective) => WildfireText.Get("CYBER_FORGE_BRIEFING", "Overload cryo-coolant turbines. Breach induction conduits. Destroy IGNIS-COLOSSUS.");
         protected override string IntroLine() => WildfireText.Get("CYBER_FORGE_INTRO", "AXIOM-7: Volcanic rift zone. Geothermal turbines and IGNIS-COLOSSUS guard the sky-shield core.");

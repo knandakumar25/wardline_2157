@@ -11,7 +11,6 @@ namespace AxiomForce
         protected override RectInt WorldBounds => new RectInt(0, -1600, 28000, 2400);
         protected override SkylinePalette SkylinePalette => SkylinePalette.Citadel;
         protected override Color PlatformTint => new Color(0.12f, 0.28f, 0.45f);
-        public override string MusicPath => "app://assets/cutscenes/cyber_nexus_intro/atmosphere.ogg";
         protected override string TitleCardTitle(string narrativeTitle) => "THE CYBER-NEXUS";
         protected override string IntroLine() => "SECTOR 10 // THE CYBER-NEXUS // CITADEL SPIRE CORE";
         protected override string CompletionLine => "CYBER-NEXUS MAIN CORE NEUTRALIZED // APEX BASTION ASCENT UNLOCKED";

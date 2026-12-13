@@ -25,7 +25,6 @@ namespace AxiomForce
         protected override RectInt WorldBounds => new RectInt(0, -900, 28000, 1900);
         protected override Vector2 StartPosition => new Vector2(200f, 554f);
         protected override Color PlatformTint => new Color(0.65f, 0.74f, 0.83f);
-        public override string MusicPath => "app://assets/audio/names/atmosphere.ogg";
         protected override string TitleCardTitle(string narrativeTitle) => WildfireText.Get("NAMES_TITLE", LevelCatalog.Get(5).Title);
         protected override string TitleCardObjective(string narrativeObjective) => WildfireText.Get("NAMES_BRIEFING", "Recover original identity records. Stop exclusion. Restore access.");
         protected override string IntroLine() => WildfireText.Get("NAMES_INTRO", "MIRAGE: Service passage below the processing hall. White scanner light burns; wait in the dark recesses.");

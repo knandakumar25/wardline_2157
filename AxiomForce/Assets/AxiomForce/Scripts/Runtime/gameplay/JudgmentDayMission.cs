@@ -11,7 +11,6 @@ namespace AxiomForce
         protected override RectInt WorldBounds => new RectInt(0, -1800, 28500, 2600);
         protected override SkylinePalette SkylinePalette => SkylinePalette.Citadel;
         protected override Color PlatformTint => new Color(0.14f, 0.08f, 0.24f);
-        public override string MusicPath => "app://assets/cutscenes/judgment_day_intro/atmosphere.ogg";
         protected override string TitleCardTitle(string narrativeTitle) => "JUDGMENT DAY";
         protected override string IntroLine() => "SECTOR 12 // JUDGMENT DAY // CITADEL THRONE ROOM";
         protected override string CompletionLine => "VOID-COMMANDER SHATTERED // WARDLINE 2157 LIBERATION COMPLETE";

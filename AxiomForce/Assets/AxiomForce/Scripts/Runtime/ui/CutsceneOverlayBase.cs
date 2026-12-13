@@ -183,6 +183,7 @@ namespace AxiomForce
         /// <summary>Seeks deterministically to <paramref name="seconds"/> across stage, subtitles, and optional audio.</summary>
         public void Seek(double seconds)
         {
+            if (HasFinished) return;
             EnsureBuilt();
             Elapsed = Math.Clamp(seconds, 0.0, TimelineDuration);
             if (Stage != null)
@@ -192,7 +193,20 @@ namespace AxiomForce
             }
             ApplyTimeline(Elapsed);
             SyncAudio(Elapsed);
+            if (Elapsed < TimelineDuration) WardlineScore.SeekCinematic(this, ScoreCue, Elapsed);
+            else WardlineScore.Release(this);
         }
+
+        /// <summary>Maps each overlay family to the act whose dialogue it accompanies.</summary>
+        private string ScoreCue => this switch
+        {
+            ActIIOpening or NamesWithoutNumbersAftermath or CyberGraveIntro or CyberGraveAftermath
+                or FoundryForgeIntro or FoundryForgeAftermath => WardlineScore.Cinematic(5),
+            StratosDocksIntro or StratosDocksAftermath or SpireOuterHullIntro or SpireOuterHullAftermath
+                or CyberNexusIntro or CyberNexusAftermath or ApexBastionIntro or ApexBastionAftermath
+                or JudgmentDayIntro or JudgmentDayAftermath => WardlineScore.Cinematic(8),
+            _ => WardlineScore.Cinematic(1),
+        };
 
         private void SyncAudio(double seconds)
         {
@@ -272,6 +286,7 @@ namespace AxiomForce
         {
             if (HasFinished) return;
             HasFinished = true;
+            WardlineScore.Release(this);
             _speech?.Stop();
             _ambience?.Stop();
             if (_uiRoot != null) _uiRoot.SetActive(false);
@@ -281,7 +296,7 @@ namespace AxiomForce
             if (EnterMissionOnFinish && !_navigating && !string.IsNullOrEmpty(NextScenePath))
             {
                 _navigating = true;
-                if (FrontEndHost.Instance != null) FrontEndHost.Instance.Load(NextScenePath);
+                FrontEndHost.Open(NextScenePath);
             }
             else
             {
@@ -289,8 +304,13 @@ namespace AxiomForce
             }
         }
 
+        /// <summary>Releases the score when an overlay is disabled before its handoff.</summary>
+        protected virtual void OnDisable() => WardlineScore.Release(this);
+
+        /// <summary>Releases scene-lifetime audio and restores suspended gameplay when unloaded.</summary>
         protected virtual void OnDestroy()
         {
+            WardlineScore.Release(this);
             _speech?.Stop();
             _ambience?.Stop();
             _ownership?.Restore();

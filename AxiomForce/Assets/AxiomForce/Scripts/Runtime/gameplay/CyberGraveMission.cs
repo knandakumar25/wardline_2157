@@ -28,7 +28,6 @@ namespace AxiomForce
         protected override RectInt WorldBounds => new RectInt(0, -1100, 26000, 2100);
         protected override Vector2 StartPosition => new Vector2(200f, 554f);
         protected override Color PlatformTint => new Color(0.22f, 0.42f, 0.38f);
-        public override string MusicPath => "app://assets/cutscenes/cyber_grave_intro/atmosphere.ogg";
         protected override string TitleCardTitle(string narrativeTitle) => WildfireText.Get("CYBER_GRAVE_TITLE", "CYBER-GRAVE LABS");
         protected override string TitleCardObjective(string narrativeObjective) => WildfireText.Get("CYBER_GRAVE_BRIEFING", "Liberate captive operatives. Overload bio-synthetic conduits. Breach central security vault.");
         protected override string IntroLine() => WildfireText.Get("CYBER_GRAVE_INTRO", "AXIOM-7: Depth -400m. Bio-synthetic incubators and heavy conduits ahead. Breach perimeter and extract captives.");

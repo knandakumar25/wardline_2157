@@ -11,7 +11,6 @@ namespace AxiomForce
         protected override RectInt WorldBounds => new RectInt(0, -1600, 28000, 2400);
         protected override SkylinePalette SkylinePalette => SkylinePalette.Citadel;
         protected override Color PlatformTint => new Color(0.2f, 0.4f, 0.55f);
-        public override string MusicPath => "app://assets/cutscenes/spire_outer_hull_intro/atmosphere.ogg";
         protected override string TitleCardTitle(string narrativeTitle) => "SPIRE OUTER HULL";
         protected override string IntroLine() => "SECTOR 09 // SPIRE OUTER HULL // ELEVATION 2,500M";
         protected override string CompletionLine => "SPIRE OUTER HULL BREACHED // CYBER-NEXUS AIRLOCK UNLOCKED";

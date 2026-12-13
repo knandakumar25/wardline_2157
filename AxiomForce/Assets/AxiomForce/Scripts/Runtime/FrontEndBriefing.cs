@@ -36,7 +36,7 @@ namespace AxiomForce
         private bool _typing;
 
         /// <summary>Binds the root and begins the first authored line.</summary>
-        internal static void Bind(FrontEndScreen screen, Action finished)
+        internal static void Bind(FrontEndScreen screen, Action finished, int scoreMission = 1)
         {
             FrontEndCinematicScope.Acquire(screen, true, "story_advance", "story_skip");
             var briefing = screen.gameObject.AddComponent<FrontEndBriefing>();
@@ -79,6 +79,7 @@ namespace AxiomForce
             if (InputPromptService.Instance is { } prompts) prompts.PromptsChanged += briefing.RefreshPrompts;
             if (LocaleService.Instance is { } locale) locale.LanguageChanged += briefing.RefreshLanguage;
             briefing.RefreshPrompts();
+            WardlineScore.SeekCinematic(briefing, WardlineScore.Cinematic(scoreMission), 0);
             briefing.StartLine();
         }
 
@@ -243,12 +244,14 @@ namespace AxiomForce
             var completed = _finished;
             _finished = null;
             _voice.Stop();
+            WardlineScore.Release(this);
             completed?.Invoke();
         }
 
         /// <summary>Stops voice and detaches the two shared observers on replacement.</summary>
         private void OnDisable()
         {
+            WardlineScore.Release(this);
             if (_voice != null) _voice.Stop();
             if (_typingAudio != null) _typingAudio.Stop();
             if (InputPromptService.Instance is { } prompts) prompts.PromptsChanged -= RefreshPrompts;

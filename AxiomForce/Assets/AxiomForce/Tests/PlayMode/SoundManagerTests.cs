@@ -76,11 +76,11 @@ namespace AxiomForce.Tests
             }
         }
 
-        /// <summary>Test a nonzero gain from each shipped table and the fallback for a missing Voice bus.</summary>
+        /// <summary>Checks the shipped score and speech routes and the fallback for a missing Voice bus.</summary>
         [Test]
         public void ShippedTrackAndLineUseMusicAndVoiceBuses()
         {
-            const string track = "app://assets/audio/names/atmosphere.ogg";
+            string track = WardlineScore.PathFor(WardlineScore.Mission(5));
             const string line = "app://assets/audio/english/m05.fragment1.mp3";
             var root = new GameObject("Gain players");
             root.SetActive(false);
@@ -91,7 +91,7 @@ namespace AxiomForce.Tests
                 MusicGain.Configure(player, track);
                 Assert.That(player.Stream?.ResourcePath, Is.EqualTo(track));
                 Assert.That(player.Bus, Is.EqualTo("Music"));
-                Assert.That(player.VolumeDb, Is.EqualTo(-3.8f).Within(0.001f));
+                Assert.That(player.VolumeDb, Is.EqualTo(MusicGain.GainDb(track)));
 
                 VoiceGain.Configure(player, line, -2f);
                 Assert.That(player.Stream?.ResourcePath, Is.EqualTo(line));

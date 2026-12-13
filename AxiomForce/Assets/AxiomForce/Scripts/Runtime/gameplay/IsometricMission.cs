@@ -25,9 +25,20 @@ namespace AxiomForce
         private readonly List<IsometricLevelObjective> _memoryFragments = new();
         private bool _built;
 
+        /// <summary>Builds the isometric variant and starts its side-operation cue.</summary>
         private void Awake()
         {
             EnsureBuilt();
+            WardlineScore.Play(WardlineScore.SideOperation, this);
+        }
+
+        /// <summary>Releases this operation’s music when its scene unloads.</summary>
+        private void OnDestroy() => WardlineScore.Release(this);
+
+        /// <summary>Allows the gameplay pause action before extraction.</summary>
+        private void Update()
+        {
+            if (!MissionComplete) FrontEndHost.TryOpenGameplayPause();
         }
 
         public void EnsureBuilt()
@@ -60,6 +71,7 @@ namespace AxiomForce
             {
                 if (!BeaconNeutralized || !DataBladeRecovered) return;
                 MissionComplete = true;
+                WardlineScore.Play(WardlineScore.Results, this);
                 CurrentObjective = "Mission Complete";
             };
 

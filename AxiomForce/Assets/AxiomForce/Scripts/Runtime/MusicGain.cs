@@ -3,10 +3,10 @@ using UnityEngine;
 
 namespace AxiomForce
 {
-    /// <summary>Mission music level matching, using the measured gains and the Phase 5 Music bus.</summary>
+    /// <summary>Score level matching using the measured gains and the existing Music bus.</summary>
     public static class MusicGain
     {
-        /// <summary>The table generated from every original mission's MusicPath.</summary>
+        /// <summary>The table of decoded loudness and gain for the shipped score.</summary>
         public const string TablePath = "app://assets/audio/music_gain.json";
 
         /// <summary>The bus that routes mission music into Master.</summary>

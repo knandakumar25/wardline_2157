@@ -293,6 +293,37 @@ namespace AxiomForce
             return true;
         }
 
+        /// <summary>
+        /// Erases the saves kept on this computer for the signed-in Epic player, whether or not Epic can be reached. The
+        /// cloud copy is not touched, so while online it may download again at the next sync. The player stays signed in:
+        /// the save database is closed, its folder removed, and the account scope is rebuilt so a fresh, empty store
+        /// opens. Returns false when the folder could not be removed completely.
+        /// </summary>
+        internal async Task<bool> DeleteLocalDataAsync()
+        {
+            if (_platform == null || _player?.PlatformId == null) return false;
+            string folder = SaveFolder(_player.PlatformId);
+            if (_saves != null) await _saves.Settled;
+            // The old store's reconnect loop must not outlive it.
+            _reconnectRun++;
+            _saves?.Dispose();
+            _saves = null;
+            bool removed = true;
+            try
+            {
+                if (Directory.Exists(folder)) Directory.Delete(folder, true);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                removed = false;
+                UnityEngine.Debug.LogWarning("Saves on this computer could not be removed: " + error.Message);
+            }
+            // A new generation makes the session manager open a new store, which is empty after a full removal.
+            _playerGeneration++;
+            OnProfileUpdated?.Invoke();
+            return removed;
+        }
+
         /// <summary>The campaign score leaderboard, or null when it cannot be read.</summary>
         internal Task<IReadOnlyList<FrontEndLeaderboard.Entry>?> QueryBoardAsync() => _platform?.Player != null
             ? _platform.QueryBoardAsync()

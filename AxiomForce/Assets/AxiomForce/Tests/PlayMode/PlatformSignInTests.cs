@@ -287,6 +287,39 @@ namespace AxiomForce.Tests
             Assert.That(_auth.CurrentUser, Is.Null);
         }
 
+        /// <summary>Deleting local data online removes this computer's copy only: the cloud copy stays and the player stays signed in.</summary>
+        [UnityTest]
+        public IEnumerator DeletingLocalDataKeepsTheCloudCopyAndTheSignIn()
+        {
+            yield return SignInAsGuestAndCreateACampaign();
+            Assert.That(_epic.Files.Keys, Does.Contain("slot_1.json"));
+
+            var delete = _auth.DeleteLocalDataAsync();
+            yield return Await(delete);
+
+            Assert.That(delete.Result, Is.True);
+            Assert.That(_epic.Files.Keys, Does.Contain("slot_1.json"));
+            Assert.That(_auth.CurrentUser, Is.Not.Null);
+        }
+
+        /// <summary>Deleting local data offline works without Epic and leaves an empty store; the player stays signed in.</summary>
+        [UnityTest]
+        public IEnumerator DeletingLocalDataWorksOffline()
+        {
+            yield return PlayOfflineAfterAnOnlineStart();
+            Assert.That(_session.HasSessions(), Is.True);
+
+            var delete = _auth.DeleteLocalDataAsync();
+            yield return Await(delete);
+            yield return Await(_session.LoadAccountAsync());
+
+            Assert.That(delete.Result, Is.True);
+            Assert.That(_auth.CurrentUser, Is.Not.Null);
+            Assert.That(_auth.IsOffline, Is.True);
+            Assert.That(_session.HasSessions(), Is.False);
+            Assert.That(_epic.Files.Keys, Does.Not.Contain("slot_2.json"), "nothing was sent anywhere");
+        }
+
         [UnityTest]
         public IEnumerator PresenceTemplateIsAppliedAndReplayedAfterSignIn()
         {

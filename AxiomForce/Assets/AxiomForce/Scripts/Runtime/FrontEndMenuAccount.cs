@@ -10,7 +10,7 @@ namespace AxiomForce
     /// <summary>Owns the menu's browser status, account profile, save history and confirmation dialogs.</summary>
     public sealed class FrontEndMenuAccount : MonoBehaviour
     {
-        private enum Operation { Continue, DeleteOne, DeleteAll, DeleteData }
+        private enum Operation { Continue, DeleteOne, DeleteAll, DeleteData, DeleteLocal }
         private sealed record Pending(long Generation, string Panel);
         private const string NewGame = "NewGamePopup";
         private const string History = "ContinuePopup";
@@ -24,7 +24,7 @@ namespace AxiomForce
         private Pending _pending;
         private Transform _rows;
         private Button _play, _historyBack, _confirm, _decline, _newBack, _retry;
-        private Button _login, _signup, _reopen, _cancel, _logout, _deleteAccount;
+        private Button _login, _signup, _reopen, _cancel, _logout, _deleteAccount, _deleteLocal;
         private TMP_Text _message, _newMessage, _status, _username, _online, _header;
         private RectTransform _profileFrame, _securityBadge, _guest, _profile, _browserActions, _waitingActions;
         private RawImage _avatar;
@@ -134,6 +134,9 @@ namespace AxiomForce
                 _auth == null ? () => { } : _auth.Logout);
             _deleteAccount = CyberButton(cyberSource, _profile, "DeleteAccountButton", "DELETE ACCOUNT", "01", "// OPENS WEBSITE",
                 DeleteAccount);
+            // Erases only this computer's copy, so it also works offline. Shown for Epic players (see RefreshProfile).
+            _deleteLocal = CyberButton(cyberSource, _profile, "DeleteLocalButton", "DELETE LOCAL DATA", "02",
+                "// ERASES SAVES ON THIS COMPUTER", () => OpenConfirmation(Operation.DeleteLocal, 0, null));
 
             var guest = Container(root, "Guest", AxControlContainer.Kind.Vertical, 2);
             _guest = (RectTransform)guest.transform;
@@ -255,6 +258,8 @@ namespace AxiomForce
             Caption(_deleteAccount, CyberTitle("DELETE ACCOUNT"));
             SetSubtitle(_logout, "// TERMINATE SESSION");
             SetSubtitle(_deleteAccount, DeleteSubtitle);
+            Caption(_deleteLocal, CyberTitle("DELETE LOCAL DATA"));
+            SetSubtitle(_deleteLocal, "// ERASES SAVES ON THIS COMPUTER");
             Caption(_retry, Translate("Retry"));
             RefreshRetry();
         }
@@ -289,6 +294,8 @@ namespace AxiomForce
             _online.text = OnlineText();
             // Cloud data can only be erased while Epic is reachable.
             _deleteAccount.interactable = _auth?.IsOffline != true;
+            // The local copy can be erased with or without Epic; website accounts keep saves only in the cloud.
+            _deleteLocal.gameObject.SetActive(Epic);
             _username.text = user?.Username ?? "";
             SetAvatar(user?.ProfilePicture);
             RefreshRetry();
@@ -553,9 +560,11 @@ namespace AxiomForce
             if (ActionBusy || !FrontEndMainMenu.AccountReady) return;
             _selection = selection;
             _slot = slot;
-            _confirmationCopy = copy ?? Translate(selection == Operation.DeleteData ? "Delete your saves and cloud data?"
+            _confirmationCopy = copy ?? (selection == Operation.DeleteLocal
+                ? Translate("Delete the saves on this computer?") + "\n" + Translate("Your cloud saves stay and may download again.")
+                : Translate(selection == Operation.DeleteData ? "Delete your saves and cloud data?"
                     : selection == Operation.DeleteAll ? "Delete ALL saved games?" : "Delete this saved game?")
-                + "\n" + Translate("This cannot be undone.");
+                + "\n" + Translate("This cannot be undone."));
             if (_message != null) _message.text = _confirmationCopy;
             _menu.Open(Confirm, Actions + (selection == Operation.Continue ? "YesButton" : "NoButton"), animate: true);
         }
@@ -564,7 +573,7 @@ namespace AxiomForce
         internal void CancelConfirmation()
         {
             if (ActionBusy) return;
-            if (_selection == Operation.DeleteData) { _menu.Close(); return; }
+            if (_selection is Operation.DeleteData or Operation.DeleteLocal) { _menu.Close(); return; }
             _menu.Open(History, Box + "ScrollContainer/SessionsContainer/PurgeActions/PurgeAll");
         }
 
@@ -581,6 +590,7 @@ namespace AxiomForce
                 {
                     // Success signs out, which closes this panel and drops the operation.
                     case Operation.DeleteData: succeeded = await _auth.DeleteDataAsync(); break;
+                    case Operation.DeleteLocal: succeeded = await _auth.DeleteLocalDataAsync(); break;
                     case Operation.DeleteAll: succeeded = await _sessions.DeleteAllSessionsAsync(); break;
                     case Operation.DeleteOne: succeeded = await _sessions.DeleteSessionAsync(_slot); break;
                     default:

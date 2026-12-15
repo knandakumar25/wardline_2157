@@ -10,7 +10,7 @@ namespace AxiomForce.Editor
     /// <summary>
     /// Player build entry point for the opt-in local export (unity-export/export.ps1), invoked with
     /// <c>-executeMethod AxiomForce.Editor.BuildScript.PerformBuild -buildTarget X -buildOutput path</c>.
-    /// Adapted from Drift Circuit's BuildScript. It builds every enabled Build Settings scene for
+    /// Adapted from Wardline: Circuit 2157's BuildScript. It builds every enabled Build Settings scene for
     /// the active build target and throws (so the batch-mode Editor exits non-zero) when the build
     /// fails or there is nothing to build. macOS output is an unsigned .app and iOS output is an Xcode project folder (signing, notarization and archiving happen on a Mac). Exports run only after the owner names a target.
     /// </summary>

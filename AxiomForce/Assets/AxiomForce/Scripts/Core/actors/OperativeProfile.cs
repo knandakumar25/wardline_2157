@@ -8,7 +8,7 @@ namespace AxiomForce
 
     /// <summary>
     /// Defines tactical statistics, passives, mobility profiles, and neon visual styling
-    /// for each playable operative in Axiom Force.
+    /// for each playable operative in Wardline 2157.
     /// </summary>
     public sealed class OperativeProfile
     {

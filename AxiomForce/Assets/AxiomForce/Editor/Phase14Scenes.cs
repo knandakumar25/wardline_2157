@@ -28,7 +28,7 @@ namespace AxiomForce.Editor
             (GameplayFolder, "mumbai_viaduct_grid", typeof(MumbaiViaductGridMission)),
         };
 
-        [MenuItem("Axiom Force/Phase 14/Build world and operation scenes")]
+        [MenuItem("Wardline 2157/Phase 14/Build world and operation scenes")]
         public static void BuildAll()
         {
             Directory.CreateDirectory(WorldFolder);

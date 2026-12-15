@@ -22,7 +22,7 @@ namespace AxiomForce.Editor
             ("level4", typeof(ShatteredAegisMission)),
         };
 
-        [MenuItem("Axiom Force/Phase 11/Build mission scenes")]
+        [MenuItem("Wardline 2157/Phase 11/Build mission scenes")]
         public static void BuildAll()
         {
             Directory.CreateDirectory(Folder);

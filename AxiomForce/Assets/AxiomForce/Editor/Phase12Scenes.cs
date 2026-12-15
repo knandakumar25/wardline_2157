@@ -29,7 +29,7 @@ namespace AxiomForce.Editor
             (UiFolder, "act_iii_start_screen", typeof(ActIIIStartScreen)),
         };
 
-        [MenuItem("Axiom Force/Phase 12/Build mission scenes")]
+        [MenuItem("Wardline 2157/Phase 12/Build mission scenes")]
         public static void BuildAll()
         {
             Directory.CreateDirectory(GameplayFolder);

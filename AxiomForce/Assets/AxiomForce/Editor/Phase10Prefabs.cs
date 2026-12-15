@@ -10,7 +10,7 @@ namespace AxiomForce.Editor
         private const string Output = "Assets/AxiomForce/Resources/Phase10";
 
         /// <summary>Generates all five Phase 10 prefabs.</summary>
-        [MenuItem("Axiom Force/Phase 10/Build prefabs")]
+        [MenuItem("Wardline 2157/Phase 10/Build prefabs")]
         public static void Apply()
         {
             Directory.CreateDirectory(Output);

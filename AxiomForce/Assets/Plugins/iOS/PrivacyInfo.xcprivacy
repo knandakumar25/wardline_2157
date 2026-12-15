@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  DRAFT iOS privacy manifest for Axiom Force (Phase 15). It describes the game's own data use only:
-    - an account (email address and a user ID) used for sign-in, through Clerk and the Axiom Force accounts API;
+  DRAFT iOS privacy manifest for Wardline 2157 (Phase 15). It describes the game's own data use only:
+    - an account (email address and a user ID) used for sign-in, through Clerk and the Wardline 2157 accounts API;
     - save data (game progress) stored on that account;
     - no tracking, no advertising, no third-party analytics SDKs.
   Review before any iOS export: Unity adds its own engine entries when it builds the Xcode project, and Apple's

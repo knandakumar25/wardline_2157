@@ -1,4 +1,4 @@
-# Axiom Force application icon
+# Wardline 2157 application icon
 
 A SpriteCook icon was added on 2026-11-12 and deleted again on 2026-11-13 at the owner's
 request (in git at `3d05726`). Its PNG, ICO, `website/public/favicon.svg` and all references

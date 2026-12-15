@@ -27,7 +27,7 @@ namespace AxiomForce.Tests
         {
             string expectedPath = $"Assets/AxiomForce/Scenes/Cutscenes/{sceneName}.unity";
             Assert.That(AssetDatabase.LoadAssetAtPath<SceneAsset>(expectedPath), Is.Not.Null,
-                $"Missing scene {expectedPath}. Run Axiom Force > Phase 13 > Build cutscene scenes.");
+                $"Missing scene {expectedPath}. Run Wardline 2157 > Phase 13 > Build cutscene scenes.");
             bool enabled = EditorBuildSettings.scenes.Any(s =>
                 s.enabled && string.Equals(s.path, expectedPath, StringComparison.OrdinalIgnoreCase));
             Assert.That(enabled, Is.True, $"Scene {expectedPath} is not enabled in EditorBuildSettings.");

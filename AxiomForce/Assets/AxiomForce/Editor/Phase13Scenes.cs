@@ -33,7 +33,7 @@ namespace AxiomForce.Editor
             ("judgment_day_aftermath", typeof(JudgmentDayAftermath)),
         };
 
-        [MenuItem("Axiom Force/Phase 13/Build cutscene scenes")]
+        [MenuItem("Wardline 2157/Phase 13/Build cutscene scenes")]
         public static void BuildAll()
         {
             Directory.CreateDirectory(CutscenesFolder);

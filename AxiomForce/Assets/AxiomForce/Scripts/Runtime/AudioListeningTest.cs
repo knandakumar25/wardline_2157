@@ -6,7 +6,7 @@ namespace AxiomForce
     /// <summary>
     /// The owner's listening check for the ported audio players (Phase 5 gap work, 2026-12-03). Every automated audio
     /// check compares timing against the original; this screen lets a person hear what timing cannot show. Open it from the
-    /// Editor menu <c>Axiom Force &gt; Audio Listening Test</c>, which builds a scene with this component and enters Play
+    /// Editor menu <c>Wardline 2157 &gt; Audio Listening Test</c>, which builds a scene with this component and enters Play
     /// Mode. Not used by the game.
     /// </summary>
     /// <remarks>
@@ -22,7 +22,7 @@ namespace AxiomForce
     /// <item>Master volume: the settings menu's control (<see cref="AxAudio.SetBusVolumeDb"/> on bus 0).</item>
     /// </list>
     /// </remarks>
-    [AddComponentMenu("Axiom Force/Audio Listening Test")]
+    [AddComponentMenu("Wardline 2157/Audio Listening Test")]
     public sealed class AudioListeningTest : MonoBehaviour
     {
         private const string Music = "app://assets/audio/Street_Level_Siege.mp3";
@@ -84,7 +84,7 @@ namespace AxiomForce
         private void OnGUI()
         {
             GUILayout.BeginArea(new Rect(20, 20, 640, 600), GUI.skin.box);
-            GUILayout.Label("Axiom Force audio listening test");
+            GUILayout.Label("Wardline 2157 audio listening test");
 
             GUILayout.Label("Music loop (Street_Level_Siege, loops from its start)");
             GUILayout.BeginHorizontal();

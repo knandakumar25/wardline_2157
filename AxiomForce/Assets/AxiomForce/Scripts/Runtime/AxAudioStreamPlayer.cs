@@ -350,7 +350,7 @@ namespace AxiomForce
     /// check runs in the idle step, so <see cref="AxAudioStreamPlayerBase.Finished"/> comes in the frame after the
     /// mix that ended the sound.
     /// </summary>
-    [AddComponentMenu("Axiom Force/the original Audio Stream Player")]
+    [AddComponentMenu("Wardline 2157/the original Audio Stream Player")]
     public sealed class AxAudioStreamPlayer : AxAudioStreamPlayerBase
     {
         /// <inheritdoc />
@@ -367,7 +367,7 @@ namespace AxiomForce
     /// requested start, as in the original. The position is the GameObject's world position in game pixels
     /// (<see cref="PixelSpace"/>); <see cref="GlobalPositionSource"/> overrides it.
     /// </remarks>
-    [AddComponentMenu("Axiom Force/the original Audio Stream Player 2D")]
+    [AddComponentMenu("Wardline 2157/the original Audio Stream Player 2D")]
     public sealed class AxAudioStreamPlayer2D : AxAudioStreamPlayerBase
     {
         /// <summary><c>max_distance</c> in pixels (the original's default 2000).</summary>

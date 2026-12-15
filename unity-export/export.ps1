@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-One-shot Unity player export for Axiom Force, run locally with the installed Unity Editor.
+One-shot Unity player export for Wardline 2157, run locally with the installed Unity Editor.
 .DESCRIPTION
 Run only after the owner names a target:  ./export.ps1 <linux|windows|android|macos|ios>
 Inert by default: with no target (or "help") it prints usage and exits 0. It refuses

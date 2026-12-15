@@ -44,7 +44,7 @@ namespace AxiomForce.Editor
         }
 
         /// <summary>Rebuilds the table now, writing it only if the content changed. Returns true when it was rewritten.</summary>
-        [MenuItem("Axiom Force/Rebuild Audio Trim Table")]
+        [MenuItem("Wardline 2157/Rebuild Audio Trim Table")]
         public static bool Rebuild()
         {
             var lines = CollectLines();

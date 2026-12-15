@@ -26,7 +26,7 @@ There is no web target: the Epic plugin does not run in a browser.
 **How a build runs:**
 - `unity-export/export.ps1` calls `AxiomForce.Editor.BuildScript.PerformBuild`, which builds every enabled Build Settings scene.
 - iOS and macOS signing, notarization and archiving are done on a Mac, not by this script.
-- The setup is adapted from Drift Circuit's (`../axiom_force_racing/export/`).
+- The setup is adapted from Wardline: Circuit 2157's (`../axiom_force_racing/export/`).
 
 **Before any `android` export:**
 - Run the app-store compliance check described in the workspace `AGENTS.md`.

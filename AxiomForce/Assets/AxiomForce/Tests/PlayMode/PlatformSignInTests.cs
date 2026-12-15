@@ -302,6 +302,25 @@ namespace AxiomForce.Tests
             Assert.That(_auth.CurrentUser, Is.Not.Null);
         }
 
+        /// <summary>A file that cannot be removed leaves the player signed in, returns false and shows a message.</summary>
+        [UnityTest]
+        public IEnumerator ALockedFileMakesDeletingLocalDataReportFailure()
+        {
+            yield return SignInAsGuestAndCreateACampaign();
+            var statuses = new List<string>();
+            _auth.OnBrowserStatus += statuses.Add;
+            // Another program holding a file open stops Windows removing the folder.
+            using var held = File.Open(Path.Combine(_folder, "abc123", "held.lock"), FileMode.Create, FileAccess.ReadWrite, FileShare.None);
+
+            var delete = _auth.DeleteLocalDataAsync();
+            yield return Await(delete);
+
+            Assert.That(delete.Result, Is.False);
+            Assert.That(_auth.CurrentUser, Is.Not.Null);
+            Assert.That(statuses.Last(), Is.EqualTo(AuthManager.LocalDeleteFailedStatus));
+            _auth.OnBrowserStatus -= statuses.Add;
+        }
+
         /// <summary>Deleting local data offline works without Epic and leaves an empty store; the player stays signed in.</summary>
         [UnityTest]
         public IEnumerator DeletingLocalDataWorksOffline()

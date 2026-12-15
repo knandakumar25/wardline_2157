@@ -136,7 +136,7 @@ namespace AxiomForce
                 DeleteAccount);
             // Erases only this computer's copy, so it also works offline. Shown for Epic players (see RefreshProfile).
             _deleteLocal = CyberButton(cyberSource, _profile, "DeleteLocalButton", "DELETE LOCAL DATA", "02",
-                "// ERASES SAVES ON THIS COMPUTER", () => OpenConfirmation(Operation.DeleteLocal, 0, null));
+                "// ERASES LOCAL SAVES", () => OpenConfirmation(Operation.DeleteLocal, 0, null));
 
             var guest = Container(root, "Guest", AxControlContainer.Kind.Vertical, 2);
             _guest = (RectTransform)guest.transform;
@@ -259,7 +259,7 @@ namespace AxiomForce
             SetSubtitle(_logout, "// TERMINATE SESSION");
             SetSubtitle(_deleteAccount, DeleteSubtitle);
             Caption(_deleteLocal, CyberTitle("DELETE LOCAL DATA"));
-            SetSubtitle(_deleteLocal, "// ERASES SAVES ON THIS COMPUTER");
+            SetSubtitle(_deleteLocal, "// ERASES LOCAL SAVES");
             Caption(_retry, Translate("Retry"));
             RefreshRetry();
         }

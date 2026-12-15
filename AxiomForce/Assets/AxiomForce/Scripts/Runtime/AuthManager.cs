@@ -293,6 +293,9 @@ namespace AxiomForce
             return true;
         }
 
+        /// <summary>The status line shown when the local saves could not be fully removed; a translation key.</summary>
+        internal const string LocalDeleteFailedStatus = "Saves on this computer could not be fully removed. Close anything using them and try again.";
+
         /// <summary>
         /// Erases the saves kept on this computer for the signed-in Epic player, whether or not Epic can be reached. The
         /// cloud copy is not touched, so while online it may download again at the next sync. The player stays signed in:
@@ -321,6 +324,9 @@ namespace AxiomForce
             // A new generation makes the session manager open a new store, which is empty after a full removal.
             _playerGeneration++;
             OnProfileUpdated?.Invoke();
+            // The change of generation closes the confirmation, so a failure is reported where the account screen
+            // shows its status line. A later success clears it.
+            NotifyBrowserStatus(removed ? "" : LocalDeleteFailedStatus);
             return removed;
         }
 

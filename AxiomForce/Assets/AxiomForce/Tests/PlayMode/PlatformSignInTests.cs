@@ -64,6 +64,19 @@ namespace AxiomForce.Tests
             }
         }
 
+        /// <summary>Answers the upload question the same way every time and records what it was shown.</summary>
+        private sealed class ScriptedConsent : IUploadConsent
+        {
+            public UploadDecision Answer = UploadDecision.Upload;
+            public readonly List<UploadSummary> Asked = new();
+
+            public Task<UploadDecision> AskAsync(UploadSummary summary)
+            {
+                Asked.Add(summary);
+                return Task.FromResult(Answer);
+            }
+        }
+
         private readonly FakeEpic _epic = new();
         private GameObject _fixture;
         private ISaveStore _previousStore;
@@ -86,6 +99,9 @@ namespace AxiomForce.Tests
             _epic.Reachable = true;
             _ = _epic.SignOutAsync();
             _folder = Path.Combine(Path.GetTempPath(), "axiom-epic-" + Guid.NewGuid());
+            // Offline play retries Epic quickly here, and the machine's own network does not matter.
+            AuthManager.ReconnectDelays = new[] { 0.05f };
+            AuthManager.NetworkLooksReachable = () => true;
             Start();
         }
 
@@ -95,6 +111,8 @@ namespace AxiomForce.Tests
             Object.Destroy(_fixture);
             yield return null;
             _http.Dispose();
+            AuthManager.ReconnectDelays = new[] { 15f, 30f, 60f, 120f, 300f };
+            AuthManager.NetworkLooksReachable = () => Application.internetReachability != NetworkReachability.NotReachable;
             SaveStore.Current = _previousStore;
             if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
         }
@@ -122,6 +140,29 @@ namespace AxiomForce.Tests
             Start();
         }
 
+        /// <summary>Waits for <paramref name="done"/> to become true, failing the test after ten seconds.</summary>
+        private static IEnumerator Until(Func<bool> done, string what)
+        {
+            float until = Time.realtimeSinceStartup + 10f;
+            while (!done() && Time.realtimeSinceStartup < until) yield return null;
+            Assert.That(done(), Is.True, "Timed out waiting for: " + what);
+        }
+
+        /// <summary>Signs in, plays one campaign online, loses Epic, restarts offline and starts a second campaign.</summary>
+        private IEnumerator PlayOfflineAfterAnOnlineStart()
+        {
+            yield return SignInAsGuestAndCreateACampaign();
+            _epic.Reachable = false;
+            yield return Restart();
+            yield return Await(_auth.TryResumeAsync());
+            yield return Await(_session.LoadAccountAsync());
+            Assert.That(_auth.IsOffline, Is.True);
+            var create = _session.CreateNewSessionAsync("oceanus");
+            yield return Await(create);
+            Assert.That(create.Result, Is.GreaterThan(0), _session.LastStorageError);
+            Assert.That(_epic.Files.Keys, Does.Not.Contain($"slot_{create.Result}.json"));
+        }
+
         private static IEnumerator Await(Task task)
         {
             float until = Time.realtimeSinceStartup + 10f;
@@ -146,7 +187,9 @@ namespace AxiomForce.Tests
 
             Assert.That(_auth.CurrentUser.Username, Is.EqualTo("Guest"));
             Assert.That(_auth.IsOffline, Is.False);
-            Assert.That(File.Exists(Path.Combine(_folder, "abc123", "slot_1.json")), Is.True);
+            // The saves live in the player's SQLite database, not in JSON files.
+            Assert.That(File.Exists(Path.Combine(_folder, "abc123", SqliteSaveFiles.DatabaseFileName)), Is.True);
+            Assert.That(File.Exists(Path.Combine(_folder, "abc123", "slot_1.json")), Is.False);
             Assert.That(_epic.Files.Keys, Does.Contain("slot_1.json"));
             Assert.That(SaveStore.SignedIn, Is.SameAs(_session.ActiveStore));
         }
@@ -165,6 +208,41 @@ namespace AxiomForce.Tests
             Assert.That(resume.Result, Is.True);
             Assert.That(_auth.IsOffline, Is.True);
             Assert.That(_session.AccountReady, Is.True, _session.LastStorageError);
+            Assert.That(_session.HasSessions(), Is.True);
+        }
+
+        /// <summary>When Epic answers again during play, the player is asked, and "Upload" sends the offline campaign.</summary>
+        [UnityTest]
+        public IEnumerator OfflineProgressIsOfferedWhenEpicComesBackAndSentOnAYes()
+        {
+            var consent = new ScriptedConsent { Answer = UploadDecision.Upload };
+            _auth.UploadConsent = consent;
+            yield return PlayOfflineAfterAnOnlineStart();
+            _auth.UploadConsent = consent;
+
+            _epic.Reachable = true;
+            yield return Until(() => _epic.Files.Keys.Contains("slot_2.json"), "the offline campaign reaching the cloud");
+
+            Assert.That(_auth.IsOffline, Is.False);
+            Assert.That(consent.Asked, Has.Count.EqualTo(1));
+            Assert.That(consent.Asked[0].Lines.Any(line => line.StartsWith("Campaign 2 (oceanus)")), Is.True);
+        }
+
+        /// <summary>"Not now" during play leaves the offline campaign on this computer only.</summary>
+        [UnityTest]
+        public IEnumerator SayingNotNowKeepsTheOfflineProgressOffTheCloud()
+        {
+            var consent = new ScriptedConsent { Answer = UploadDecision.NotNow };
+            yield return PlayOfflineAfterAnOnlineStart();
+            _auth.UploadConsent = consent;
+
+            _epic.Reachable = true;
+            yield return Until(() => consent.Asked.Count == 1, "the upload question");
+            // Give anything wrongly queued time to arrive.
+            float until = Time.realtimeSinceStartup + 0.5f;
+            while (Time.realtimeSinceStartup < until) yield return null;
+
+            Assert.That(_epic.Files.Keys, Does.Not.Contain("slot_2.json"));
             Assert.That(_session.HasSessions(), Is.True);
         }
 

@@ -4,6 +4,7 @@
   "references": [
     "AxiomForce.Runtime",
     "AxiomForce.Core",
+    "AxiomForce.Sqlite",
     "AxiomForce.PixelSpace",
     "UnityEngine.UI",
     "Unity.TextMeshPro",

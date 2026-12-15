@@ -31,6 +31,26 @@ namespace AxiomForce
         private bool _resuming;
         private string? _presenceTemplate;
         private IReadOnlyDictionary<string, string>? _presenceParameters;
+        private int _reconnectRun;
+        private bool _retryNow;
+
+        /// <summary>
+        /// Seconds to wait before each try to reach Epic again while playing offline; the last value repeats.
+        /// A field so tests can shorten it.
+        /// </summary>
+        internal static float[] ReconnectDelays { get; set; } = { 15f, 30f, 60f, 120f, 300f };
+
+        /// <summary>
+        /// Unity's guess whether any network exists. A "no" only skips a try to reach Epic; a "yes" proves nothing.
+        /// A field so tests do not depend on the machine's network.
+        /// </summary>
+        internal static Func<bool> NetworkLooksReachable { get; set; } = () => Application.internetReachability != NetworkReachability.NotReachable;
+
+        /// <summary>
+        /// Asks the player before saves made offline are uploaded. Null uses the game's dialog (or "not now" when
+        /// running without a screen); tests set it to answer without a window.
+        /// </summary>
+        internal IUploadConsent? UploadConsent { get; set; }
 
         /// <summary>Manager installed by the current Boot root.</summary>
         public static AuthManager? Instance { get; private set; }
@@ -157,8 +177,99 @@ namespace AxiomForce
                 throw new InvalidOperationException("No Epic player is signed in.");
             var platform = _platform;
             bool online = platform.Player != null;
-            return _saves = new SyncedSaveStore(SaveFolder(_player.PlatformId), online ? platform : null,
-                online ? platform.SubmitScoreAsync : (Func<long, Task<bool>>?)null);
+            string folder = SaveFolder(_player.PlatformId);
+            // The saves live in a SQLite database in the player's folder; JSON saves from older versions are imported once.
+            var store = new SyncedSaveStore(
+                () => SqliteSaveFiles.Open(Path.Combine(folder, SqliteSaveFiles.DatabaseFileName), folder,
+                    UnityEngine.Debug.LogWarning),
+                online ? platform : null,
+                online ? platform.SubmitScoreAsync : (Func<long, Task<bool>>?)null,
+                new DeferredConsent(this));
+            _saves = store;
+            // Playing offline: keep trying to reach Epic, and offer to upload what was saved once it answers.
+            if (!online) StartReconnect(store, platform);
+            return store;
+        }
+
+        /// <summary>Hands the question to <see cref="UploadConsent"/> or the dialog at the moment it is asked.</summary>
+        private sealed class DeferredConsent : IUploadConsent
+        {
+            private readonly AuthManager _owner;
+
+            public DeferredConsent(AuthManager owner) => _owner = owner;
+
+            public Task<UploadDecision> AskAsync(UploadSummary summary) => _owner.AskForUpload(summary);
+        }
+
+        /// <summary>Shows the upload question, or answers "not now" when there is no screen to ask on.</summary>
+        private Task<UploadDecision> AskForUpload(UploadSummary summary)
+        {
+            if (UploadConsent != null) return UploadConsent.AskAsync(summary);
+            if (this == null || Application.isBatchMode) return Task.FromResult(UploadDecision.NotNow);
+            var dialog = GetComponent<UploadConsentDialog>();
+            if (dialog == null) dialog = gameObject.AddComponent<UploadConsentDialog>();
+            return dialog.AskAsync(summary);
+        }
+
+        /// <summary>Starts (replacing any earlier) the loop that tries to reach Epic again while the player is offline.</summary>
+        private void StartReconnect(SyncedSaveStore store, IPlatformServices platform)
+        {
+            int run = ++_reconnectRun;
+            _ = ReconnectAsync(run, store, platform);
+        }
+
+        /// <summary>
+        /// Tries the remembered Epic sign-in again after growing waits (and at once when the game regains focus),
+        /// until it works, the player signs out, or the manager goes. On success the store is connected, which asks
+        /// the player before anything saved offline is uploaded. Unity's reachability flag only skips a try; it
+        /// never decides that Epic is reachable.
+        /// </summary>
+        private async Task ReconnectAsync(int run, SyncedSaveStore store, IPlatformServices platform)
+        {
+            bool Stale() => this == null || run != _reconnectRun || _saves != store;
+            int step = 0;
+            while (true)
+            {
+                float delay = ReconnectDelays[Math.Min(step++, ReconnectDelays.Length - 1)];
+                for (float waited = 0f; waited < delay && !_retryNow; waited += 0.25f)
+                {
+                    await Task.Delay(Math.Max(10, (int)(Math.Min(delay, 0.25f) * 1000f)));
+                    if (Stale()) return;
+                }
+                _retryNow = false;
+                if (Stale()) return;
+                if (!NetworkLooksReachable()) continue;
+
+                bool signedIn;
+                try { signedIn = await platform.SignInAsync(PlatformSignIn.Remembered); }
+                catch (Exception error) when (error is InvalidOperationException or IOException) { signedIn = false; }
+                if (Stale()) return;
+                var current = platform.Player;
+                if (!signedIn || current == null) continue;
+                if (current.Id != _player?.PlatformId)
+                {
+                    // Epic answered for a different player than the one playing here; never send these saves to them.
+                    UnityEngine.Debug.LogWarning("Epic signed in a different player; offline saves were not uploaded.");
+                    return;
+                }
+                try { await store.ConnectAsync(platform, platform.SubmitScoreAsync); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException
+                    or SaveStoreException)
+                {
+                    if (Stale()) return;
+                    UnityEngine.Debug.LogWarning("Reconnecting the saves to Epic failed: " + error.Message);
+                    continue;
+                }
+                if (Stale()) return;
+                OnProfileUpdated?.Invoke();
+                return;
+            }
+        }
+
+        /// <summary>A returning player's game tries Epic again at once rather than waiting out the delay.</summary>
+        private void OnApplicationFocus(bool focus)
+        {
+            if (focus) _retryNow = true;
         }
 
         /// <summary>Deletes the player's saves here and in the cloud, then signs out. Needs a connection.</summary>
@@ -168,6 +279,8 @@ namespace AxiomForce
             string folder = SaveFolder(_player.PlatformId);
             if (_saves != null) await _saves.Settled;
             if (!await _platform.DeleteDataAsync()) return false;
+            // The database file cannot be removed while it is open.
+            _saves?.Dispose();
             try
             {
                 if (Directory.Exists(folder)) Directory.Delete(folder, true);
@@ -219,6 +332,9 @@ namespace AxiomForce
             _attempt++;
             _signingIn = false;
             _player = null;
+            _reconnectRun++;
+            // Closes the player's save database; a later sign-in opens it again.
+            _saves?.Dispose();
             _saves = null;
             _playerGeneration++;
             OnProfileUpdated?.Invoke();
@@ -311,6 +427,8 @@ namespace AxiomForce
         /// <summary>Stops pending authentication and releases only this manager's singleton registration.</summary>
         private void OnDestroy()
         {
+            _reconnectRun++;
+            _saves?.Dispose();
             if (_account == null) return;
             _account.ProfileUpdated -= NotifyProfileUpdated;
             _account.BrowserStatus -= NotifyBrowserStatus;

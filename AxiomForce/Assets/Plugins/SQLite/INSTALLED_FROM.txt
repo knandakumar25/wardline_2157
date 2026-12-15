@@ -1,0 +1,19 @@
+SQLite for Wardline 2157 (installed 2026-12-15, owner approved the sourcing the same day)
+
+Managed code: Scripts/Sqlite/SQLite.cs (assembly AxiomForce.Sqlite)
+  Source:  https://github.com/praeclarum/sqlite-net tag v1.9.172, src/SQLite.cs
+  SHA-256 of the unmodified file: deb7100e350ced7e34f5cc87bd2917c472861d79e053dc7c5ff294dcd5193e91
+  Licence: MIT (LICENSE-sqlite-net.txt)
+  Local change: LibraryPath is "__Internal" on iOS device builds (static library), "sqlite3" elsewhere.
+
+Native libraries (SQLite itself is public domain; builds come from SQLitePCLRaw, Apache-2.0):
+  Windows x64, Linux x64, macOS arm64 + x86_64:
+    NuGet SQLitePCLRaw.lib.e_sqlite3 2.1.14, package SHA-256 b7e9e18df72c812df2c4769b6ab685de0447f8080f39c5a28ab11145d79a36f0
+  Android arm64-v8a + armeabi-v7a (from the .aar):
+    NuGet SQLitePCLRaw.lib.e_sqlite3.android 2.1.14, package SHA-256 ca0abf7f28d6559c8cf7b767a70ef6ec2109cb9bdd93dfe6266c65d893788fdf
+  iOS device (static):
+    NuGet SQLitePCLRaw.lib.e_sqlite3.ios 2.1.14, package SHA-256 99cf43657e9d2e20531647f079f0d8495a487cbca8913a2a572b383b749b439a
+Files were renamed from e_sqlite3 to sqlite3 so sqlite-net's DllImport("sqlite3") finds them.
+
+Not supported: WebGL, iOS Simulator, Android x86/x86_64, Windows 32-bit/ARM.
+Only the Windows x64 library has been run. Android, iOS, macOS and Linux are untested.

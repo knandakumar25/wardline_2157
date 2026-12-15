@@ -3,6 +3,7 @@
   "rootNamespace": "AxiomForce",
   "references": [
     "AxiomForce.Core",
+    "AxiomForce.Sqlite",
     "AxiomForce.PixelSpace",
     "Unity.InputSystem",
     "UnityEngine.UI",

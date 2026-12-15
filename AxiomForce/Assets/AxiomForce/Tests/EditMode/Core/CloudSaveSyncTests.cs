@@ -37,6 +37,15 @@ public sealed class CloudSaveSyncTests
         }
     }
 
+    /// <summary>
+    /// Always allows the upload of saves made offline. These tests are about how two sides merge; whether the
+    /// player is asked first is covered by <c>OfflineUploadConsentTests</c>.
+    /// </summary>
+    private sealed class AlwaysUpload : IUploadConsent
+    {
+        public Task<UploadDecision> AskAsync(UploadSummary summary) => Task.FromResult(UploadDecision.Upload);
+    }
+
     private string root = "";
     private FakeCloud cloud = new();
 
@@ -56,7 +65,7 @@ public sealed class CloudSaveSyncTests
     private string Folder(string computer) => Path.Combine(root, computer);
 
     /// <summary>The game starting on one computer.</summary>
-    private SyncedSaveStore Start(string computer) => new(Folder(computer), cloud);
+    private SyncedSaveStore Start(string computer) => new(Folder(computer), cloud, null, new AlwaysUpload());
 
     private static T Now<T>(Task<T> task) => task.GetAwaiter().GetResult();
 

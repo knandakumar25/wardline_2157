@@ -5,6 +5,7 @@
     "AxiomForce.Runtime",
     "AxiomForce.Core",
     "AxiomForce.PixelSpace",
+    "AxiomForce.Sqlite",
     "AxiomForce.Editor",
     "Unity.TextMeshPro",
     "UnityEngine.UI",

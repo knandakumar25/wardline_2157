@@ -12,34 +12,40 @@ using System.Threading;
 using System.Threading.Tasks;
 
 /// <summary>
-/// One player's saves as files in a folder: <c>slot_&lt;id&gt;.json</c> per campaign and
-/// <c>account.json</c> for the account documents. It works with no connection. The commit rules are
-/// <see cref="InMemorySaveStore"/>'s; this class only loads and writes. A change counts only once it
-/// is on disk, and each write keeps the file before it as <c>.bak</c>.
+/// One player's saves as documents in an <see cref="ISaveFiles"/> store: <c>slot_&lt;id&gt;.json</c> per
+/// campaign and <c>account.json</c> for the account documents. It works with no connection. The commit
+/// rules are <see cref="InMemorySaveStore"/>'s; this class only loads and writes. A change counts only
+/// once it is stored, and each write keeps the document before it as its backup. Each document is signed
+/// (HMAC with a key shipped in the game), which shows accidental damage and casual edits, not a determined cheat.
 /// </summary>
 public sealed class LocalSaveStore : ISaveStore
 {
     /// <summary>Format of both file kinds; a higher number was written by a newer game.</summary>
     internal const int SignedFileVersion = 2;
     private const int FileVersion = SignedFileVersion;
-    private const string WriteFailed = "The save could not be written to this computer. Check the free space and retry.";
     private const string NewerGame = "This save was made by a newer game version.";
     private static readonly byte[] IntegrityKey = Encoding.UTF8.GetBytes("wardline-2157-local-save-integrity-v2");
 
-    private readonly string folder;
+    private readonly ISaveFiles files;
     private readonly InMemorySaveStore rules = new();
     private readonly Dictionary<string, string> account = new();
     private readonly SemaphoreSlim gate = new(1, 1);
 
-    /// <summary>Loads the folder, creating it when missing.</summary>
+    /// <summary>Loads the saves in a folder of files, creating the folder when missing.</summary>
     /// <param name="folder">A folder holding only this player's saves.</param>
     /// <exception cref="SaveStoreException">The folder cannot be used, or holds a newer game's save.</exception>
-    public LocalSaveStore(string folder)
+    public LocalSaveStore(string folder) : this(new FolderSaveFiles(folder))
     {
-        this.folder = folder;
+    }
+
+    /// <summary>Loads every save document from <paramref name="files"/>.</summary>
+    /// <param name="files">Holds only this player's documents.</param>
+    /// <exception cref="SaveStoreException">The documents cannot be read, or include a newer game's save.</exception>
+    public LocalSaveStore(ISaveFiles files)
+    {
+        this.files = files;
         try
         {
-            Directory.CreateDirectory(folder);
             Load();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -109,6 +115,55 @@ public sealed class LocalSaveStore : ISaveStore
         return Task.FromResult(true);
     });
 
+    /// <summary>
+    /// Holds back every other change until the returned object is disposed. Cloud work that may replace
+    /// documents runs inside the hold, so no commit can be overwritten or lost. It resumes on the caller's thread.
+    /// </summary>
+    internal async Task<IDisposable> HoldAsync()
+    {
+        await gate.WaitAsync();
+        return new Hold(gate);
+    }
+
+    /// <summary>Releases the change gate once.</summary>
+    private sealed class Hold : IDisposable
+    {
+        private SemaphoreSlim? held;
+
+        public Hold(SemaphoreSlim held) => this.held = held;
+
+        public void Dispose() => Interlocked.Exchange(ref held, null)?.Release();
+    }
+
+    /// <summary>
+    /// Re-reads every document, as after the cloud replaced some. Call while holding <see cref="HoldAsync"/>. If the
+    /// documents cannot be read, the earlier contents stay in memory and the error is thrown.
+    /// </summary>
+    internal void Reload()
+    {
+        var slotsBefore = rules.SlotIds.ToDictionary(id => id, id => rules.Capture(id)!);
+        int nextBefore = rules.NextId;
+        Dictionary<string, string> accountBefore;
+        lock (account) accountBefore = new Dictionary<string, string>(account);
+        try
+        {
+            foreach (int id in slotsBefore.Keys) rules.Restore(id, null);
+            lock (account) account.Clear();
+            Load();
+        }
+        catch (Exception error) when (error is SaveStoreException or IOException or UnauthorizedAccessException)
+        {
+            foreach (var (id, state) in slotsBefore) rules.Restore(id, state);
+            rules.NextId = nextBefore;
+            lock (account)
+            {
+                account.Clear();
+                foreach (var (key, json) in accountBefore) account[key] = json;
+            }
+            throw;
+        }
+    }
+
     /// <summary>Runs one change at a time.</summary>
     private async Task<T> Locked<T>(Func<Task<T>> change)
     {
@@ -117,18 +172,17 @@ public sealed class LocalSaveStore : ISaveStore
         finally { gate.Release(); }
     }
 
-    private string SlotPath(int id) => Path.Combine(folder, $"slot_{id}.json");
+    private static string SlotName(int id) => $"slot_{id}.json";
 
-    private string AccountPath => Path.Combine(folder, "account.json");
+    private const string AccountName = "account.json";
 
-    /// <summary>Removes a slot's files and memory. The backup goes first, so it cannot bring the slot back.</summary>
+    /// <summary>Removes a slot's documents and memory. The backup goes first, so it cannot bring the slot back.</summary>
     private bool Delete(int slotId)
     {
         if (rules.Capture(slotId) == null) return false;
         try
         {
-            File.Delete(SlotPath(slotId) + ".bak");
-            File.Delete(SlotPath(slotId));
+            files.Delete(SlotName(slotId));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -141,36 +195,37 @@ public sealed class LocalSaveStore : ISaveStore
     /// <summary>Reads every file. An unreadable file falls back to its backup, else is left untouched and skipped.</summary>
     private void Load()
     {
-        var saved = Read(AccountPath);
+        var saved = Read(AccountName);
         if (saved?["docs"] is JsonObject docs)
             foreach (var (key, value) in docs)
                 account[key] = value!.GetValue<string>();
 
         int highest = 0;
         // A slot whose main file is gone or damaged may still have its backup.
-        var ids = Directory.GetFiles(folder, "slot_*.json*")
-            .Select(path => Path.GetFileName(path).Split('.')[0].Substring("slot_".Length))
+        var ids = files.Names().Where(name => name.StartsWith("slot_", StringComparison.Ordinal))
+            .Select(name => name.Split('.')[0].Substring("slot_".Length))
             .Select(text => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int id) ? id : 0)
             .Where(id => id > 0).Distinct();
         foreach (int id in ids)
         {
             highest = Math.Max(highest, id);
-            var file = Read(SlotPath(id));
+            var file = Read(SlotName(id));
             if (file != null && SlotFrom(id, file) is { } state)
                 rules.Restore(id, state);
         }
         rules.NextId = Math.Max(highest + 1, saved?["nextId"]?.GetValue<int>() ?? 1);
     }
 
-    /// <summary>The first of the file and its backup that holds a readable save, or null.</summary>
-    private static JsonObject? Read(string path)
+    /// <summary>The first of the document and its backup that holds a readable save, or null.</summary>
+    private JsonObject? Read(string name)
     {
-        foreach (string candidate in new[] { path, path + ".bak" })
+        foreach (bool backup in new[] { false, true })
         {
-            if (!File.Exists(candidate)) continue;
+            string? text = files.Read(name, backup);
+            if (text == null) continue;
             try
             {
-                if (JsonNode.Parse(File.ReadAllText(candidate)) is not JsonObject file ||
+                if (JsonNode.Parse(text) is not JsonObject file ||
                     file["version"] is not { } version) continue;
                 int fileVersion = version.GetValue<int>();
                 // Loading it as it stands, or the backup, would later overwrite newer progress.
@@ -215,7 +270,7 @@ public sealed class LocalSaveStore : ISaveStore
         var receipts = new JsonObject();
         foreach (var (token, receipt) in state.Receipts)
             receipts[token] = new JsonObject { ["kind"] = receipt.Kind, ["json"] = receipt.Json };
-        Write(SlotPath(id), new JsonObject
+        Write(SlotName(id), new JsonObject
         {
             ["version"] = FileVersion,
             ["slot"] = new JsonObject
@@ -235,7 +290,7 @@ public sealed class LocalSaveStore : ISaveStore
         lock (account)
             foreach (var (key, json) in account)
                 docs[key] = json;
-        Write(AccountPath, new JsonObject
+        Write(AccountName, new JsonObject
         {
             ["version"] = FileVersion, ["nextId"] = rules.NextId,
             // CloudSaveSync keeps the later of two diverged account files.
@@ -243,10 +298,10 @@ public sealed class LocalSaveStore : ISaveStore
         });
     }
 
-    private static void Write(string path, JsonObject content)
+    private void Write(string name, JsonObject content)
     {
         content["hmac"] = ComputeHmac(content.ToJsonString());
-        WriteText(path, content.ToJsonString());
+        files.Write(name, content.ToJsonString());
     }
 
     internal static bool HasValidSignature(JsonObject file)
@@ -272,21 +327,5 @@ public sealed class LocalSaveStore : ISaveStore
         int diff = 0;
         for (int i = 0; i < a.Length; i++) diff |= a[i] ^ b[i];
         return diff == 0;
-    }
-
-    /// <summary>Writes beside the file, then swaps it in, so a crash cannot leave half a save.</summary>
-    internal static void WriteText(string path, string content)
-    {
-        try
-        {
-            string temporary = path + ".tmp";
-            File.WriteAllText(temporary, content);
-            if (File.Exists(path)) File.Replace(temporary, path, path + ".bak");
-            else File.Move(temporary, path);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-            throw new SaveStoreException(WriteFailed);
-        }
     }
 }

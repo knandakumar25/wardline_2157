@@ -9,7 +9,7 @@ using static AxiomForce.FrontEndMenuWidgets;
 
 namespace AxiomForce
 {
-    /// <summary>Coordinates the menu's authored panels, focus restoration, localization and account gate.</summary>
+    /// <summary>Coordinates the menu's authored panels, focus restoration, localization and the save-loading gate.</summary>
     public sealed class FrontEndMainMenu : MonoBehaviour
     {
         internal const string Box = "/VBoxContainer/";
@@ -23,7 +23,6 @@ namespace AxiomForce
         private FrontEndMenuSettings _settings;
         private Button _play, _continue, _roster;
         private TMP_Text _hint, _footer;
-        private long _lastGeneration;
         private string _storageError;
         private Coroutine _panelMotion;
         private CanvasGroup _activeFade;
@@ -50,7 +49,6 @@ namespace AxiomForce
             _settings = gameObject.AddComponent<FrontEndMenuSettings>();
             _settings.Initialize(this);
             _screen.InterceptInput = _settings.CaptureKey;
-            _lastGeneration = SessionManager.Instance?.AccountGeneration ?? -1;
             UISoundManager.AutoWireButtons(transform, customButtonsClickTwice: true);
 
             _play = WirePrimary("Play", () => { if (AccountReady) Open("NewGamePopup", Actions + "ConfirmButton", animate: true); },
@@ -62,12 +60,11 @@ namespace AxiomForce
             var settings = WirePrimary("Settings", _settings.OpenSettings);
             var quit = WirePrimary("QuitButton", () => Open("QuitPopup", Actions + "NoButton"));
             _screen.SetVerticalColumn(_play, _continue, _roster, instructions, settings, quit);
-            _screen.SetHorizontalPair(_play, _account.SignInButton);
             Wire("QuitPopup" + Actions + "YesButton", Application.Quit);
             Wire("QuitPopup" + Actions + "NoButton", Close);
             Wire("InstructionsPopup" + Box + "CloseButton", Close);
 
-            _hint = Label(Node("ButtonContainer"), "SignInHint", "", 18, new Color(1f, .81f, .54f), TextAlignmentOptions.Midline);
+            _hint = Label(Node("ButtonContainer"), "LoadingHint", "", 18, new Color(1f, .81f, .54f), TextAlignmentOptions.Midline);
             var hintSize = _hint.gameObject.AddComponent<LayoutElement>();
             hintSize.minHeight = 28;
             _footer = Label(transform, "NavPromptFooter", "", 16, Cyan, TextAlignmentOptions.Midline, "Orbitron-VariableFont.ttf");
@@ -78,7 +75,6 @@ namespace AxiomForce
             Bounds(_footer.rectTransform, Vector2.zero, Vector2.right, 0, 0, 0, 32);
             _screen.Back = Back;
             if (SessionManager.Instance is { } session) session.AccountLoaded += AccountLoaded;
-            if (AuthManager.Instance is { } auth) auth.OnProfileUpdated += ProfileChanged;
             if (LocaleService.Instance is { } locale) locale.LanguageChanged += RefreshLocale;
             if (InputPromptService.Instance is { } prompts)
             {
@@ -98,7 +94,7 @@ namespace AxiomForce
         /// <summary>Lets a stepped capture advance straight to a panel's settled presentation.</summary>
         internal bool PanelMotionEnabled { get; set; } = true;
 
-        /// <summary>Indicates that a signed-in account has loaded its campaign and preferences.</summary>
+        /// <summary>Indicates that the saved campaigns and preferences have loaded.</summary>
         internal static bool AccountReady => SessionManager.Instance?.AccountReady == true;
 
         /// <summary>Resolves the component created by the converter for an authored button path.</summary>
@@ -164,7 +160,7 @@ namespace AxiomForce
             FocusRoot();
         }
 
-        /// <summary>Restores focus to the authored Play control, including while it is gated for guests.</summary>
+        /// <summary>Restores focus to the authored Play control, including while the saves are still loading.</summary>
         internal void FocusRoot() => _screen.Focus(_play);
 
         /// <summary>Delegates focus to the shared Phase 8 screen host.</summary>
@@ -189,9 +185,7 @@ namespace AxiomForce
             if (_hint != null)
             {
                 _hint.gameObject.SetActive(!ready);
-                _hint.text = Translate(AuthManager.Instance?.CurrentUser == null
-                    ? "Sign in to play. Your progress is saved to your account."
-                    : "Loading your saves… If this takes long, check your connection.");
+                _hint.text = Translate("Loading…");
             }
         }
 
@@ -203,7 +197,6 @@ namespace AxiomForce
             if (CurrentPanel == "ConfirmPopup") _account.CancelConfirmation();
             else if (CurrentPanel == "NewGamePopup") _account.CancelNewGame();
             else if (CurrentPanel != null) Close();
-            else if (AuthManager.Instance?.IsWaiting == true) _account.CancelSignIn();
             else FocusRoot();
         }
 
@@ -216,23 +209,14 @@ namespace AxiomForce
             _account.RefreshRetry();
         }
 
-        /// <summary>Clears the prior identity's dialogs as soon as its profile changes.</summary>
-        private void ProfileChanged()
-        {
-            long generation = AuthManager.Instance?.AccountGeneration ?? -1;
-            if (generation != _lastGeneration)
-            {
-                _lastGeneration = generation;
-                _account.InvalidateAccount();
-                if (CurrentPanel is "NewGamePopup" or "ContinuePopup" or "ConfirmPopup") Close();
-            }
-            ApplyAccountGate();
-            _account.RefreshProfile();
-        }
-
         /// <summary>Releases the account gate as soon as save history has completed loading.</summary>
         private void AccountLoaded(bool ready)
         {
+            if (!ready)
+            {
+                _account.InvalidateAccount();
+                if (CurrentPanel is "NewGamePopup" or "ContinuePopup" or "ConfirmPopup") Close();
+            }
             ApplyAccountGate();
             _account.RefreshRetry();
             if (ready && CurrentPanel == null && EventSystem.current?.currentSelectedGameObject == null) FocusRoot();
@@ -300,7 +284,6 @@ namespace AxiomForce
         private void OnDestroy()
         {
             if (SessionManager.Instance is { } session) session.AccountLoaded -= AccountLoaded;
-            if (AuthManager.Instance is { } auth) auth.OnProfileUpdated -= ProfileChanged;
             if (LocaleService.Instance is { } locale) locale.LanguageChanged -= RefreshLocale;
             if (InputPromptService.Instance is { } prompts) prompts.PromptsChanged -= RefreshPrompts;
             Global.Instance?.StopMenuMusic();

@@ -18,8 +18,11 @@ using System.Threading.Tasks;
 /// once it is stored, and each write keeps the document before it as its backup. Each document is signed
 /// (HMAC with a key shipped in the game), which shows accidental damage and casual edits, not a determined cheat.
 /// </summary>
-public sealed class LocalSaveStore : ISaveStore
+public sealed class LocalSaveStore : ISaveStore, IDisposable
 {
+    /// <summary>Closes the underlying files when they hold something open, such as a database.</summary>
+    public void Dispose() => (files as IDisposable)?.Dispose();
+
     /// <summary>Format of both file kinds; a higher number was written by a newer game.</summary>
     internal const int SignedFileVersion = 2;
     private const int FileVersion = SignedFileVersion;
@@ -293,7 +296,7 @@ public sealed class LocalSaveStore : ISaveStore
         Write(AccountName, new JsonObject
         {
             ["version"] = FileVersion, ["nextId"] = rules.NextId,
-            // CloudSaveSync keeps the later of two diverged account files.
+            // When this file was last written; kept in the format that earlier builds read.
             ["saved"] = DateTime.UtcNow.ToString("O"), ["docs"] = docs,
         });
     }

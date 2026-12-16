@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace AxiomForce
 {
-    /// <summary>Connects the shared front-end host to authored mission, roster, augmentation and leaderboard views.</summary>
+    /// <summary>Connects the shared front-end host to authored mission, roster, and augmentation views.</summary>
     internal static class FrontEndSelectors
     {
         private const string MainMenu = "app://scenes/main_menu/main_menu.scene";
@@ -31,9 +31,6 @@ namespace AxiomForce
                     screen.Back = () => screen.Host.Show("character_selection");
                     screen.AllowDisabledFocus(upgrades.FirstTrack);
                     screen.Focus(upgrades.Refresh(Global.Instance?.SelectedCharacter ?? OperativeRoster.Starter));
-                    break;
-                case "leaderboard":
-                    screen.gameObject.AddComponent<FrontEndLeaderboard>().Bind(screen);
                     break;
             }
         }

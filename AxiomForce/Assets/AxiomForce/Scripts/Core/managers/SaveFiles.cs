@@ -7,9 +7,9 @@ using System.Linq;
 /// <summary>
 /// Where one player's save documents live on this computer. A document is a named block of text, such as
 /// <c>slot_3.json</c>, <c>account.json</c> or <c>sync.json</c>. Each name holds a current copy and the copy
-/// that was current before the last write (its backup). <see cref="LocalSaveStore"/> and
-/// <see cref="CloudSaveSync"/> work only through this interface, so the documents can sit in a folder of
-/// files (<see cref="FolderSaveFiles"/>) or in a database without changing the signing, merge or sync rules.
+/// that was current before the last write (its backup). <see cref="LocalSaveStore"/> works only through
+/// this interface, so the documents can sit in a folder of
+/// files (<see cref="FolderSaveFiles"/>) or in a database without changing the signing rules.
 /// Implementations must be safe to call from several threads, and a write must be all-or-nothing.
 /// </summary>
 public interface ISaveFiles

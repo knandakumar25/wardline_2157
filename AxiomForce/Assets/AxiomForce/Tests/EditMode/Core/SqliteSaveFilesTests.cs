@@ -15,28 +15,6 @@ using SQLite;
 /// </summary>
 public sealed class SqliteSaveFilesTests
 {
-    /// <summary>Cloud files in memory, as in <c>CloudSaveSyncTests</c>.</summary>
-    private sealed class FakeCloud : ICloudFiles
-    {
-        public readonly Dictionary<string, string> Files = new();
-
-        public Task<IReadOnlyList<string>?> ListAsync() => Task.FromResult<IReadOnlyList<string>?>(Files.Keys.ToArray());
-
-        public Task<(bool Ok, string? Text)> ReadAsync(string name) =>
-            Task.FromResult<(bool, string?)>((true, Files.GetValueOrDefault(name)));
-
-        public Task<bool> WriteAsync(string name, string text)
-        {
-            Files[name] = text;
-            return Task.FromResult(true);
-        }
-
-        public Task<bool> DeleteAsync(string name)
-        {
-            Files.Remove(name);
-            return Task.FromResult(true);
-        }
-    }
 
     private string folder = "";
     /// <summary>Every database a test opened, closed at the end so the folder can be deleted.</summary>
@@ -188,24 +166,5 @@ public sealed class SqliteSaveFilesTests
         files.Write("account.json", "x");
         Close(files);
         Assert.DoesNotThrow(() => Directory.Delete(folder, true));
-    }
-
-    /// <summary>Cloud sync works the same on top of the database: a campaign made on one computer reaches another.</summary>
-    [Test]
-    public void ACampaignReachesAnotherComputerThroughTheCloud()
-    {
-        var cloud = new FakeCloud();
-        string a = Path.Combine(folder, "a"), b = Path.Combine(folder, "b");
-        var first = new SyncedSaveStore(() => SqliteSaveFiles.Open(Path.Combine(a, SqliteSaveFiles.DatabaseFileName)), cloud);
-        var slot = first.CreateSlotAsync("cyber_shogun").Result;
-        Advance(first, slot.Id, 0, 3);
-        first.Settled.Wait();
-        first.Dispose();
-        Assert.That(cloud.Files.Keys, Does.Contain($"slot_{slot.Id}.json"));
-
-        var second = new SyncedSaveStore(() => SqliteSaveFiles.Open(Path.Combine(b, SqliteSaveFiles.DatabaseFileName)), cloud);
-        Assert.That(second.GetSlotAsync(slot.Id).Result!.Slot.CurrentLevel, Is.EqualTo(3));
-        second.Settled.Wait();
-        second.Dispose();
     }
 }

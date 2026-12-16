@@ -7,10 +7,10 @@ using static AxiomForce.FrontEndMenuWidgets;
 
 namespace AxiomForce
 {
-    /// <summary>Owns the menu's browser status, account profile, save history and confirmation dialogs.</summary>
+    /// <summary>Owns the menu's new-game, save history and confirmation dialogs, and the retry shown when saves cannot be read.</summary>
     public sealed class FrontEndMenuAccount : MonoBehaviour
     {
-        private enum Operation { Continue, DeleteOne, DeleteAll, DeleteData, DeleteLocal }
+        private enum Operation { Continue, DeleteOne, DeleteAll }
         private sealed record Pending(long Generation, string Panel);
         private const string NewGame = "NewGamePopup";
         private const string History = "ContinuePopup";
@@ -19,37 +19,26 @@ namespace AxiomForce
         private const string Actions = FrontEndMainMenu.Actions;
         private const string Failed = "The campaign could not be saved. Retry.";
         private FrontEndMainMenu _menu;
-        private AuthManager _auth;
         private SessionManager _sessions;
         private Pending _pending;
         private Transform _rows;
         private Button _play, _historyBack, _confirm, _decline, _newBack, _retry;
-        private Button _login, _signup, _reopen, _cancel, _logout, _deleteAccount, _deleteLocal;
-        private TMP_Text _message, _newMessage, _status, _username, _online, _header;
-        private RectTransform _profileFrame, _securityBadge, _guest, _profile, _browserActions, _waitingActions;
-        private RawImage _avatar;
+        private TMP_Text _message, _newMessage, _status;
         // The menu's converted QuitButton, cloned for every code-built the original CyberButton.
         private Button _cyberSource;
-        private Texture2D _avatarTexture;
-        private string _avatarData, _browserStatus = "", _confirmationCopy;
+        private string _confirmationCopy;
         private string _newCampaignCopy;
-        private bool _deletionPage, _checking, _retrying;
-        private bool _ownsBrowserAttempt;
-        private int _browserAttempt;
+        private bool _retrying;
         private Operation _selection;
         private int _slot;
 
         /// <summary>True while a confirmation or list read is running for the visible account.</summary>
         internal bool ActionBusy => _pending != null;
 
-        /// <summary>The first sign-in action, shown as Epic Account when Epic services are active.</summary>
-        internal Button SignInButton => _login;
-
-        /// <summary>Wires authored panels and creates the account frame supplied by the original reference's script.</summary>
+        /// <summary>Wires authored panels and creates the retry control.</summary>
         internal void Initialize(FrontEndMainMenu menu)
         {
             _menu = menu;
-            _auth = AuthManager.Instance;
             _sessions = SessionManager.Instance;
             _rows = menu.Node(History + Box + "ScrollContainer/SessionsContainer");
             _message = menu.GetText(Confirm + Box + "ConfirmLabel");
@@ -60,114 +49,13 @@ namespace AxiomForce
             _historyBack = menu.Wire(History + Box + "BackButton", menu.Close);
             _confirm = menu.Wire(Confirm + Actions + "YesButton", ConfirmSelection);
             _decline = menu.Wire(Confirm + Actions + "NoButton", CancelConfirmation);
-            BuildProfile();
-            if (_auth != null) _auth.OnBrowserStatus += SetBrowserStatus;
-            RefreshProfile();
-        }
-
-        /// <summary>Creates the guest and authenticated profile panels and browser action rows.</summary>
-        /// <remarks>
-        /// The profile frame mirrors <c>MenuAuthUI.Initialize</c> node for node: a GoHUD panel (content margins 14 and
-        /// 10) holding a 6-pixel VBox of the header row, the signed-in row and the guest rows. The frame sits at the
-        /// ProfileContainer's top-right and takes its minimum size, growing left and down. The original's CyberButton
-        /// sets its own 240 x 68 minimum in <c>_Ready</c>, so the signed-in row is wider than the container; unlike
-        /// the reference, which let it run off a 1920-pixel screen, it extends leftward.
-        /// </remarks>
-        private void BuildProfile()
-        {
-            var parent = _menu.Node("ProfileContainer") ?? transform;
-            var browserTheme = _menu.GetButton("QuitPopup" + Actions + "YesButton")?.GetComponent<AxControlStyle>();
-            var cyberSource = _cyberSource = _menu.GetButton("ButtonContainer/QuitButton");
-
-            var frameBox = Container(parent, "ProfileFrame", AxControlContainer.Kind.Margin, 0);
-            frameBox.padding = new RectOffset(14, 14, 10, 10);
-            var frame = _profileFrame = (RectTransform)frameBox.transform;
-            // Pinned by its right edge: the signed-in row is wider than the container and would leave the screen.
-            Place(frame, 320, 0, 0, 0);
-            var frameLayout = Sized(frame, 320, 78, 3, 4);
-            frameLayout.Anchored = true;
-            frameLayout.Grow = new Vector2Int(0, 1);
-            frameLayout.OriginalMinOffset = frame.offsetMin;
-            frameLayout.OriginalMaxOffset = frame.offsetMax;
-            var background = frame.gameObject.AddComponent<GoHudGraphic>();
-            background.Widget = GoHudGraphic.Shape.Panel;
-            background.raycastTarget = false;
-            var root = Container(frame, "VBox", AxControlContainer.Kind.Vertical, 6).transform;
-            Sized(root, 0, 0, 3, 3);
-
-            var headerRow = Container(root, "HeaderRow", AxControlContainer.Kind.Horizontal, 4).transform;
-            Sized(headerRow, 0, 0, 3, 1);
-            _header = Text(headerRow, "Identification", "", 11, new Color(0f, .94f, 1f, .78f), "Orbitron-VariableFont.ttf", 3);
-            var badge = Text(headerRow, "Security", "[SEC: OMEGA]", 10, new Color(1f, .16f, .58f, .85f), "Orbitron-VariableFont.ttf");
-            badge.alignment = TextAlignmentOptions.TopRight;
-            _securityBadge = badge.rectTransform;
-
-            var profile = Container(root, "UserProfile", AxControlContainer.Kind.Horizontal, 10);
-            _profile = (RectTransform)profile.transform;
-            Sized(_profile, 0, 0, 3, 1);
-            var avatarBorder = Container(_profile, "AvatarBorder", AxControlContainer.Kind.Margin, 0);
-            avatarBorder.padding = new RectOffset(2, 2, 2, 2);   // StyleBoxFlat content margins default to its borders
-            Sized(avatarBorder, 48, 48, 1, 4);
-            var border = avatarBorder.gameObject.AddComponent<AxControlStyle>();
-            border.Normal = new AxControlStyle.Skin
-            {
-                Background = new Color(0, 0, 0, .5f), Stroke = new Color(.96f, .08f, .56f, 1f), Border = Vector4.one * 2
-            };
-            border.Hover = border.Pressed = border.Disabled = border.Normal;
-            border.raycastTarget = false;
-            _avatar = Rect(avatarBorder.transform, "Avatar").gameObject.AddComponent<RawImage>();
-            _avatar.raycastTarget = false;
-            Sized(_avatar, 44, 44, 1, 4);
-
-            var info = Container(_profile, "Info", AxControlContainer.Kind.Vertical, 4, 1).transform;
-            Sized(info, 0, 0, 3, 1);
-            var statusRow = Container(info, "StatusRow", AxControlContainer.Kind.Horizontal, 4).transform;
-            Sized(statusRow, 0, 0, 1, 1);
-            var light = Rect(statusRow, "OnlineLight").gameObject.AddComponent<Image>();
-            light.color = new Color(0, 1, .5f, 1);
-            light.raycastTarget = false;
-            Sized(light, 8, 8, 0, 4);
-            _online = Text(statusRow, "Status", "", 11, new Color(0, 1, .5f, .9f), "Rajdhani-Bold.ttf", 3);
-            _username = Text(info, "Username", "", 18, new Color(0, .95f, 1f, 1f), "Rajdhani-Bold.ttf");
-            _username.GetComponent<AxControlLayout>().MinimumSize = new Vector2(100, 20);
-            _logout = CyberButton(cyberSource, _profile, "Logout", "LOGOUT", "00", "// TERMINATE SESSION",
-                _auth == null ? () => { } : _auth.Logout);
-            _deleteAccount = CyberButton(cyberSource, _profile, "DeleteAccountButton", "DELETE ACCOUNT", "01", "// OPENS WEBSITE",
-                DeleteAccount);
-            // Erases only this computer's copy, so it also works offline. Shown for Epic players (see RefreshProfile).
-            _deleteLocal = CyberButton(cyberSource, _profile, "DeleteLocalButton", "DELETE LOCAL DATA", "02",
-                "// ERASES LOCAL SAVES", () => OpenConfirmation(Operation.DeleteLocal, 0, null));
-
-            var guest = Container(root, "Guest", AxControlContainer.Kind.Vertical, 2);
-            _guest = (RectTransform)guest.transform;
-            Sized(_guest, 0, 0, 3, 1);
-            var guestRow = Container(_guest, "GuestRow", AxControlContainer.Kind.Horizontal, 8).transform;
-            var pulse = Rect(guestRow, "PulseDot").gameObject.AddComponent<Image>();
-            pulse.color = new Color(0f, .95f, 1f, .95f);
-            pulse.raycastTarget = false;
-            Sized(pulse, 8, 8, 1, 4);
-            Text(guestRow, "Operative", "OPERATIVE: CITADEL-UNIT-07", 16, new Color(.92f, .98f, 1f, .95f), "Rajdhani-Bold.ttf", 3);
-            Text(_guest, "LocalStatus", "STATUS: LOCAL COMMAND LINK // ACTIVE", 10, new Color(0f, .9f, .65f, .85f),
-                "Orbitron-VariableFont.ttf");
-
-            _browserActions = Rect(parent, "BrowserSignInUI");
-            Place(_browserActions, 0, 90, 320, 42);
-            _login = Button(_browserActions, "AUTH_LOGIN", "", () => StartSignIn("login"), 158, theme: browserTheme);
-            _signup = Button(_browserActions, "AUTH_SIGNUP", "", () => StartSignIn("signup"), 158, theme: browserTheme);
-            Place((RectTransform)_login.transform, 0, 0, 158, 42);
-            Place((RectTransform)_signup.transform, 162, 0, 158, 42);
-
-            _status = Label(parent, "BrowserStatus", "", 16, Color.white);
+            _cyberSource = menu.GetButton("ButtonContainer/QuitButton");
+            var parent = menu.Node("ProfileContainer") ?? transform;
+            _status = Label(parent, "SaveStatus", "", 16, Color.white);
             Place(_status.rectTransform, 0, 136, 320, 44);
-            _waitingActions = Rect(parent, "WaitingForBrowser");
-            Place(_waitingActions, 0, 184, 320, 42);
-            _reopen = Button(_waitingActions, "AUTH_REOPEN", "", () => _auth?.OpenBrowserAgain(), 158, theme: browserTheme);
-            _cancel = Button(_waitingActions, "AUTH_CANCEL", "", CancelSignIn, 158, theme: browserTheme);
-            Place((RectTransform)_reopen.transform, 0, 0, 158, 42);
-            Place((RectTransform)_cancel.transform, 162, 0, 158, 42);
-
-            _retry = Button(parent, "RetrySaveLoad", Translate("Retry"), RetryAccount, 148);
+            _retry = Button(parent, "RetrySaveLoad", Translate("Retry"), RetrySaves, 148);
             Place((RectTransform)_retry.transform, 0, 188, 148, 42);
+            RefreshRetry();
         }
 
         /// <summary>Positions one runtime-built widget in the original top-left pixels.</summary>
@@ -196,15 +84,6 @@ namespace AxiomForce
             layout.MinimumSize = new Vector2(width, height);
             layout.SizeFlags = new Vector2Int(horizontal, vertical);
             return layout;
-        }
-
-        /// <summary>An original Label inside a container: top-left text whose minimum size is its text size.</summary>
-        private static TMP_Text Text(Transform parent, string name, string value, float size, Color tint, string font,
-            int horizontal = 1)
-        {
-            var label = Label(parent, name, value, size, tint, TextAlignmentOptions.TopLeft, font);
-            Sized(label, 0, 0, horizontal, 1).Caption = label;
-            return label;
         }
 
         /// <summary>
@@ -245,171 +124,34 @@ namespace AxiomForce
         /// </summary>
         private static string CyberTitle(string key) => Translate(key);
 
-        /// <summary>Updates account text without acquiring account information or altering identifiers.</summary>
+        /// <summary>Re-translates the retry control and any visible error.</summary>
         internal void RefreshLocale()
         {
-            _header.text = Translate("// USER IDENTIFIED");
-            _online.text = OnlineText();
-            Caption(_login, Translate(Epic ? "AUTH_EPIC" : "AUTH_LOGIN"));
-            Caption(_signup, Translate(Epic ? "AUTH_GUEST" : "AUTH_SIGNUP"));
-            Caption(_reopen, Translate("AUTH_REOPEN"));
-            Caption(_cancel, Translate("AUTH_CANCEL"));
-            Caption(_logout, CyberTitle("LOGOUT"));
-            Caption(_deleteAccount, CyberTitle("DELETE ACCOUNT"));
-            SetSubtitle(_logout, "// TERMINATE SESSION");
-            SetSubtitle(_deleteAccount, DeleteSubtitle);
-            Caption(_deleteLocal, CyberTitle("DELETE LOCAL DATA"));
-            SetSubtitle(_deleteLocal, "// ERASES LOCAL SAVES");
             Caption(_retry, Translate("Retry"));
             RefreshRetry();
         }
 
-        /// <summary>True when sign-in goes through Epic instead of the website's browser flow.</summary>
-        private bool Epic => _auth?.UsesPlatform == true;
-
-        private string DeleteSubtitle => Epic ? "// ERASES YOUR SAVES" : "// OPENS WEBSITE";
-
-        private string OnlineText() => " " + Translate(_auth?.IsOffline == true ? "OFFLINE" : "ONLINE");
-
-        /// <summary>Asks before erasing an Epic player's saves; website accounts are deleted on the website.</summary>
-        private void DeleteAccount()
-        {
-            if (Epic) OpenConfirmation(Operation.DeleteData, 0, null);
-            else OpenDeletionPage();
-        }
-
-        /// <summary>Updates identity display, browser control availability and existing avatar image.</summary>
-        internal void RefreshProfile()
-        {
-            var user = _auth?.CurrentUser;
-            bool waiting = _auth?.IsWaiting == true;
-            // The frame resizes itself to its visible rows (AxControlLayout growth), as the original PanelContainer does.
-            _profile.gameObject.SetActive(user != null);
-            _guest.gameObject.SetActive(user == null);
-            _waitingActions.gameObject.SetActive(waiting && user == null && _auth?.IsResuming != true);
-            _browserActions.gameObject.SetActive(user == null);
-            _login.interactable = _signup.interactable = _auth != null && !waiting;
-            // There is no browser page to reopen for Epic's own sign-in window.
-            _reopen.gameObject.SetActive(!Epic);
-            _online.text = OnlineText();
-            // Cloud data can only be erased while Epic is reachable.
-            _deleteAccount.interactable = _auth?.IsOffline != true;
-            // The local copy can be erased with or without Epic; website accounts keep saves only in the cloud.
-            _deleteLocal.gameObject.SetActive(Epic);
-            _username.text = user?.Username ?? "";
-            SetAvatar(user?.ProfilePicture);
-            RefreshRetry();
-        }
-
-        /// <summary>Shows a save account retry after a failed load and exposes its player-safe status.</summary>
+        /// <summary>Shows Retry and the reason when the saves could not be opened or loaded.</summary>
         internal void RefreshRetry()
         {
-            bool failure = _auth?.CurrentUser != null && !FrontEndMainMenu.AccountReady
-                && !string.IsNullOrEmpty(_sessions?.LastStorageError);
+            bool failure = !FrontEndMainMenu.AccountReady && !string.IsNullOrEmpty(_sessions?.LastStorageError);
             _retry.gameObject.SetActive(failure);
             _retry.interactable = !_retrying;
-            _status.text = failure ? Translate(_sessions.LastStorageError) : Translate(_browserStatus);
-            if (string.IsNullOrEmpty(_browserStatus) && !failure) _status.text = "";
+            _status.text = failure ? Translate(_sessions.LastStorageError) : "";
         }
 
-        /// <summary>Refreshes a base64 account picture once per change and releases its prior texture.</summary>
-        private void SetAvatar(string data)
+        /// <summary>Tries once more to open and load the saves.</summary>
+        private async void RetrySaves()
         {
-            if (data != null && data == _avatarData) return;
-            _avatarData = data;
-            if (_avatarTexture != null) Destroy(_avatarTexture);
-            _avatarTexture = null;
-            if (!string.IsNullOrEmpty(data))
-            {
-                try
-                {
-                    // The API accepts an optional data-URL prefix or bare base64.
-                    int split = data.IndexOf(',');
-                    var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                    try
-                    {
-                        if (texture.LoadImage(Convert.FromBase64String(data[(split + 1)..]), markNonReadable: true)) _avatarTexture = texture;
-                    }
-                    finally { if (_avatarTexture != texture) Destroy(texture); }
-                }
-                catch (FormatException) { /* The authenticated profile remains usable with an empty avatar slot. */ }
-            }
-            _avatar.texture = _avatarTexture;
-            _avatar.enabled = _avatarTexture != null;
-        }
-
-        /// <summary>Starts an existing browser flow once and ignores completion after the screen closes.</summary>
-        private async void StartSignIn(string intent)
-        {
-            if (_auth == null || _auth.IsWaiting || _auth.CurrentUser != null) return;
-            int version = ++_browserAttempt;
-            _ownsBrowserAttempt = true;
-            var attempt = Epic
-                ? _auth.SignInAsync(intent == "login" ? PlatformSignIn.Epic : PlatformSignIn.Guest)
-                : _auth.StartBrowserLoginAsync(intent, LocaleService.Instance?.Language.Iso ?? "en");
-            RefreshProfile();
-            if (_auth.IsWaiting) _menu.Focus(_cancel);
-            bool completed = await attempt;
-            if (this == null || !isActiveAndEnabled || version != _browserAttempt) return;
-            _ownsBrowserAttempt = false;
-            if (completed && _auth.CurrentUser != null) _browserStatus = "";
-            RefreshProfile();
-            if (completed && _menu.CurrentPanel == null) _menu.FocusRoot();
-        }
-
-        /// <summary>Clears the current browser attempt safely while leaving the signed-out menu available.</summary>
-        internal void CancelSignIn()
-        {
-            _browserAttempt++;
-            _ownsBrowserAttempt = false;
-            _auth?.CancelBrowserLogin();
-            _browserStatus = "";
-            RefreshProfile();
-            _menu.Focus(_login);
-        }
-
-        /// <summary>Stores only player-facing browser status keys for locale refresh.</summary>
-        private void SetBrowserStatus(string status)
-        {
-            _browserStatus = status;
-            RefreshProfile();
-        }
-
-        /// <summary>Retries the current account load once without starting another browser attempt.</summary>
-        private async void RetryAccount()
-        {
-            if (_retrying || _auth?.CurrentUser == null || _sessions == null) return;
-            long identity = _auth.AccountGeneration;
+            if (_retrying || _sessions == null) return;
             _retrying = true;
             RefreshRetry();
             await _sessions.LoadAccountAsync();
-            if (this == null || identity != _auth.AccountGeneration) return;
+            if (this == null) return;
             _retrying = false;
             RefreshRetry();
+            _menu.ApplyAccountGate();
             if (_menu.CurrentPanel == null && FrontEndMainMenu.AccountReady) _menu.FocusRoot();
-        }
-
-        /// <summary>Opens the existing localized deletion page, leaving deletion on the website.</summary>
-        private void OpenDeletionPage()
-        {
-            if (_auth?.CurrentUser == null) return;
-            string url = AccountLinks.DeleteAccountUrl(ServiceEndpoints.Website, LocaleService.Instance?.Language.Iso ?? "en");
-            if (!BrowserAuthPolicy.IsSafeUrl(url)) { SetBrowserStatus("Could not open the website."); return; }
-            Application.OpenURL(url);
-            _deletionPage = true;
-            SetBrowserStatus("Finish on the website. You will be signed out here.");
-        }
-
-        /// <summary>Rechecks the profile after returning from the website's deletion flow.</summary>
-        private async void OnApplicationFocus(bool focused)
-        {
-            if (!focused || !_deletionPage || _checking || _auth?.CurrentUser == null) return;
-            long identity = _auth.AccountGeneration;
-            _checking = true;
-            await _auth.GetProfileAsync();
-            if (this == null || identity != _auth.AccountGeneration) return;
-            _checking = false;
-            RefreshProfile();
         }
 
         /// <summary>Drops pending account work and visible rows when the identity is replaced.</summary>
@@ -420,8 +162,7 @@ namespace AxiomForce
             _confirmationCopy = "";
             if (_message != null) _message.text = "";
             if (_newMessage != null) _newMessage.text = Translate(_newCampaignCopy);
-            _deletionPage = _checking = _retrying = false;
-            if (_auth?.IsWaiting != true) _browserStatus = "";
+            _retrying = false;
             if (_rows != null) Clear(_rows);
             SetBusy(false);
         }
@@ -467,7 +208,7 @@ namespace AxiomForce
             int slot = await CampaignProgress.StartNewCampaignAsync();
             if (!Finish(operation)) return;
             if (slot > 0) { _menu.DeployNewCampaign(); return; }
-            if (_newMessage != null) _newMessage.text = SaveError("Your campaign could not be created. Check your connection and sign-in, then try again.");
+            if (_newMessage != null) _newMessage.text = SaveError(Failed);
             _menu.Focus(_play);
         }
 
@@ -560,11 +301,8 @@ namespace AxiomForce
             if (ActionBusy || !FrontEndMainMenu.AccountReady) return;
             _selection = selection;
             _slot = slot;
-            _confirmationCopy = copy ?? (selection == Operation.DeleteLocal
-                ? Translate("Delete the saves on this computer?") + "\n" + Translate("Your cloud saves stay and may download again.")
-                : Translate(selection == Operation.DeleteData ? "Delete your saves and cloud data?"
-                    : selection == Operation.DeleteAll ? "Delete ALL saved games?" : "Delete this saved game?")
-                + "\n" + Translate("This cannot be undone."));
+            _confirmationCopy = copy ?? Translate(selection == Operation.DeleteAll ? "Delete ALL saved games?" : "Delete this saved game?")
+                + "\n" + Translate("This cannot be undone.");
             if (_message != null) _message.text = _confirmationCopy;
             _menu.Open(Confirm, Actions + (selection == Operation.Continue ? "YesButton" : "NoButton"), animate: true);
         }
@@ -573,7 +311,6 @@ namespace AxiomForce
         internal void CancelConfirmation()
         {
             if (ActionBusy) return;
-            if (_selection is Operation.DeleteData or Operation.DeleteLocal) { _menu.Close(); return; }
             _menu.Open(History, Box + "ScrollContainer/SessionsContainer/PurgeActions/PurgeAll");
         }
 
@@ -588,9 +325,6 @@ namespace AxiomForce
             {
                 switch (_selection)
                 {
-                    // Success signs out, which closes this panel and drops the operation.
-                    case Operation.DeleteData: succeeded = await _auth.DeleteDataAsync(); break;
-                    case Operation.DeleteLocal: succeeded = await _auth.DeleteLocalDataAsync(); break;
                     case Operation.DeleteAll: succeeded = await _sessions.DeleteAllSessionsAsync(); break;
                     case Operation.DeleteOne: succeeded = await _sessions.DeleteSessionAsync(_slot); break;
                     default:
@@ -614,21 +348,5 @@ namespace AxiomForce
 
         /// <summary>Returns an existing player-safe storage error, falling back to the action's retry message.</summary>
         private string SaveError(string fallback) => Translate(string.IsNullOrEmpty(_sessions.LastStorageError) ? fallback : _sessions.LastStorageError);
-
-        /// <summary>Cancels this screen's browser attempt before the host can mount a replacement menu.</summary>
-        private void OnDisable()
-        {
-            if (!_ownsBrowserAttempt) return;
-            _browserAttempt++;
-            _ownsBrowserAttempt = false;
-            _auth?.CancelBrowserLogin();
-        }
-
-        /// <summary>Detaches browser observers and releases the avatar.</summary>
-        private void OnDestroy()
-        {
-            if (_auth != null) _auth.OnBrowserStatus -= SetBrowserStatus;
-            if (_avatarTexture != null) Destroy(_avatarTexture);
-        }
     }
 }

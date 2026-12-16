@@ -23,7 +23,7 @@ namespace AxiomForce
 
         /// <summary>Routes whose reference scene has a WorldEnvironment using cyber_glow.frames.</summary>
         internal static bool UsesEnvironment(string route) =>
-            route is "main_menu" or "character_selection" or "level_selection" or "leaderboard" or
+            route is "main_menu" or "character_selection" or "level_selection" or
             "story_intro" or "loading_screen" or "pause_menu";
 
         private void Awake()

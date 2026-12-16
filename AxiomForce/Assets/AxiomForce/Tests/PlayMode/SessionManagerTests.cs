@@ -1,9 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Net;
-using System.Net.Http;
-using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
@@ -15,21 +12,6 @@ namespace AxiomForce.Tests
     /// <summary>Exercises account cache state and real session operations without contacting an account.</summary>
     public sealed class SessionManagerTests
     {
-        /// <summary>Returns deterministic browser sign-in responses with a distinct identity for each login.</summary>
-        private sealed class BrowserHandler : HttpMessageHandler
-        {
-            private int _userId;
-
-            /// <summary>Returns a private browser request followed by that request's profile and tokens.</summary>
-            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellation)
-            {
-                string body = request.RequestUri.AbsolutePath.EndsWith("/browser-start/")
-                    ? "{\"session_id\":\"id\",\"secret\":\"private\",\"auth_url\":\"http://localhost:5173/auth/browser-confirm\",\"expires_at\":\"2099-01-01T00:00:00Z\"}"
-                    : $"{{\"access\":\"access\",\"refresh\":\"refresh\",\"user\":{{\"id\":{++_userId},\"username\":\"fixture\"}}}}";
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
-            }
-        }
-
         /// <summary>Models a request dispatched on a previous account before its response is released.</summary>
         private sealed class DeferredCreateStore : ISaveStore
         {
@@ -59,11 +41,9 @@ namespace AxiomForce.Tests
 
         private GameObject _fixture;
         private ISaveStore _previousStore;
-        private AuthManager _auth;
         private SessionManager _session;
-        private HttpClient _http;
 
-        /// <summary>Starts the real managers with a fake browser transport and an isolated save store.</summary>
+        /// <summary>Starts the real session manager; each test supplies its own store.</summary>
         [UnitySetUp]
         public IEnumerator SetUp()
         {
@@ -76,12 +56,7 @@ namespace AxiomForce.Tests
 
             _fixture = new GameObject("Session test");
             _session = _fixture.AddComponent<SessionManager>();
-            _auth = _fixture.AddComponent<AuthManager>();
-            _http = new HttpClient(new BrowserHandler());
             _session.Initialize();
-            _auth.Initialize(new AccountAuthentication("http://localhost/api", _http, null, _ => true,
-                (_, _) => Task.CompletedTask));
-            _session.Connect(_auth);
         }
 
         /// <summary>Disposes the isolated managers and restores the project's store.</summary>
@@ -90,7 +65,6 @@ namespace AxiomForce.Tests
         {
             Object.Destroy(_fixture);
             yield return null;
-            _http.Dispose();
             SaveStore.Current = _previousStore;
         }
 
@@ -100,7 +74,8 @@ namespace AxiomForce.Tests
         {
             var store = new InMemorySaveStore();
             SaveStore.Current = store;
-            yield return Await(_auth.StartBrowserLoginAsync());
+            _session.Connect(null);
+            yield return Await(_session.LoadAccountAsync());
             Assert.That(_session.AccountReady, Is.True);
             var create = _session.CreateNewSessionAsync("cyber_shogun");
             yield return Await(create);
@@ -136,14 +111,16 @@ namespace AxiomForce.Tests
         {
             var old = new DeferredCreateStore();
             SaveStore.Current = old;
-            yield return Await(_auth.StartBrowserLoginAsync());
+            _session.Connect(null);
+            yield return Await(_session.LoadAccountAsync());
             var create = _session.CreateNewSessionAsync("old-account");
             Assert.That(old.Started, Is.True);
             Assert.That(_session.WriteStateJson("user_settings", "{\"old\":true}"), Is.True);
 
             var replacement = new InMemorySaveStore();
             SaveStore.Current = replacement;
-            yield return Await(_auth.StartBrowserLoginAsync());
+            _session.Connect(null);
+            yield return Await(_session.LoadAccountAsync());
             Assert.That(_session.AccountReady, Is.True);
             old.Pending.SetResult(new SaveSlot(52, "old-account", 1, 0, 0, "", "", 0));
             yield return Await(create);
@@ -173,7 +150,8 @@ namespace AxiomForce.Tests
                 "{\"left\":[90],\"right\":[],\"jump\":[\"invalid\"],\"escape\":[{\"physical\":4194306,\"shift\":true}]}"));
             yield return Await(first.PutAccountDocAsync("input_prompt_settings", "{\"glyph_style\":6.0}"));
             SaveStore.Current = first;
-            yield return Await(_auth.StartBrowserLoginAsync());
+            _session.Connect(null);
+            yield return Await(_session.LoadAccountAsync());
             Assert.That(prompts.Style, Is.EqualTo(ControllerGlyphStyle.XboxOne));
             Assert.That(prompts.Binding("left", false), Is.EqualTo("Z"));
             Assert.That(prompts.Binding("right", false), Is.EqualTo("Unbound"));
@@ -191,13 +169,14 @@ namespace AxiomForce.Tests
             yield return Await(second.PutAccountDocAsync("user_keybindings", "{\"jump\":[86.0]}"));
             yield return Await(second.PutAccountDocAsync("input_prompt_settings", "{\"glyph_style\":2.5}"));
             SaveStore.Current = second;
-            yield return Await(_auth.StartBrowserLoginAsync());
+            _session.Connect(null);
+            yield return Await(_session.LoadAccountAsync());
             Assert.That(prompts.Style, Is.EqualTo(ControllerGlyphStyle.AutoDetect));
             Assert.That(prompts.Binding("left", false), Is.EqualTo("Left / A"));
             Assert.That(prompts.Binding("right", false), Is.EqualTo("Right / D"));
             Assert.That(prompts.Binding("jump", false), Is.EqualTo("V"));
 
-            _auth.Logout();
+            _session.Close();
             Assert.That(prompts.Binding("jump", false), Is.EqualTo("Up / Space"));
             Assert.That(prompts.Style, Is.EqualTo(ControllerGlyphStyle.AutoDetect));
         }

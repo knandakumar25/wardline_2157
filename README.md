@@ -10,7 +10,6 @@ The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumenta
 |---|---|
 | `AxiomForce/` | The Unity project (URP 2D). `ProjectSettings/ProjectVersion.txt` names the Editor version. |
 | `shared/PixelSpace/` | Coordinate converter (1 unit = 100 pixels, pixel Y points down), a local Unity package also built by plain .NET from `Dotnet~/`. |
-| `accounts/` | Django accounts API and PostgreSQL. |
 | `tools/` | Art, audio, cutscene and screenshot scripts. |
 | `unity-export/` | Local Unity export script. |
 | `docs/` | Open items, draw order, art list and translation sources. |
@@ -19,28 +18,19 @@ The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumenta
 ## Run
 
 - Open with `unity open AxiomForce` or from Unity Hub, then run the `Boot` scene.
-- Use the D-pad or arrow keys to move through the main menu. Play and Squad Roster show the selection highlight while signed out. Sign in or play as a guest to open either option.
-- While signed out, move right from Play to reach Epic Account and left to return to Play.
-- **With the Epic plugin and its settings** (`AxiomForce/Packages/com.playeveryware.eos/` and `AxiomForce/Assets/StreamingAssets/EOS/`, both local and kept out of Git), see "Sign-in and saves" below.
-- **Without them**, the game uses the accounts service, as follows.
-- The account service needs the accounts stack. Set `AXIOM_API_BASE_URL` (including `/api`) to use another endpoint.
-- Accounts stack: in `accounts/`, copy `.env.example` to `.env`, set its variables in the shell, start a local PostgreSQL, create the `accounts_db` database, then run `.\.venv\Scripts\python manage.py serve` in `backend/` (first time: `python -m venv .venv` and `pip install -r requirements.txt`; see `accounts/backend/README.md`).
+- Use the D-pad or arrow keys to move through the main menu.
 
-## Sign-in and saves (with Epic)
+## Saves
 
-- The [external EOS provider guide](docs/EOS_EXTERNAL_PROVIDERS.md) lists nine disabled providers for future integration and explains how to verify each in the development sandbox.
-- Sign in with an Epic account or play as a guest of this computer. Epic account sign-in does not work yet: Epic needs a verified domain first.
-- Play needs one successful sign-in. After that, if Epic cannot be reached, the same player continues offline.
-- Saves are files on this computer, copied to Epic's cloud after each change. The cloud is merged in at game start. If both copies changed, the one saved later wins and the other is kept beside it as `.conflict`. After an offline start, changes are sent at the next online start.
-- "Delete account" erases the saves here and in the cloud. It cannot remove the player's leaderboard score.
-- The leaderboard needs a stat and a leaderboard named `campaign_score` (highest value kept) in Epic's developer portal.
-- A guest's progress cannot yet be moved to an Epic account.
+- There is no sign-in and the game needs no connection.
+- Saves are kept on the computer in `saves/local/` under Unity's data folder (`LocalLow/Axiom Force/Wardline 2157/` on Windows), in a SQLite database.
+- On the first start, the most recently used save from an earlier build with Epic sign-in is copied in. The earlier files are left as they are.
+- Saved games can be deleted one at a time or all at once from Continue on the main menu.
 
 ## Test
 
 - Unity: `unity command test run --mode all --async-tests true --project-path AxiomForce`, then `unity command test status --project-path AxiomForce`.
 - Coordinate library: `dotnet test "shared/PixelSpace/Dotnet~/Tests/PixelSpace.Tests.csproj"`.
-- Accounts API: in `accounts/backend/`, `.\.venv\Scripts\python manage.py test`.
 
 ## Export
 

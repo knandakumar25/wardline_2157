@@ -15,7 +15,7 @@ namespace AxiomForce.Tests
     /// </summary>
     public class BootSceneTests
     {
-        /// <summary>Normal Boot displays the title and a fresh key opens the guest main menu.</summary>
+        /// <summary>Normal Boot displays the title and a fresh key opens the main menu.</summary>
         [UnityTest]
         public IEnumerator BootRoutesToTitleAndAcceptsKeyboardInput()
         {
@@ -89,14 +89,12 @@ namespace AxiomForce.Tests
             CollectionAssert.AreEqual(new[]
             {
                 "GameManager", "LocaleService", "InputPromptService", "Global", "SessionManager",
-                "NarrativeManager", "AuthManager", "UISoundManager", "CharacterProgressionManager",
+                "NarrativeManager", "UISoundManager", "CharacterProgressionManager",
                 "PhantomCameraManager",
             }, root.StartupOrder);
             var original = root.GetComponents<MonoBehaviour>();
-            Assert.That(original.Length, Is.EqualTo(12));
-            Assert.That(AuthGateway.Sender, Is.SameAs(AuthManager.Instance));
-            Assert.That(AuthManager.Instance.CurrentUser, Is.Null);
-            Assert.That(AuthManager.CanUseRememberedSignIn(), Is.False);
+            Assert.That(original.Length, Is.EqualTo(11));
+            Assert.That(LocalPlayerSaves.ForThisRun(), Is.Null, "tests must never open the player's real saves");
 
             yield return SceneManager.LoadSceneAsync("Boot", LoadSceneMode.Single);
             yield return null; // The duplicate root is destroyed at the end of its first frame.
@@ -105,7 +103,7 @@ namespace AxiomForce.Tests
             CollectionAssert.AreEqual(original, root.GetComponents<MonoBehaviour>());
         }
 
-        /// <summary>Exercises teardown and a second Boot to check singleton ownership and auth cleanup.</summary>
+        /// <summary>Exercises teardown and a second Boot to check singleton ownership and save cleanup.</summary>
         [UnityTest]
         public IEnumerator BootRebuildsTheServicesAfterTeardown()
         {
@@ -114,14 +112,13 @@ namespace AxiomForce.Tests
             Object.Destroy(before.gameObject);
             yield return null;
             Assert.That(ManagerRoot.Instance, Is.Null);
-            Assert.That(AuthGateway.Sender, Is.Null);
+            Assert.That(SaveStore.Local, Is.Null);
             Assert.That(AccountDocs.Loaded, Is.False);
 
             yield return SceneManager.LoadSceneAsync("Boot", LoadSceneMode.Single);
             Assert.That(ManagerRoot.Instance, Is.Not.Null);
             Assert.That(ManagerRoot.Instance, Is.Not.SameAs(before));
             Assert.That(Object.FindObjectsByType<ManagerRoot>().Length, Is.EqualTo(1));
-            Assert.That(AuthGateway.Sender, Is.SameAs(AuthManager.Instance));
         }
     }
 }

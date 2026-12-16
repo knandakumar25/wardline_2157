@@ -1,9 +1,6 @@
 using System;
 using System.Collections;
 using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using TMPro;
@@ -17,34 +14,16 @@ using Object = UnityEngine.Object;
 
 namespace AxiomForce.Tests
 {
-    /// <summary>Exercises real main-menu controls with isolated browser, account and saved-game fixtures.</summary>
+    /// <summary>Exercises real main-menu controls with an isolated saved-game fixture.</summary>
     public sealed class Phase8MenuTests
     {
         private const string Actions = "/VBoxContainer/ButtonContainer/";
         private const string Settings = "SettingsPopup/VBoxContainer/AudioOptions/VBoxContainer/";
         private const string Profile = "ProfileContainer/";
         private GameObject _fixture;
-        private AuthManager _auth;
         private SessionManager _sessions;
         private InMemorySaveStore _store;
         private ISaveStore _previousStore;
-        private HttpClient _http;
-        private TaskCompletionSource<bool> _approve;
-        private int _opens;
-
-        /// <summary>Implements the existing browser HTTP contract without external I/O.</summary>
-        internal sealed class BrowserFixture : HttpMessageHandler
-        {
-            /// <summary>Returns an approval and a stable profile for the account fixture.</summary>
-            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellation)
-            {
-                string path = request.RequestUri.AbsolutePath;
-                string body = path.EndsWith("/browser-start/")
-                    ? "{\"session_id\":\"fixture\",\"secret\":\"fixture\",\"auth_url\":\"http://localhost:5173/auth/browser-confirm\",\"expires_at\":\"2099-01-01T00:00:00Z\"}"
-                    : path.EndsWith("/browser-poll/") ? "{\"access\":\"fixture\",\"refresh\":\"fixture\",\"user\":{\"id\":8,\"username\":\"parity-operative\"}}" : "{}";
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
-            }
-        }
 
         /// <summary>Starts production menu services with a test-local account and save transport.</summary>
         [UnitySetUp]
@@ -57,12 +36,8 @@ namespace AxiomForce.Tests
             _store = new InMemorySaveStore();
             SaveStore.Current = _store;
             _fixture = new GameObject("Phase 8 menu account fixture");
-            _http = new HttpClient(new BrowserFixture());
             _sessions = _fixture.AddComponent<SessionManager>();
             _sessions.Initialize();
-            _auth = _fixture.AddComponent<AuthManager>();
-            _auth.Initialize(new AccountAuthentication("http://localhost/api", _http, null, _ => { _opens++; return true; }, WaitForApproval));
-            _sessions.Connect(_auth);
             _fixture.AddComponent<LocaleService>().Initialize();
             var global = _fixture.AddComponent<Global>();
             global.Initialize();
@@ -75,16 +50,14 @@ namespace AxiomForce.Tests
             yield return null;
         }
 
-        /// <summary>Closes the synthetic browser flow and restores the workspace store before the next test.</summary>
+        /// <summary>Destroys the menu and restores the workspace store before the next test.</summary>
         [UnityTearDown]
         public IEnumerator TearDown()
         {
             if (FrontEndHost.Instance != null) Object.Destroy(FrontEndHost.Instance.gameObject);
             if (_fixture != null) Object.Destroy(_fixture);
             yield return null;
-            _http?.Dispose();
             SaveStore.Current = _previousStore;
-            _opens = 0;
         }
 
         /// <summary>The menu is drawn into a texture; that picture must cover the whole screen.</summary>
@@ -99,71 +72,52 @@ namespace AxiomForce.Tests
             yield break;
         }
 
-        /// <summary>The signed-in row is wider than the guest rows; its last button must stay on screen.</summary>
+        /// <summary>With no sign-in at all, loading the saves is the only thing Play waits for.</summary>
         [UnityTest]
-        public IEnumerator SignedInAccountBoxStaysOnScreen()
+        public IEnumerator PlayIsAvailableWithoutSigningIn()
         {
-            Click(Profile + "BrowserSignInUI/AUTH_LOGIN");
-            _approve.SetResult(true);
-            yield return Until(() => _auth.CurrentUser != null && !_auth.IsWaiting);
-            yield return null;
-            Canvas.ForceUpdateCanvases();
-            var button = (RectTransform)FindButton(Profile + "ProfileFrame/VBox/UserProfile/DeleteAccountButton").transform;
-            var corners = new Vector3[4];
-            button.GetWorldCorners(corners);
-            float right = corners[2].x;
-            ((RectTransform)button.GetComponentInParent<Canvas>().rootCanvas.transform).GetWorldCorners(corners);
-            Assert.That(right, Is.LessThanOrEqualTo(corners[2].x));
+            yield return Load();
+            Assert.That(FindButton("ButtonContainer/Play").interactable, Is.True);
+            Assert.That(FindButton("ButtonContainer/Roster").interactable, Is.True);
+            Assert.That(Screen().Node("ButtonContainer/LoadingHint").gameObject.activeSelf, Is.False);
+            Assert.That(Object.FindObjectsByType<Button>(FindObjectsInactive.Include)
+                .Any(b => b.name.StartsWith("AUTH_") || b.name is "Logout" or "DeleteAccountButton"), Is.False);
         }
 
-        /// <summary>Checks guest gating, cancel and retry, loading failure feedback, and the save list.</summary>
+        /// <summary>A failure to read the saves keeps Play closed and offers Retry, which recovers.</summary>
         [UnityTest]
-        public IEnumerator BrowserCancellationAndAccountLoadRetry()
+        public IEnumerator SaveLoadFailureOffersRetry()
         {
-            Button play = FindButton("ButtonContainer/Play");
-            Button continueButton = FindButton("ButtonContainer/ContinueButton");
-            Assert.That(play.interactable, Is.False);
-            Assert.That(continueButton.gameObject.activeSelf, Is.False);
-            Click(Profile + "BrowserSignInUI/AUTH_LOGIN");
-            Assert.That(_auth.IsWaiting, Is.True);
-            Assert.That(FindButton(Profile + "BrowserSignInUI/AUTH_SIGNUP").interactable, Is.False);
-            Assert.That(_opens, Is.EqualTo(1));
-            Click(Profile + "WaitingForBrowser/AUTH_CANCEL");
-            Assert.That(_auth.IsWaiting, Is.False);
-            Assert.That(_auth.CurrentUser, Is.Null);
-
             yield return Await(_store.CreateSlotAsync(OperativeRoster.Starter));
             _store.Offline = true;
-            Click(Profile + "BrowserSignInUI/AUTH_SIGNUP");
-            _approve.SetResult(true);
-            yield return Until(() => _auth.CurrentUser != null && !_auth.IsWaiting);
-            Assert.That(play.interactable, Is.False);
-            Assert.That(FindButton(Profile + "RetrySaveLoad").gameObject.activeSelf, Is.True);
+            _sessions.Connect(null);
+            yield return Until(() => Screen().Node(Profile + "RetrySaveLoad").gameObject.activeSelf);
+            Assert.That(FindButton("ButtonContainer/Play").interactable, Is.False);
             _store.Offline = false;
             Click(Profile + "RetrySaveLoad");
             yield return Until(() => _sessions.AccountReady);
-            Assert.That(play.interactable, Is.True);
-            Assert.That(continueButton.gameObject.activeSelf, Is.True);
+            yield return null;
+            Assert.That(FindButton("ButtonContainer/Play").interactable, Is.True);
+            Assert.That(FindButton("ButtonContainer/ContinueButton").gameObject.activeSelf, Is.True);
         }
 
-        /// <summary>Port of the original's sign-in gate: signed out, New Game is disabled, Continue hidden, a hint explains why, and Play opens nothing.</summary>
+        /// <summary>Before the saves have loaded, New Game is disabled, Continue hidden and Play opens nothing.</summary>
         [UnityTest]
-        public IEnumerator MainMenuRequiresSignIn()
+        public IEnumerator MainMenuWaitsForSaves()
         {
             Assert.That(_sessions.AccountReady, Is.False);
             Assert.That(FindButton("ButtonContainer/Play").interactable, Is.False);
             Assert.That(FindButton("ButtonContainer/ContinueButton").gameObject.activeSelf, Is.False);
-            var hint = Screen().Node("ButtonContainer/SignInHint");
-            Assert.That(hint.gameObject.activeSelf, Is.True);
-            Assert.That(Text("ButtonContainer/SignInHint"), Is.Not.Empty);
+            Assert.That(Screen().Node("ButtonContainer/LoadingHint").gameObject.activeSelf, Is.True);
+            Assert.That(Text("ButtonContainer/LoadingHint"), Is.Not.Empty);
             FindButton("ButtonContainer/Play").onClick.Invoke();
             yield return null;
             Assert.That(Screen().Node("NewGamePopup").gameObject.activeSelf, Is.False);
         }
 
-        /// <summary>Checks that real menu input visibly selects both signed-out rows while submit remains gated.</summary>
+        /// <summary>Checks that real menu input visibly selects both unavailable rows while submit remains gated.</summary>
         [UnityTest]
-        public IEnumerator SignedOutGamepadFocusIsVisibleOnRosterAndPlay()
+        public IEnumerator GamepadFocusIsVisibleOnRosterAndPlayWhileLoading()
         {
             var pad = InputSystem.AddDevice<Gamepad>();
             try
@@ -195,38 +149,6 @@ namespace AxiomForce.Tests
             }
         }
 
-        /// <summary>Checks reciprocal D-pad focus between Play and sign-in, including return from the second account action.</summary>
-        [UnityTest]
-        public IEnumerator SignedOutGamepadMovesBetweenPlayAndSignIn()
-        {
-            var play = FindButton("ButtonContainer/Play");
-            var signIn = FindButton(Profile + "BrowserSignInUI/AUTH_LOGIN");
-            var secondAccountAction = FindButton(Profile + "BrowserSignInUI/AUTH_SIGNUP");
-            Assert.That(play.interactable, Is.False);
-            Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(play.gameObject));
-
-            var pad = InputSystem.AddDevice<Gamepad>();
-            try
-            {
-                yield return TapGamepad(pad, GamepadButton.DpadRight);
-                Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(signIn.gameObject));
-
-                yield return TapGamepad(pad, GamepadButton.DpadLeft);
-                Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(play.gameObject));
-
-                yield return TapGamepad(pad, GamepadButton.DpadRight);
-                yield return TapGamepad(pad, GamepadButton.DpadRight);
-                Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(secondAccountAction.gameObject));
-
-                yield return TapGamepad(pad, GamepadButton.DpadLeft);
-                Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(signIn.gameObject));
-            }
-            finally
-            {
-                InputSystem.RemoveDevice(pad);
-            }
-        }
-
         /// <summary>Queues one press and release on separate frames so the menu host consumes both states.</summary>
         private static IEnumerator TapGamepad(Gamepad pad, GamepadButton button)
         {
@@ -236,12 +158,12 @@ namespace AxiomForce.Tests
             yield return null;
         }
 
-        /// <summary>Signs the fixture in through the synthetic browser flow and waits until the account and its saves are ready.</summary>
-        private IEnumerator SignIn()
+        /// <summary>Loads the fixture's saves as boot does and waits until the menu may use them.</summary>
+        private IEnumerator Load()
         {
-            Click(Profile + "BrowserSignInUI/AUTH_LOGIN");
-            _approve.SetResult(true);
+            _sessions.Connect(null);
             yield return Until(() => _sessions.AccountReady);
+            yield return null;
         }
 
         /// <summary>Port of the original's empty-history focus test: deleting the last save closes the popups, hides Continue and focuses Play.</summary>
@@ -249,7 +171,7 @@ namespace AxiomForce.Tests
         public IEnumerator DeletingTheLastSaveReturnsFocusToPlay()
         {
             yield return Await(_store.CreateSlotAsync(OperativeRoster.Starter));
-            yield return SignIn();
+            yield return Load();
             Click("ButtonContainer/ContinueButton");
             yield return Until(() => Screen().Node("ContinuePopup").gameObject.activeSelf);
             yield return null;
@@ -268,7 +190,7 @@ namespace AxiomForce.Tests
         public IEnumerator CancellingDeletionReturnsFocusToTheHistoryList()
         {
             yield return Await(_store.CreateSlotAsync(OperativeRoster.Starter));
-            yield return SignIn();
+            yield return Load();
             Click("ButtonContainer/ContinueButton");
             yield return Until(() => Screen().Node("ContinuePopup").gameObject.activeSelf);
             yield return null;
@@ -282,38 +204,13 @@ namespace AxiomForce.Tests
             Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(purge.gameObject));
         }
 
-        /// <summary>Port of the original's settings guard: nothing is written, and nothing read back, while no account is signed in.</summary>
+        /// <summary>Port of the original's settings guard: nothing is written while no saves are open.</summary>
         [UnityTest]
-        public IEnumerator SettingsAreNotSavedWithoutAnAccount()
+        public IEnumerator SettingsAreNotSavedBeforeSavesLoad()
         {
             Assert.That(_sessions.AccountReady, Is.False);
             Assert.That(_sessions.WriteStateJson("user_settings", "{\"display_mode\":\"windowed\"}"), Is.False);
             yield return null;
-        }
-
-        /// <summary>Port of the original's account-deletion button test: the button sits in the profile row and guests never see it.</summary>
-        [UnityTest]
-        public IEnumerator DeleteAccountButtonLivesInTheSignedInRowAndGuestsNeverSeeIt()
-        {
-            var button = Object.FindObjectsByType<Button>(FindObjectsInactive.Include)
-                .FirstOrDefault(b => b.name == "DeleteAccountButton")?.gameObject;
-            Assert.That(button, Is.Not.Null, "the Delete account button exists");
-            Assert.That(_auth.CurrentUser, Is.Null);
-            Assert.That(button!.activeInHierarchy, Is.False, "a guest never sees the button");
-            yield return null;
-        }
-
-        /// <summary>Port of the original's pending-work test: leaving the menu while a browser attempt is pending ends it cleanly.</summary>
-        [UnityTest]
-        public IEnumerator LeavingTheMenuCancelsPendingBrowserWork()
-        {
-            Click(Profile + "BrowserSignInUI/AUTH_LOGIN");
-            Assert.That(_auth.IsWaiting, Is.True);
-            Object.Destroy(FrontEndHost.Instance!.gameObject);
-            yield return null;
-            _auth.CancelBrowserLogin();
-            yield return Until(() => !_auth.IsWaiting);
-            Assert.That(_auth.CurrentUser, Is.Null);
         }
 
         /// <summary>Verifies failed creation and purge keep their confirmation open and that purge can be retried.</summary>
@@ -321,9 +218,7 @@ namespace AxiomForce.Tests
         public IEnumerator FailedSaveConfirmationsAreRecoverable()
         {
             yield return Await(_store.CreateSlotAsync(OperativeRoster.Starter));
-            Click(Profile + "BrowserSignInUI/AUTH_LOGIN");
-            _approve.SetResult(true);
-            yield return Until(() => _sessions.AccountReady);
+            yield return Load();
 
             Click("ButtonContainer/Settings");
             Click("SettingsPopup" + Actions + "CloseButton");
@@ -355,7 +250,7 @@ namespace AxiomForce.Tests
 
         /// <summary>Verifies the authored dropdown expands and closing Settings retains the applied values.</summary>
         [UnityTest]
-        public IEnumerator GuestCanOpenLanguageAndDisplayDropdowns()
+        public IEnumerator LanguageAndDisplayDropdownsOpen()
         {
             Click("ButtonContainer/Settings");
             yield return null;
@@ -388,14 +283,6 @@ namespace AxiomForce.Tests
                 yield return null;
             }
             finally { AxMouse.Mode = prior; }
-        }
-
-        /// <summary>Waits for a test approval or a browser cancellation before releasing the synthetic poll.</summary>
-        private async Task WaitForApproval(TimeSpan _, CancellationToken token)
-        {
-            var approval = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            _approve = approval;
-            using (token.Register(() => approval.TrySetCanceled())) await approval.Task;
         }
 
         /// <summary>Finds the screen instance created by the normal menu host.</summary>

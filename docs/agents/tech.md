@@ -1,7 +1,7 @@
 # Technology and commands
 
 - Unity (URP 2D), C#. The Editor version is in `AxiomForce/ProjectSettings/ProjectVersion.txt`.
-- Identity, cloud saves, and leaderboards: Epic Online Services (`AxiomForce/Assets/AxiomForce/Scripts/Eos/`). The Django accounts API has been retired.
+- Saves: local SQLite, opened by `Scripts/Runtime/LocalPlayerSaves.cs`. No sign-in and no online services.
 
 Run from this repository's root, with the project open in the Windows Editor:
 

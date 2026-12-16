@@ -16,7 +16,7 @@ namespace AxiomForce
         /// <summary>The registrations completed by this root, in startup order.</summary>
         public IReadOnlyList<string> StartupOrder => _startupOrder.AsReadOnly();
 
-        /// <summary>Registers every service, then connects observers before starting account restoration.</summary>
+        /// <summary>Registers every service, then connects observers before opening the saves.</summary>
         private void Awake()
         {
             if (Instance != null)
@@ -33,7 +33,6 @@ namespace AxiomForce
             var global = Register<Global>(manager => manager.Initialize());
             var session = Register<SessionManager>(manager => manager.Initialize());
             Register<NarrativeManager>(manager => manager.Initialize());
-            var auth = Register<AuthManager>(manager => manager.Initialize());
             Register<UISoundManager>(manager => manager.Initialize());
             var progression = Register<CharacterProgressionService>(manager => manager.Initialize(), "CharacterProgressionManager");
             // The Phase 5 viewport supplies the camera registry. The original's AI helper is editor tooling.
@@ -47,29 +46,14 @@ namespace AxiomForce
             PromptBanner.Create(global, prompts, transform);
             global.Connect(session);
             progression.Connect(session);
-            session.Connect(auth);
-            auth.BeginRememberedSignIn();
+            session.Connect(LocalPlayerSaves.ForThisRun());
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
-        /// <summary>Routes normal Boot to the title once the persistent managers have started, and updates rich presence.</summary>
+        /// <summary>Routes normal Boot to the title once the persistent managers have started.</summary>
         private static void OnSceneLoaded(Scene scene, LoadSceneMode _)
         {
-            if (scene.name == "Boot")
-            {
-                FrontEndHost.Open("game_home");
-                return;
-            }
-            if (scene.name.StartsWith("level", StringComparison.OrdinalIgnoreCase)
-                && int.TryParse(scene.name.Substring(5), out int levelNumber))
-            {
-                AuthManager.Instance?.SetPresence("campaign_mission",
-                    new Dictionary<string, string> { ["mission"] = $"mission_{levelNumber}" });
-            }
-            else if (scene.name.StartsWith("world_", StringComparison.OrdinalIgnoreCase))
-            {
-                AuthManager.Instance?.SetPresence("open_world");
-            }
+            if (scene.name == "Boot") FrontEndHost.Open("game_home");
         }
 
         /// <summary>Initializes one named autoload synchronously and records the order for parity tests.</summary>

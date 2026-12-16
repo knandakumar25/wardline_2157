@@ -8,7 +8,7 @@ The score uses one stable cue ID per destination. Audio lives in `AxiomForce/Ass
 | `mission-05`–`mission-07` | Act II missions. Darker synths, hydraulic percussion, and machinery rhythms. |
 | `mission-08`–`mission-12` | Act III missions. Wider electronic and orchestral textures. |
 | `cinematic-act-1`–`cinematic-act-3` | Spoken scenes, including standalone and in-mission cinematics, deployment, and briefings. |
-| `menu` | Title, main menu, roster, upgrades, mission selection, and leaderboards. Loading uses the same cue at a lower level. |
+| `menu` | Title, main menu, roster, upgrades, and mission selection. Loading uses the same cue at a lower level. |
 | `exploration`, `side-operation` | City exploration and optional operations, including the isometric variant. |
 | `results`, `act-card` | Campaign and city operation completion, act results, and standalone act cards. The existing scorecard fanfare plays over the score. |
 | `credits` | One pass after continuing from Mission 12 results. The last samples or Skip lead to Main Menu and unload the mission. |

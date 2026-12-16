@@ -78,16 +78,42 @@ public interface ISaveStore
 public static class SaveStore
 {
     private static ISaveStore? _current;
-    private static HttpSaveStore? _http;
-    /// <summary>The Epic player's store while one is signed in; set by <c>SessionManager</c>.</summary>
-    public static ISaveStore? SignedIn { get; set; }
-    /// <summary>The active store: a test's, else the signed-in player's, else the HTTPS store.</summary>
+    private static readonly UnavailableSaveStore None = new();
+    /// <summary>The open saves on this computer; set by <c>SessionManager</c>.</summary>
+    public static ISaveStore? Local { get; set; }
+    /// <summary>The active store: a test's, else the open local saves, else one that refuses every call.</summary>
     public static ISaveStore Current
     {
-        // A test that puts the earlier HTTPS store back must not hide the signed-in player's store.
-        get => _current is null or HttpSaveStore && SignedIn != null ? SignedIn : _current ?? (_http ??= new HttpSaveStore());
+        // A test that puts the earlier "nothing open" store back must not hide the local saves.
+        get => _current is null or UnavailableSaveStore ? Local ?? None : _current;
         set => _current = value;
     }
+}
+
+/// <summary>
+/// Stands in while no saves are open (before boot has opened them, or when they could not be read). Every call fails,
+/// so progress is never accepted and then silently lost.
+/// </summary>
+public sealed class UnavailableSaveStore : ISaveStore
+{
+    private const string Message = "The saves on this computer could not be read.";
+    private static SaveStoreException Error() => new(Message);
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<SaveSlot>> ListSlotsAsync() => Task.FromException<IReadOnlyList<SaveSlot>>(Error());
+    /// <inheritdoc/>
+    public Task<SaveSlot> CreateSlotAsync(string character) => Task.FromException<SaveSlot>(Error());
+    /// <inheritdoc/>
+    public Task<SlotSnapshot?> GetSlotAsync(int slotId) => Task.FromException<SlotSnapshot?>(Error());
+    /// <inheritdoc/>
+    public Task<CommitResult> CommitAsync(int slotId, SlotCommit commit) => Task.FromResult(new CommitResult(CommitOutcome.Failed, null, Message));
+    /// <inheritdoc/>
+    public Task<bool> DeleteSlotAsync(int slotId) => Task.FromException<bool>(Error());
+    /// <inheritdoc/>
+    public Task<int> DeleteAllSlotsAsync() => Task.FromException<int>(Error());
+    /// <inheritdoc/>
+    public Task<Dictionary<string, string>> GetAccountDocsAsync() => Task.FromException<Dictionary<string, string>>(Error());
+    /// <inheritdoc/>
+    public Task PutAccountDocAsync(string key, string json) => Task.FromException(Error());
 }
 
 /// <summary>
@@ -248,163 +274,6 @@ public sealed class InMemorySaveStore : ISaveStore
 
     /// <inheritdoc/>
     public Task PutAccountDocAsync(string key, string json) { ThrowIfOffline(); lock (_account) _account[key] = json; return Task.CompletedTask; }
-}
-
-/// <summary>
-/// The real store: HTTPS calls to <c>/api/game/</c> with the player's bearer token, through
-/// <see cref="IAuthorizedSender.SendAuthorizedAsync"/> (which refreshes an expired token once and retries).
-/// </summary>
-public sealed class HttpSaveStore : ISaveStore
-{
-    private readonly IAuthorizedSender? _sender;
-
-    /// <summary>Uses the registered sender, or a sender restricted to one account for a multi-request operation.</summary>
-    public HttpSaveStore(IAuthorizedSender? sender = null) => _sender = sender;
-
-    /// <summary>Sends one authorized request and returns status plus body text.</summary>
-    private async Task<(HttpStatusCode Status, string Body)> SendAsync(HttpMethod method, string path, JsonNode? body = null)
-    {
-        var auth = _sender ?? AuthGateway.Sender ?? throw new SaveStoreException("Sign in to save.", notSignedIn: true);
-        try
-        {
-            using var response = await auth.SendAuthorizedAsync(() =>
-            {
-                var request = new HttpRequestMessage(method, auth.ApiBaseUrl + "/game" + path);
-                if (body != null) request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
-                return request;
-            }).ConfigureAwait(false);
-            if (response == null) throw new SaveStoreException("Sign in to save.", notSignedIn: true);
-            return (response.StatusCode, await response.Content.ReadAsStringAsync().ConfigureAwait(false));
-        }
-        catch (HttpRequestException) { throw new SaveStoreException("The save service could not be reached. Check your connection and retry."); }
-        catch (TaskCanceledException) { throw new SaveStoreException("The save service did not answer in time. Retry."); }
-    }
-
-    /// <summary>Throws a player-safe exception for any non-success status.</summary>
-    private static void Ensure(HttpStatusCode status)
-    {
-        if (status == HttpStatusCode.Unauthorized) throw new SaveStoreException("Sign in to save.", notSignedIn: true);
-        if ((int)status is < 200 or >= 300)
-            throw new SaveStoreException($"The save service refused the request ({(int)status}).");
-    }
-
-    /// <summary>Parses a slot object from the API.</summary>
-    private static SaveSlot SlotFrom(JsonNode n) => new(
-        (int)n["id"]!.GetValue<long>(), n["character"]!.GetValue<string>(), n["current_level"]!.GetValue<int>(),
-        n["total_score"]!.GetValue<long>(), n["collectables"]!.GetValue<int>(), n["created_at"]!.ToString(),
-        n["last_played"]!.ToString(), n["revision"]!.GetValue<long>());
-
-    /// <summary>Parses `{slot, docs}` from the API.</summary>
-    private static SlotSnapshot SnapshotFrom(JsonNode n)
-    {
-        var docs = new Dictionary<string, SlotDoc>();
-        if (n["docs"] is JsonObject map)
-            foreach (var (key, value) in map)
-                docs[key] = new SlotDoc(value!["schemaVersion"]!.GetValue<int>(), value["value"]!.ToJsonString());
-        return new SlotSnapshot(SlotFrom(n["slot"]!), docs);
-    }
-
-    /// <inheritdoc/>
-    public async Task<IReadOnlyList<SaveSlot>> ListSlotsAsync()
-    {
-        var (status, body) = await SendAsync(HttpMethod.Get, "/slots/").ConfigureAwait(false);
-        Ensure(status);
-        return JsonNode.Parse(body)!.AsArray().Select(n => SlotFrom(n!)).ToList();
-    }
-
-    /// <inheritdoc/>
-    public async Task<SaveSlot> CreateSlotAsync(string character)
-    {
-        var (status, body) = await SendAsync(HttpMethod.Post, "/slots/", new JsonObject { ["character"] = character }).ConfigureAwait(false);
-        Ensure(status);
-        return SlotFrom(JsonNode.Parse(body)!);
-    }
-
-    /// <inheritdoc/>
-    public async Task<SlotSnapshot?> GetSlotAsync(int slotId)
-    {
-        var (status, body) = await SendAsync(HttpMethod.Get, $"/slots/{slotId}/").ConfigureAwait(false);
-        if (status == HttpStatusCode.NotFound) return null;
-        Ensure(status);
-        return SnapshotFrom(JsonNode.Parse(body)!);
-    }
-
-    /// <inheritdoc/>
-    public async Task<CommitResult> CommitAsync(int slotId, SlotCommit commit)
-    {
-        var slot = new JsonObject();
-        if (commit.Character != null) slot["character"] = commit.Character;
-        if (commit.LevelAtLeast != null) slot["levelAtLeast"] = commit.LevelAtLeast;
-        if (commit.ScoreAdd != null) slot["scoreAdd"] = commit.ScoreAdd;
-        if (commit.CollectablesAdd != null) slot["collectablesAdd"] = commit.CollectablesAdd;
-        var docs = new JsonArray();
-        foreach (var doc in commit.Docs ?? Array.Empty<SlotDocWrite>())
-            docs.Add(new JsonObject { ["key"] = doc.Key, ["schemaVersion"] = doc.SchemaVersion, ["value"] = JsonNode.Parse(doc.Json) });
-        var body = new JsonObject { ["expectRevision"] = commit.ExpectRevision, ["slot"] = slot, ["docs"] = docs };
-        if (commit.Token != null)
-        {
-            body["token"] = commit.Token;
-            body["receipt"] = new JsonObject { ["kind"] = commit.ReceiptKind, ["value"] = JsonNode.Parse(commit.ReceiptJson ?? "null") };
-        }
-        try
-        {
-            var (status, text) = await SendAsync(HttpMethod.Post, $"/slots/{slotId}/commit/", body).ConfigureAwait(false);
-            var json = string.IsNullOrWhiteSpace(text) ? null : JsonNode.Parse(text);
-            if (status == HttpStatusCode.OK)
-                return new CommitResult(json?["status"]?.GetValue<string>() == "alreadyCommitted" ? CommitOutcome.AlreadyCommitted : CommitOutcome.Committed, SnapshotFrom(json!));
-            if (status == HttpStatusCode.NotFound) return new CommitResult(CommitOutcome.NotFound, null, "The selected campaign no longer exists.");
-            if (status == HttpStatusCode.Unauthorized) return new CommitResult(CommitOutcome.NotSignedIn, null, "Sign in to save.");
-            if (status == HttpStatusCode.Conflict)
-            {
-                string error = json?["error"]?.GetValue<string>() ?? "";
-                return error switch
-                {
-                    "revision_conflict" => new CommitResult(CommitOutcome.RevisionConflict, SnapshotFrom(json!)),
-                    "receipt_mismatch" => new CommitResult(CommitOutcome.ReceiptMismatch, null, "This token was already used for a different result."),
-                    _ => new CommitResult(CommitOutcome.SchemaNewer, null, "This save was made by a newer game version."),
-                };
-            }
-            return new CommitResult(CommitOutcome.Failed, null, $"The save service refused the request ({(int)status}).");
-        }
-        catch (SaveStoreException error) { return new CommitResult(error.NotSignedIn ? CommitOutcome.NotSignedIn : CommitOutcome.Failed, null, error.Message); }
-        catch (JsonException) { return new CommitResult(CommitOutcome.Failed, null, "The save service sent an unreadable answer."); }
-    }
-
-    /// <inheritdoc/>
-    public async Task<bool> DeleteSlotAsync(int slotId)
-    {
-        var (status, _) = await SendAsync(HttpMethod.Delete, $"/slots/{slotId}/").ConfigureAwait(false);
-        if (status == HttpStatusCode.NotFound) return false;
-        Ensure(status);
-        return true;
-    }
-
-    /// <inheritdoc/>
-    public async Task<int> DeleteAllSlotsAsync()
-    {
-        var (status, body) = await SendAsync(HttpMethod.Delete, "/slots/").ConfigureAwait(false);
-        Ensure(status);
-        return JsonNode.Parse(body)?["deleted"]?.GetValue<int>() ?? 0;
-    }
-
-    /// <inheritdoc/>
-    public async Task<Dictionary<string, string>> GetAccountDocsAsync()
-    {
-        var (status, body) = await SendAsync(HttpMethod.Get, "/account-docs/").ConfigureAwait(false);
-        Ensure(status);
-        var result = new Dictionary<string, string>();
-        if (JsonNode.Parse(body) is not JsonObject map)
-            throw new SaveStoreException("The save service sent an unreadable answer.");
-        foreach (var (key, value) in map) result[key] = value?.ToJsonString() ?? "{}";
-        return result;
-    }
-
-    /// <inheritdoc/>
-    public async Task PutAccountDocAsync(string key, string json)
-    {
-        var (status, _) = await SendAsync(HttpMethod.Put, $"/account-docs/{Uri.EscapeDataString(key)}/", JsonNode.Parse(json)).ConfigureAwait(false);
-        Ensure(status);
-    }
 }
 
 /// <summary>

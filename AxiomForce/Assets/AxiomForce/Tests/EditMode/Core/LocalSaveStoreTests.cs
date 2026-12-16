@@ -159,14 +159,4 @@ public sealed class LocalSaveStoreTests
         Assert.That(loaded.Slot.TotalScore, Is.EqualTo(100));
         Assert.That(loaded.Slot.CurrentLevel, Is.EqualTo(2));
     }
-
-    [Test]
-    public void ScoreGuardRejectsImplausibleScores()
-    {
-        Assert.That(ScoreGuard.IsPlausibleCampaignScore(0), Is.False);
-        Assert.That(ScoreGuard.IsPlausibleCampaignScore(-50), Is.False);
-        Assert.That(ScoreGuard.IsPlausibleCampaignScore(100), Is.True);
-        Assert.That(ScoreGuard.IsPlausibleCampaignScore(ScoreGuard.MaxCampaignScore), Is.True);
-        Assert.That(ScoreGuard.IsPlausibleCampaignScore(ScoreGuard.MaxCampaignScore + 1), Is.False);
-    }
 }

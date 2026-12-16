@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace AxiomForce
 {
-    /// <summary>Manages the signed-in player's campaign selection and cached account documents.</summary>
+    /// <summary>Manages the campaign selection and cached settings documents of the saves on this computer.</summary>
     /// <remarks>Call from the Unity thread. Operations resume on that thread before publishing state.</remarks>
     public sealed class SessionManager : MonoBehaviour
     {
@@ -26,9 +26,9 @@ namespace AxiomForce
         /// <summary>True once the current account's documents and campaigns have loaded.</summary>
         public bool AccountReady => _account != null && IsCurrent(_account) && AccountDocs.Loaded;
         /// <summary>Identity stamp for consumers that also cache account data.</summary>
-        public long AccountGeneration => _auth?.AccountGeneration ?? -1;
+        public long AccountGeneration => _generation;
         /// <summary>Capture once for a transaction so a later request cannot reach a replacement account.</summary>
-        public ISaveStore ActiveStore => _account?.Store ?? new HttpSaveStore(_auth?.ForAccount(-1));
+        public ISaveStore ActiveStore => _account?.Store ?? SaveStore.Current;
 
         /// <summary>Owns one identity's store and operation order, including writes to the same document.</summary>
         private sealed class Account
@@ -53,11 +53,12 @@ namespace AxiomForce
             public PendingDoc(string json) => Json = json;
         }
 
-        private AuthManager _auth;
+        private Func<ISaveStore> _open;
+        private long _generation = -1;
         private Account _account;
         private bool _alive;
 
-        /// <summary>Registers the singleton before the later AuthManager autoload is initialized.</summary>
+        /// <summary>Registers the singleton before any saves are opened.</summary>
         public void Initialize()
         {
             Instance = this;
@@ -65,49 +66,57 @@ namespace AxiomForce
             AccountDocs.Clear();
         }
 
-        /// <summary>Subscribes after registration, before authentication is allowed to resume.</summary>
-        public void Connect(AuthManager auth)
+        /// <summary>
+        /// Opens the saves and starts loading them, replacing any that were open. A store already set as
+        /// <see cref="SaveStore.Current"/> (a test's) is used as is; otherwise <paramref name="open"/> supplies one.
+        /// </summary>
+        /// <param name="open">Opens the player's saves, or null when this run must not touch them.</param>
+        public void Connect(Func<ISaveStore> open)
         {
-            _auth = auth;
-            _auth.OnProfileUpdated += OnAuthChanged;
-            OnAuthChanged();
-        }
-
-        /// <summary>Disconnects and invalidates any outstanding storage work as Play Mode exits.</summary>
-        private void OnDestroy()
-        {
-            _alive = false;
-            if (!ReferenceEquals(_auth, null)) _auth.OnProfileUpdated -= OnAuthChanged;
-            if (!ReferenceEquals(Instance, this)) return;
-            Instance = null;
-            SaveStore.SignedIn = null;
-            AccountDocs.Clear();
-        }
-
-        /// <summary>Installs a fresh account scope only when the signed-in identity changes.</summary>
-        private void OnAuthChanged()
-        {
-            long generation = _auth.AccountGeneration;
-            if (_account != null && _account.Generation == generation && _auth.CurrentUser != null) return;
-            bool hadAccount = _account != null;
-            _account = null;
-            SaveStore.SignedIn = null;
-            AccountDocs.Clear();
-            ClearSelection();
-            LastStorageError = "";
-            if (hadAccount || _auth.CurrentUser == null) AccountLoaded?.Invoke(false);
-            if (_auth.CurrentUser == null || _auth.AccountGeneration != generation) return;
+            _open = open;
+            Close();
             ISaveStore store = SaveStore.Current;
-            if (store is HttpSaveStore)
-                store = _auth.UsesPlatform
-                    // World and campaign rules reach the store through SaveStore.Current.
-                    ? SaveStore.SignedIn = _auth.CreatePlatformStore()
-                    : new HttpSaveStore(_auth.ForAccount(generation));
-            _account = new Account(generation, store);
+            if (store is UnavailableSaveStore)
+            {
+                if (open == null) return;
+                // World and campaign rules reach the store through SaveStore.Current.
+                try { store = SaveStore.Local = open(); }
+                catch (SaveStoreException error)
+                {
+                    LastStorageError = error.Message;
+                    return;
+                }
+            }
+            _account = new Account(++_generation, store);
             _ = LoadAccountAsync();
         }
 
-        /// <summary>Checks identity even if AuthManager has changed generation ahead of its event.</summary>
+        /// <summary>Closes the open saves and clears everything read from them.</summary>
+        internal void Close()
+        {
+            bool hadAccount = _account != null;
+            _account = null;
+            _generation++;
+            (SaveStore.Local as IDisposable)?.Dispose();
+            SaveStore.Local = null;
+            AccountDocs.Clear();
+            ClearSelection();
+            LastStorageError = "";
+            if (hadAccount) AccountLoaded?.Invoke(false);
+        }
+
+        /// <summary>Invalidates any outstanding storage work and closes the saves as Play Mode exits.</summary>
+        private void OnDestroy()
+        {
+            _alive = false;
+            if (!ReferenceEquals(Instance, this)) return;
+            Instance = null;
+            (SaveStore.Local as IDisposable)?.Dispose();
+            SaveStore.Local = null;
+            AccountDocs.Clear();
+        }
+
+        /// <summary>Checks that an operation still belongs to the saves that are open.</summary>
         private bool IsCurrent(Account account) =>
             _alive && ReferenceEquals(_account, account) && account.Generation == AccountGeneration;
 
@@ -117,7 +126,7 @@ namespace AxiomForce
             var account = _account;
             if (account == null || !IsCurrent(account))
             {
-                LastStorageError = "Sign in to save.";
+                LastStorageError = "The saves on this computer could not be read.";
                 return fallback;
             }
 
@@ -142,6 +151,12 @@ namespace AxiomForce
         /// <summary>Loads documents and slots together, sharing the request with simultaneous callers.</summary>
         public Task<bool> LoadAccountAsync()
         {
+            // Retry after the saves could not be opened at all.
+            if (_account == null && _open != null)
+            {
+                Connect(_open);
+                return _account?.Loading ?? Task.FromResult(false);
+            }
             var active = _account;
             if (active == null || !IsCurrent(active)) return Task.FromResult(false);
             if (active.Loading is { IsCompleted: false } pendingLoad) return pendingLoad;

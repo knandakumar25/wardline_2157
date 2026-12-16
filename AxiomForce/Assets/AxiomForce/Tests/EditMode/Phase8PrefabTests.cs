@@ -16,7 +16,6 @@ namespace AxiomForce.Tests
         [TestCase("level_selection")]
         [TestCase("character_selection")]
         [TestCase("operative_upgrade_screen")]
-        [TestCase("leaderboard")]
         [TestCase("loading_screen")]
         [TestCase("deployment_cutscene")]
         [TestCase("falling_character")]

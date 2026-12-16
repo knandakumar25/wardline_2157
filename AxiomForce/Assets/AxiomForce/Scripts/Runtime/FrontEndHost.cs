@@ -86,7 +86,7 @@ namespace AxiomForce
         /// True for the routes whose buttons the host gives automatic focus and click cues. The original calls
         /// <c>UISoundManager.AutoWireButtons</c> only in MainMenu, CharacterSelection and OperativeUpgradeScreen; the
         /// main menu and roster controllers wire themselves, so only the upgrade screen is left to the host. Every
-        /// other screen (title, missions, leaderboard, briefing, deployment, pause, loading) stays silent on focus,
+        /// other screen (title, missions, briefing, deployment, pause, loading) stays silent on focus,
         /// as in the original, apart from the cues its own controller plays.
         /// </summary>
         internal static bool WiresButtonSounds(string screenId) => screenId == "operative_upgrade_screen";
@@ -108,8 +108,7 @@ namespace AxiomForce
                 case "main_menu": FrontEndMainMenu.Bind(_screen!); break;
                 case "level_selection":
                 case "character_selection":
-                case "operative_upgrade_screen":
-                case "leaderboard": FrontEndSelectors.Bind(_screen!, screenId); break;
+                case "operative_upgrade_screen": FrontEndSelectors.Bind(_screen!, screenId); break;
                 case "deployment_cutscene":
                     FrontEndDeployment.Bind(_screen!, FinishDeployment, scoreMission: DeploymentMission());
                     break;
@@ -125,11 +124,8 @@ namespace AxiomForce
                     _screen.Back = () => Show("main_menu");
                     break;
             }
-            if (screenId is "game_home" or "main_menu" or "level_selection" or "character_selection" or "leaderboard")
-            {
+            if (screenId is "game_home" or "main_menu" or "level_selection" or "character_selection")
                 GameManager.Instance?.SetGameState(GameManager.State.MainMenu);
-                AuthManager.Instance?.SetPresence("main_menu");
-            }
         }
 
         /// <summary>Begins the deployment sequence for a successfully established campaign slot.</summary>

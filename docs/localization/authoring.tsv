@@ -194,7 +194,7 @@ EXIT TO SYSTEM	EXIT TO SYSTEM	interface	False
 RESISTANCE PROTOCOL ACTIVE	RESISTANCE PROTOCOL ACTIVE	interface	True
 AXIOM FORCE	AXIOM FORCE	interface	True
 // SYSTEM INITIALIZED //	// SYSTEM INITIALIZED //	interface	True
-AXIOM NET // STATUS: ONLINE // SYSTEM READY	AXIOM NET // STATUS: ONLINE // SYSTEM READY	interface	True
+WARDLINE NET // STATUS: ONLINE // SYSTEM READY	WARDLINE NET // STATUS: ONLINE // SYSTEM READY	interface	True
 Cyber Shogun	Cyber Shogun	interface	True
 Solaria	Solaria	interface	False
 Oceanus	Oceanus	interface	True

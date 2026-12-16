@@ -1,5 +1,5 @@
 // PixelSpace: the one place where the original coordinates become Unity coordinates
-// (Axiom Force Unity conversion, Phase 1; conventions in docs/PARITY_HARNESS.md).
+// (Wardline 2157 Unity conversion, Phase 1; conventions in docs/PARITY_HARNESS.md).
 //
 // The original game measures the world in pixels with +Y pointing down. Unity measures in units
 // with +Y pointing up. Every ported coordinate keeps its original original numbers in the source and

@@ -81,6 +81,12 @@ namespace AxiomForce
             if (_account != null) return;
             if (Instance != null && Instance != this) return;
 
+            // The product was once named "Axiom Force"; bring saves left in that folder across before anything opens them.
+            // Only the real game does this: the isolated Initialize overload used by tests never touches the player's folders.
+            LegacyDataFolders.CopyIfNeeded(Application.persistentDataPath,
+                LegacyDataFolders.Locations(Application.persistentDataPath, ("Axiom Force", "Axiom Force")),
+                "saves", UnityEngine.Debug.Log);
+
             var api = ConfiguredApi();
             // Tests and headless runs must never reach Epic.
             var platform = CanUseRememberedSignIn() ? PlatformServices.Factory?.Invoke() : null;

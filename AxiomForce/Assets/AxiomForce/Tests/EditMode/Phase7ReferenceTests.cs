@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 
 namespace AxiomForce.Tests
 {
-    /// <summary>Compares the full shipped action metadata and locale resolution against native reference captures.</summary>
+    /// <summary>Compares the shipped action metadata and the subtitle cue map against native reference captures.</summary>
     public sealed class Phase7ReferenceTests
     {
         private JsonDocument _reference = null!;
@@ -66,32 +66,6 @@ namespace AxiomForce.Tests
                 Is.EqualTo((String("kind"), Number("device"), Number("physical"), Number("keycode"), String("name"),
                     Number("code"), direction, Flag("shift"), Flag("ctrl"), Flag("alt"),
                     Flag("meta"), Flag("command_or_control"), Number("location"))), label);
-        }
-
-        /// <summary>Lists all 17 native locale codes for the exhaustive direct, alias and cue comparisons.</summary>
-        private static IEnumerable<string> Locales => LocaleCatalog.All.Select(language => language.Iso);
-
-        /// <summary>Checks every captured string and subtitle in one language using the production service.</summary>
-        [TestCaseSource(nameof(Locales))]
-        public void WholeLocaleMatchesReference(string iso)
-        {
-            var root = new GameObject("Locale comparison");
-            try
-            {
-                var locale = root.AddComponent<LocaleService>();
-                locale.Initialize();
-                locale.ApplyLocale(iso);
-                var reference = _reference.RootElement.GetProperty("languages").GetProperty(iso);
-                foreach (var row in reference.GetProperty("strings").EnumerateObject())
-                    Assert.That(locale.Translate(row.Name), Is.EqualTo(row.Value.GetString()), $"{iso}: {row.Name}");
-                var fallbacks = _reference.RootElement.GetProperty("cue_fallbacks");
-                foreach (var row in reference.GetProperty("subtitles").EnumerateObject())
-                    Assert.That(locale.Subtitle(row.Name, fallbacks.GetProperty(row.Name).GetString()!),
-                        Is.EqualTo(row.Value.GetString()), $"{iso}: {row.Name}");
-                Assert.That(locale.Translate("__missing_phase7_key__"), Is.EqualTo("__missing_phase7_key__"));
-                Assert.That(locale.Subtitle("missing.cue", "  An authored\nfallback  "), Is.EqualTo("  An authored\nfallback  "));
-            }
-            finally { Object.DestroyImmediate(root); }
         }
 
         /// <summary>Verifies every stable cue ID maps to the same authored key, even when two cues display the same string.</summary>

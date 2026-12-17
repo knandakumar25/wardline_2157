@@ -1,0 +1,21 @@
+{
+  "name": "AxiomForce.Eos",
+  "rootNamespace": "AxiomForce",
+  "references": [
+    "AxiomForce.Core",
+    "AxiomForce.Runtime",
+    "com.playeveryware.eos.core",
+    "com.Epic.OnlineServices"
+  ],
+  "defineConstraints": [
+    "!EOS_DISABLE",
+    "AXIOM_EOS"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.playeveryware.eos",
+      "expression": "",
+      "define": "AXIOM_EOS"
+    }
+  ]
+}

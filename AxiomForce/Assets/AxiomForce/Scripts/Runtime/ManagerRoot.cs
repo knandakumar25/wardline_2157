@@ -46,7 +46,11 @@ namespace AxiomForce
             PromptBanner.Create(global, prompts, transform);
             global.Connect(session);
             progression.Connect(session);
-            session.Connect(LocalPlayerSaves.ForThisRun());
+            var openSaves = LocalPlayerSaves.ForThisRun();
+            // A run that may not open the player's saves (tests, headless) may not contact Epic either.
+            EpicConnection.StartAfterSaves(session, openSaves == null ? null : EpicConnection.Connector,
+                TimeSpan.FromSeconds(30));
+            session.Connect(openSaves);
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 

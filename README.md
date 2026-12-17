@@ -22,7 +22,8 @@ The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumenta
 
 ## Saves
 
-- There is no sign-in and the game needs no connection.
+- There is no sign-in screen and the game needs no connection. Saves never leave this computer.
+- Optional: with the EOS plugin installed and its config in `AxiomForce/Assets/StreamingAssets/EOS/` (both untracked), the game signs in to Epic Online Services silently with a Device ID once the saves have loaded. If that fails, nothing changes for the player.
 - Saves are kept on the computer in `saves/local/` under Unity's data folder (`LocalLow/Axiom Force/Wardline 2157/` on Windows), in a SQLite database.
 - On the first start, the most recently used save from an earlier build with Epic sign-in is copied in. The earlier files are left as they are.
 - Saved games can be deleted one at a time or all at once from Continue on the main menu.

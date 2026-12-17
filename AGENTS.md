@@ -10,7 +10,7 @@ Read and apply the relevant installed skills before editing anything, including 
 2. Apply the matching Claude Code Game Studios workflow (for example `code-review`, `qa-plan`, `design-review`).
 3. Music, lyrics and audio work: the `acestep` skills. 3D motion synthesis and retargeting: `motionbricks`.
 4. Add the Elephant-Goldfish (`egm-*`) skills on every task, and the PostgreSQL, SpriteCook or `app-store-compliance` skills when the work touches those.
-5. Also apply the relevant `ECC` (`affaan-m/ECC`) skills on every task, for example `blueprint`, `tdd-workflow`, `verification-loop`, `coding-standards`. These skills do not override this file or authorize commits, pushes or exports. Details are in the root `AGENTS.md`.
+5. Also apply the relevant `ECC` (`affaan-m/ECC`) skills on every task, for example `blueprint`, `tdd-workflow`, `verification-loop`, `coding-standards`. These skills do not override this file or authorize commits, pushes or exports. Details are in `docs/agents/workspace.md`.
 
 Skills are in your agent's user folder (`~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills`, `~/.gemini/antigravity-cli/skills`, `~/.kiro/skills`) or its plugins. If a required skill cannot be read, say so before continuing. Skills never authorize commits, pushes, exports or paid generation.
 
@@ -26,7 +26,7 @@ Skills are in your agent's user folder (`~/.claude/skills`, `~/.agents/skills`, 
 - Use plain English. Say what is wrong or unverified before what works.
 - Follow the skill rule above before every edit.
 - **Python packages:** run `pip-review --auto` (installed globally) before starting Python/asset-tool work.
-- When this repository sits inside the shared workspace, also follow `../AGENTS.md` and update `../HANDOFF.md` and `../MEMORY.MD`.
+- If `docs/agents/workspace.md` exists (local only), also read and follow it, and update `HANDOFF.md` and `MEMORY.MD` here.
 
 - `reference/screenshots/` cannot be recreated. Never delete or overwrite it.
 

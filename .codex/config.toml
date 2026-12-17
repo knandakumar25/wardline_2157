@@ -27,3 +27,7 @@ glob_scan_max_depth = 4
 "**/*.dump" = "deny"
 "**/unity-license/**" = "deny"
 "**/backups/**" = "deny"
+
+[mcp_servers.graphify]
+command = "graphify-mcp"
+args = ["graphify-out/graph.json"]

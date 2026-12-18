@@ -26,6 +26,10 @@ namespace AxiomForce.Editor
             (GameplayFolder, "kyoto_kamo_locks", typeof(KyotoKamoLocksMission)),
             (GameplayFolder, "luanda_power_station", typeof(LuandaPowerStationMission)),
             (GameplayFolder, "mumbai_viaduct_grid", typeof(MumbaiViaductGridMission)),
+            (GameplayFolder, "rio_cable_station", typeof(RioCableStationMission)),
+            (GameplayFolder, "reykjavik_steam_works", typeof(ReykjavikSteamWorksMission)),
+            (GameplayFolder, "sydney_botany_terminal", typeof(SydneyBotanyTerminalMission)),
+            (GameplayFolder, "mothership_engine_core", typeof(MothershipEngineCoreMission)),
         };
 
         [MenuItem("Wardline 2157/Phase 14/Build world and operation scenes")]

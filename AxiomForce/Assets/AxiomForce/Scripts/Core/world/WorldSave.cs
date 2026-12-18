@@ -268,7 +268,11 @@ public static class WorldStorage
     {
         var baseState=destination==WorldCatalog.Definition?home with { CurrentCity=null }:existing??WorldSave.ArrivalIn(destination,departing.Mission,departing.Operative);
         // LastExtraction is left alone: a safehouse rested at in this city stays the defeat return point.
-        return baseState with { Position=destination.Skyport,Resume="world",Operative=departing.Operative,WorldTimeMinutes=departing.WorldTimeMinutes,ActiveVehicle=null,Waypoint=null };
+        // Mission is the last campaign mission cleared. Missions only finish in Los Angeles, so the departing record
+        // always knows the newest value; a city record keeps the highest one it has seen, which the Skyport reads to
+        // open the late-game places. It never goes down.
+        int cleared=Math.Max(baseState.Mission,Math.Max(home.Mission,departing.Mission));
+        return baseState with { Position=destination.Skyport,Resume="world",Operative=departing.Operative,WorldTimeMinutes=departing.WorldTimeMinutes,ActiveVehicle=null,Waypoint=null,Mission=cleared };
     }
 
     /// <summary>Turns a failed commit into an exception with a player-safe message (callers show Retry).</summary>

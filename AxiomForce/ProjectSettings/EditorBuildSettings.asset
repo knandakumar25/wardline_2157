@@ -119,5 +119,17 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/AxiomForce/Scenes/Gameplay/mumbai_viaduct_grid.unity
     guid: 9661033a31e309a42b7a872ea48d5b0a
+  - enabled: 1
+    path: Assets/AxiomForce/Scenes/Gameplay/rio_cable_station.unity
+    guid: 294d58c936b3f6c46acb1c905ec038bd
+  - enabled: 1
+    path: Assets/AxiomForce/Scenes/Gameplay/reykjavik_steam_works.unity
+    guid: 28b49e06531b5314bae728babc908563
+  - enabled: 1
+    path: Assets/AxiomForce/Scenes/Gameplay/sydney_botany_terminal.unity
+    guid: c8e2b61fc7afac04ea660a08fb953a40
+  - enabled: 1
+    path: Assets/AxiomForce/Scenes/Gameplay/mothership_engine_core.unity
+    guid: 82d6fa3fb51968f4baba942e1565f1f6
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

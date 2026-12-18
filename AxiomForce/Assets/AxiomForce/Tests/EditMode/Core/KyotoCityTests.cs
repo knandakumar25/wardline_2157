@@ -224,6 +224,10 @@ public class AllCitiesTests
 {
     /// <summary>Every compact city.</summary>
     private static IEnumerable<WorldDefinition> Cities => CityRegistry.All.Where(c => c != WorldCatalog.Definition);
+    /// <summary>The cities opened by a home operative. The post-campaign cities have none and open by mission instead.</summary>
+    private static IEnumerable<WorldDefinition> OperativeCities => Cities.Where(c => c.UnlockOperative != null);
+    /// <summary>The cities opened by reaching a campaign mission.</summary>
+    private static IEnumerable<WorldDefinition> MissionCities => Cities.Where(c => c.UnlockAfterMission != null);
     /// <summary>Words naming places of worship or memorials, which must never be combat sites.</summary>
     private static readonly string[] Protected = { "temple", "shrine", "mosque", "church", "cathedral", "synagogue", "memorial", "heiau" };
 
@@ -288,10 +292,49 @@ public class AllCitiesTests
                 done.Add(quest.Id);
             }
         Assert.That(done, Has.Count.EqualTo(8), city.Id);
-        Assert.That(city.Content.Quests.Count(q => q.RequiredOperative == city.UnlockOperative), Is.EqualTo(1), $"{city.Id} needs one story for its operative");
+        // Only a city with a home operative owes that operative a story.
+        if (city.UnlockOperative != null)
+            Assert.That(city.Content.Quests.Count(q => q.RequiredOperative == city.UnlockOperative), Is.EqualTo(1), $"{city.Id} needs one story for its operative");
     }
 
-    [TestCaseSource(nameof(Cities))]
+    [TestCaseSource(nameof(MissionCities))]
+    public void MissionCitiesOpenOnlyAtTheirMission(WorldDefinition city)
+    {
+        Assert.That(city.UnlockOperative, Is.Null, city.Id);
+        Assert.That(CityRegistry.IsOpen(city, _ => true, city.UnlockAfterMission!.Value - 1), Is.False, city.Id);
+        Assert.That(CityRegistry.IsOpen(city, _ => false, city.UnlockAfterMission.Value), Is.True, city.Id);
+        Assert.That(city.UnlockAfterMission.Value, Is.EqualTo(LevelCatalog.Count), $"{city.Id} should open at the final mission");
+    }
+
+    /// <summary>Travelling carries the cleared-mission count into a city record and never lowers it.</summary>
+    [Test]
+    public void TravelCarriesTheClearedMissionCountAndNeverLowersIt()
+    {
+        var rio = CityRegistry.ById("rio")!;
+        var home = WorldSave.AfterMission(12);
+        // First visit: a fresh record takes the count from the departing Los Angeles record.
+        Assert.That(WorldStorage.TravelArrival(home, home, rio, null).Mission, Is.EqualTo(12));
+        // An older city record (made when only 3 missions were done) is raised to 12.
+        var old = WorldSave.ArrivalIn(rio, 3, OperativeRoster.Starter);
+        Assert.That(WorldStorage.TravelArrival(home, home, rio, old).Mission, Is.EqualTo(12));
+        // A record that already holds 12 is not lowered by a departure from a lower one.
+        var cleared = WorldSave.ArrivalIn(rio, 12, OperativeRoster.Starter);
+        var early = WorldSave.AfterMission(5);
+        Assert.That(WorldStorage.TravelArrival(early, early, rio, cleared).Mission, Is.EqualTo(12));
+    }
+
+    /// <summary>Finishing Mission 11 does not open the late-game places; only finishing Mission 12 does.</summary>
+    [Test]
+    public void SettlingMissionTwelveIsWhatOpensTheLateGamePlaces()
+    {
+        var rio = CityRegistry.ById("rio")!;
+        var settledEleven = WorldSave.AfterMission(11);
+        var settledTwelve = WorldSave.AfterMission(12);
+        Assert.That(CityRegistry.IsOpen(rio, _ => true, settledEleven.Mission), Is.False);
+        Assert.That(CityRegistry.IsOpen(rio, _ => true, settledTwelve.Mission), Is.True);
+    }
+
+    [TestCaseSource(nameof(OperativeCities))]
     public void OpensExactlyWhenItsOperativeIsRecruited(WorldDefinition city)
     {
         Assert.That(CityRegistry.IsOpen(city, name => name == city.UnlockOperative), Is.True, city.Id);
@@ -321,7 +364,7 @@ public class AllCitiesTests
 
     [Test]
     public void EachOperativeHasExactlyOneHomeCity() =>
-        Assert.That(Cities.Select(c => c.UnlockOperative), Is.EquivalentTo(OperativeRoster.RosterOrder));
+        Assert.That(OperativeCities.Select(c => c.UnlockOperative), Is.EquivalentTo(OperativeRoster.RosterOrder));
 
     [Test]
     public void SeaEdgesCoverTheStatedSideOnly()

@@ -567,7 +567,7 @@ namespace AxiomForce
         private void OpenSkyport()
         {
             if (CurrentAlert == AlertState.Pursuit) { ShowToast(WorldText.Get("Skyport closed during pursuit")); return; }
-            var choices = CityRegistry.All.Where(c => c != _world && CityRegistry.IsOpen(c, IsRecruited))
+            var choices = CityRegistry.All.Where(c => c != _world && CityRegistry.IsOpen(c, IsRecruited, _state.Mission))
                 .Select(c => new QuestBranchChoice(c.Id, c.DisplayName, "Free flight", "", "")).ToArray();
             if (choices.Length == 0) { ShowToast(WorldText.Get("Skyport")); return; }
             _conversation.Open("Skyport", new[] { "Choose a destination." }, choices, id =>

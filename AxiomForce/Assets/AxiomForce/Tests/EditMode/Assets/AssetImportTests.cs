@@ -104,7 +104,8 @@ public class AssetImportTests
             if (imp.filterMode != expectedFilter) problems.Add($"{p}: filter {imp.filterMode}");
             checkedCount++;
         }
-        Assert.That(checkedCount, Is.EqualTo(449), "PNG count");
+        // 449 earlier PNGs plus the 64 world images of Rio, Reykjavik, Sydney and the Mothership (added 2026-12-18).
+        Assert.That(checkedCount, Is.EqualTo(513), "PNG count");
         Assert.That(problems, Is.Empty);
     }
 

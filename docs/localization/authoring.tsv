@@ -77,10 +77,6 @@ LEVEL_9_TITLE	Aquanaut Abyss (Submerged Ruins)	interface	False
 LEVEL_10_TITLE	Stratos Docks (Aviation Hub)	interface	False
 LEVEL_11_TITLE	Sector 7 Core (The Scorched Grid)	interface	False
 LEVEL_12_TITLE	Sector 7 Checkpoint (The Crossroads)	interface	False
-LEVEL_13_TITLE	The Obsidian Vault (Cultural Archives)	interface	False
-LEVEL_14_TITLE	The Citadel Approach (The High Command Bridge)	interface	False
-LEVEL_15_TITLE	Judgment Day (The Final Liberation)	interface	False
-LEVEL_16_TITLE	True Climax / Post-Game Bonus	interface	False
 ACT2_ARC1_TITLE	ACT II - ARC 1: FRACTURING THE SEGREGATION GRID	interface	False
 ACT2_ARC2_TITLE	ACT II - ARC 2: THE RESOURCE RECLAMATION FRONT	interface	False
 ACT2_ARC3_TITLE	ACT II - ARC 3: DISMANTLING CORPORATE GOVERNANCE	interface	False
@@ -127,10 +123,6 @@ LEVEL_9_SETTING	The Pacific Ocean is being systematically drained by Deep-Sea Hy
 LEVEL_10_SETTING	The Stratos Docks high-altitude cargo terminal at 4,000 meters processes Earth's strip-mined minerals, ocean hydrogen, and biological samples for permanent off-world export.	interface	False
 LEVEL_11_SETTING	Sector 7 Core is the surveillance and enforcement power hub: the computational backbone of every colonial security camera, curfew drone, biometric checkpoint, and predictive detention algorithm on the western continent.	interface	False
 LEVEL_12_SETTING	The Sector 7 Checkpoint controls all transit between the northern mountain communities, eastern desert settlements, and coastal containment zones, functioning as a supply interdiction hub that taxes, delays, and confiscates goods.	interface	False
-LEVEL_13_SETTING	The Obsidian Vault beneath the former Getty Center archives everything seized from humanity: artworks, linguistic records, oral histories, religious artifacts, and the Original Land Treaty Database, all classified as colonial property.	interface	False
-LEVEL_14_SETTING	The final 400-meter fortified bridge over the drained LA River: the only surface-level approach to the Xelthara High Command Citadel, built over the demolished Boyle Heights community.	interface	False
-LEVEL_15_SETTING	The High Overseer's throne room: a platform suspended over the burning ruins of Neo-LA, where the supreme commander of the Xelthara colonial occupation awaits the final confrontation.	interface	False
-LEVEL_16_SETTING	The Xelthara Mothership's Singularity Engine chamber: a chamber of pure unstable energy at the heart of the collective's power, where the Collective Will itself manifests.	interface	False
 LEVEL_0_OBJECTIVE	Complete the training protocol by cycling through all movement and combat abilities, culminating in a simultaneous squad attack to destroy a simulated Xelthara Heavy Unit.	interface	False
 LEVEL_1_OBJECTIVE	Infiltrate the active demolition site to retrieve the Data-Blade before the Xelthara Culture-Erasure field purges the site's memory forever.	interface	False
 LEVEL_2_OBJECTIVE	Hold the Last Bridge against Xelthara Enforcers, allowing a final group of refugees to slip into the unmapped slums instead of the gated camps.	interface	False
@@ -144,10 +136,6 @@ LEVEL_9_OBJECTIVE	Locate and destroy the three primary Deep-Sea Siphon Conduit H
 LEVEL_10_OBJECTIVE	Hijack Transport T-14, redirect its cargo to Liberation Front distribution points, and destroy the four Anti-Air Turrets to permanently open a flight corridor for resistance supply runs.	interface	False
 LEVEL_11_OBJECTIVE	Initiate a catastrophic overload of Sector 7 Core's processor array to cause a continental-scale security grid blackout, giving the resistance 72 hours of unmonitored movement.	interface	False
 LEVEL_12_OBJECTIVE	Coordinate a popular uprising of 847 civilian resistance participants to permanently seize the Sector 7 Checkpoint and establish it as the first liberated transit hub under human control.	interface	False
-LEVEL_13_OBJECTIVE	Infiltrate the Obsidian Vault, extract the Original Land Treaty Database and all cultural archives, and destroy the physical catalogue system to halt the colonial cultural processing pipeline.	interface	False
-LEVEL_14_OBJECTIVE	Push across the 400-meter bridge under sustained artillery fire to reach the Citadel's entrance gate: a relentless grinding advance using Ronin's shield and Siren's drone barrage.	interface	False
-LEVEL_15_OBJECTIVE	Defeat the Xelthara High Overseer using the Axiom Force's combined Ultimate Protocols in a coordinated final assault.	interface	False
-LEVEL_16_OBJECTIVE	Destroy the Collective Will's Singularity Engine core by coordinating generator overloads and a final combined strike before the mothership completes its erasure of Earth.	interface	False
 Welcome	Welcome	interface	False
 Email	Email	interface	False
 Username	Username	interface	False

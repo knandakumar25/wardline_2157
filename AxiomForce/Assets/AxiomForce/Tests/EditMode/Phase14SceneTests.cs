@@ -17,6 +17,10 @@ namespace AxiomForce.Tests
         [TestCase("Gameplay", "kyoto_kamo_locks")]
         [TestCase("Gameplay", "luanda_power_station")]
         [TestCase("Gameplay", "mumbai_viaduct_grid")]
+        [TestCase("Gameplay", "rio_cable_station")]
+        [TestCase("Gameplay", "reykjavik_steam_works")]
+        [TestCase("Gameplay", "sydney_botany_terminal")]
+        [TestCase("Gameplay", "mothership_engine_core")]
         public void Phase14SceneExistsAndIsEnabledInBuildSettings(string subfolder, string sceneName)
         {
             string expectedPath = $"Assets/AxiomForce/Scenes/{subfolder}/{sceneName}.unity";

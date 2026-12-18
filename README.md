@@ -40,3 +40,5 @@ Opt-in and only on the owner's instruction: see [unity-export/README.md](unity-e
 ## Status
 
 The game has not been signed off. See [docs/OPEN_ITEMS.md](docs/OPEN_ITEMS.md).
+
+The open world also has Rio de Janeiro, Reykjavik, Sydney and the Xelthara Mothership, reached from the Skyport once Mission 12 is cleared. They are untested by hand. See [docs/OPEN_WORLD_EXPANSION.md](docs/OPEN_WORLD_EXPANSION.md).

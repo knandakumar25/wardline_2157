@@ -24,11 +24,11 @@ public sealed record QuestSpec(
 
 /// <summary>Everything that differs between compact cities.</summary>
 public sealed record CitySpec(
-    string Id, string Prefix, string DisplayName, string Operative,
+    string Id, string Prefix, string DisplayName, string? Operative,
     DistrictSpec[] Districts, PersonSpec[] People, QuestSpec[] Quests,
     string SafehouseName, int SkyportDistrict,
     string OperationName, string OperationFamily, int OperationDistrict, string OperationScene,
-    WorldPoint[] River, SeaEdge[] Sea);
+    WorldPoint[] River, SeaEdge[] Sea, int? UnlockAfterMission = null);
 
 /// <summary>
 /// Turns a <see cref="CitySpec"/> into a playable city with the same layout rules everywhere: four 16 km
@@ -36,6 +36,12 @@ public sealed record CitySpec(
 /// </summary>
 public static class CityBuilder
 {
+    /// <summary>
+    /// The last campaign mission that exists. The late-game places unlock when it is cleared, so adding missions
+    /// (for example 13 to 16) moves their unlock automatically.
+    /// </summary>
+    public static int FinalMission => LevelCatalog.Count;
+
     /// <summary>The central station of each district, in region order.</summary>
     public static readonly int[] HubStations = { 5, 6, 9, 10 };
 
@@ -79,7 +85,8 @@ public static class CityBuilder
         PropKind = (region, _, hash) => spec.Districts[region].PropKinds[(hash >> 8) % (uint)spec.Districts[region].PropKinds.Length],
         ArtFolder = $"app://assets/world/{spec.Id}/",
         Skyport = HubPoint(spec.SkyportDistrict, 0, 60),
-        UnlockOperative = spec.Operative
+        UnlockOperative = spec.Operative,
+        UnlockAfterMission = spec.UnlockAfterMission
     };
 
     /// <summary>A point relative to a district's hub, with no mirroring.</summary>

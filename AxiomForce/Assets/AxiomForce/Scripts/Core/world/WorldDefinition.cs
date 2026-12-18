@@ -91,6 +91,13 @@ public sealed class WorldDefinition
     public required WorldPoint Skyport { get; init; }
     /// <summary>Operative whose recruitment opens this city. Null means it is always open.</summary>
     public string? UnlockOperative { get; init; }
+    /// <summary>
+    /// Campaign mission that must be cleared before this city opens. Null means no mission gate.
+    /// Used by the late-game places (the post-campaign cities and the Mothership), which have no home operative.
+    /// A value of 12 means the campaign is finished. "Cleared" is read from <see cref="WorldSave.Mission"/>, which the
+    /// mission settlement sets to the mission just completed (reaching a mission does not change it).
+    /// </summary>
+    public int? UnlockAfterMission { get; init; }
 
     /// <summary>People, places and activities of this city, built on first use.</summary>
     public CityContent Content => _content.Value;
@@ -164,10 +171,19 @@ public sealed class WorldDefinition
 public static class CityRegistry
 {
     /// <summary>Every open world, Los Angeles first.</summary>
-    public static readonly IReadOnlyList<WorldDefinition> All = new[] { WorldCatalog.Definition, KyotoCity.Definition, MumbaiCity.Definition, HonoluluCity.Definition, DubaiCity.Definition, LuandaCity.Definition, BeirutCity.Definition };
+    public static readonly IReadOnlyList<WorldDefinition> All = new[] { WorldCatalog.Definition, KyotoCity.Definition, MumbaiCity.Definition, HonoluluCity.Definition, DubaiCity.Definition, LuandaCity.Definition, BeirutCity.Definition, RioCity.Definition, ReykjavikCity.Definition, SydneyCity.Definition, MothershipCity.Definition };
 
-    /// <summary>Whether a city can be flown to. Opens once its operative is on the squad; never gates the campaign.</summary>
-    public static bool IsOpen(WorldDefinition city, Func<string, bool> isRecruited) => city.UnlockOperative == null || isRecruited(city.UnlockOperative);
+    /// <summary>
+    /// Whether a city can be flown to. A city with a home operative opens once that operative is on the squad;
+    /// a city with <see cref="WorldDefinition.UnlockAfterMission"/> opens once <paramref name="missionsCleared"/> (the
+    /// last campaign mission finished) is at least that mission. A city with neither is always open. Never gates the campaign.
+    /// </summary>
+    /// <param name="city">The city to test.</param>
+    /// <param name="isRecruited">Tells whether a named operative is on the squad.</param>
+    /// <param name="missionsCleared">Last campaign mission finished (the world record's Mission); 0 when the caller has no campaign.</param>
+    public static bool IsOpen(WorldDefinition city, Func<string, bool> isRecruited, int missionsCleared = 0) =>
+        city.UnlockAfterMission is { } mission ? missionsCleared >= mission
+        : city.UnlockOperative == null || isRecruited(city.UnlockOperative);
 
     /// <summary>Finds a city's written conversation for an objective, or null if none exists.</summary>
     public static WorldDialogueCatalog.Conversation? FindConversation(string objectiveId)

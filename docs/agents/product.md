@@ -1,7 +1,7 @@
 # Product
 
 - 2D cyber-action platformer set in Los Angeles in 2157: a 12-mission, 3-act campaign and six operatives unlocked through the story.
-- Finishing Mission 1 opens a top-down open world. Only Little Tokyo and Concrete Wards have playable quests and combat.
+- Finishing Mission 1 opens a top-down open world. In Los Angeles only Little Tokyo and Concrete Wards have playable quests and combat. Ten more places are reached from the Skyport: six cities opened by operatives, and Rio de Janeiro, Reykjavik, Sydney and the Xelthara Mothership once Mission 12 is cleared.
 - No sign-in (removed 2026-12-16). Saves are local, in `saves/local/` under Unity's data folder. There are no cloud saves or online leaderboard. If the EOS plugin and its config are present, the game signs in to EOS silently with a Device ID and does nothing else with it.
 - Release order: itch.io, Steam, Epic Games Store, then consoles.
 - Art is pixel art made with SpriteCook.

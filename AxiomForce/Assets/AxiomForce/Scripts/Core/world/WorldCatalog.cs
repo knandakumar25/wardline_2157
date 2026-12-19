@@ -97,13 +97,13 @@ public static class WorldCatalog
     /// <summary>Dense architecture families, distinct from natural terrain scatter.</summary>
     public static bool Urban(WorldPoint p) => Definition.Urban(p);
 
-    /// <summary>Gathers the Los Angeles content: only the slice quests and listed safehouses are in play.</summary>
+    /// <summary>Gathers the Los Angeles content: only the slice quests, listed safehouses and the four built side operations are in play.</summary>
     private static CityContent BuildContent() => new(
         WorldQuestRules.PlayableQuests,
         WorldContentCatalog.Residents,
         WorldContentCatalog.Interiors,
         new HashSet<string> { "safehouse_old_kyoto", "safehouse_concrete_wards" },
-        Array.Empty<SideOperationDefinition>());
+        WorldContentCatalog.SideOperations.Where(o => WorldContentCatalog.BuiltSideOperationIds.Contains(o.Id)).ToArray());
 
     /// <summary>Original grid addresses remain fixed; entrances occupy cleared road shoulders within 24m of transit.</summary>
     private static WorldEntrance[] BuildEntrances()

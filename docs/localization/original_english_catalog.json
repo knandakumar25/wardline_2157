@@ -235,5 +235,10 @@
   "TOKYO_CUE_4": "KAITO: The dojo falls, but the resistance rises. Tokyo remembers.",
   "TOKYO_CUE_5": "AXIOM-7: Enforcer traffic points toward Containment Zone Four. Rest while you can. The Concrete Wildfire is next.",
   "TOKYO_CUE_6": "KAITO: Then we keep moving.",
-  "TOKYO_SKIP": "SKIP // ESC / START"
+  "TOKYO_SKIP": "SKIP // ESC / START",
+  "Side missions": "Side missions",
+  "Cleared": "Cleared",
+  "New": "New",
+  "Sparks": "Sparks",
+  "No side missions yet. Finish Mission 1 and visit the open world.": "No side missions yet. Finish Mission 1 and visit the open world."
 }

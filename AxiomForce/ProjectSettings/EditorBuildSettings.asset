@@ -131,5 +131,23 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/AxiomForce/Scenes/Gameplay/mothership_engine_core.unity
     guid: 82d6fa3fb51968f4baba942e1565f1f6
+  - enabled: 1
+    path: Assets/AxiomForce/Scenes/Gameplay/floodgate_sluice_op.unity
+    guid: b7a2d0f83763d7845947e10f17cebe47
+  - enabled: 1
+    path: Assets/AxiomForce/Scenes/Gameplay/storm_observatory_op.unity
+    guid: 699bc640c09b6394da4eb485cc75fb9a
+  - enabled: 1
+    path: Assets/AxiomForce/Scenes/Gameplay/palace_vault_op.unity
+    guid: b54975bdce58f814897a5ea026ae0202
+  - enabled: 1
+    path: Assets/AxiomForce/Scenes/Gameplay/solar_station_purge_op.unity
+    guid: 41be7e86bd2c797408c40c301de7cbc8
+  - enabled: 1
+    path: Assets/AxiomForce/Scenes/Gameplay/beirut_cedar_depot.unity
+    guid: 680e476b726e4b646b2faa441c329f79
+  - enabled: 1
+    path: Assets/AxiomForce/Scenes/Gameplay/mothership_growth_spire.unity
+    guid: a8f077b9e3d1a0d448915e9853e404d6
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

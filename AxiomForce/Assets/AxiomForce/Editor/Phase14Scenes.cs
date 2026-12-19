@@ -30,6 +30,12 @@ namespace AxiomForce.Editor
             (GameplayFolder, "reykjavik_steam_works", typeof(ReykjavikSteamWorksMission)),
             (GameplayFolder, "sydney_botany_terminal", typeof(SydneyBotanyTerminalMission)),
             (GameplayFolder, "mothership_engine_core", typeof(MothershipEngineCoreMission)),
+            (GameplayFolder, "floodgate_sluice_op", typeof(ReservoirSluiceMission)),
+            (GameplayFolder, "storm_observatory_op", typeof(StormObservatoryMission)),
+            (GameplayFolder, "palace_vault_op", typeof(PalaceVaultMission)),
+            (GameplayFolder, "solar_station_purge_op", typeof(SolarSubstationMission)),
+            (GameplayFolder, "beirut_cedar_depot", typeof(BeirutCedarDepotMission)),
+            (GameplayFolder, "mothership_growth_spire", typeof(MothershipGrowthSpireMission)),
         };
 
         [MenuItem("Wardline 2157/Phase 14/Build world and operation scenes")]

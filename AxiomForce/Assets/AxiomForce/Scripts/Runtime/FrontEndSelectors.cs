@@ -69,6 +69,7 @@ namespace AxiomForce
                 buttons[i].onClick.AddListener(() => Select(mission));
             }
             Refresh();
+            FrontEndSideMissions.Bind(screen, catalog, () => pending);
             screen.Back = GoBack;
             back.onClick.AddListener(() => screen.Back?.Invoke());
             screen.Focus(Array.Find(buttons, button => button.interactable) ?? back);

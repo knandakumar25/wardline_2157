@@ -633,6 +633,15 @@ public static class WorldContentCatalog
     }
 
     // ─── Replayable Side Operations (Exactly 16 Operations: 1 per Region) ──────
+    /// <summary>
+    /// The four Los Angeles operations that have a playable level and a terminal in the open world. The other twelve
+    /// are catalog data only (no scene yet) and are never offered. Their scenes live in <c>scenes/gameplay</c>.
+    /// </summary>
+    public static readonly HashSet<string> BuiltSideOperationIds = new HashSet<string>
+    {
+        "side_op_floodgate_sluice", "side_op_storm_observatory", "side_op_palace_vault", "side_op_solar_station_purge"
+    };
+
     public static readonly IReadOnlyList<SideOperationDefinition> SideOperations = BuildSideOperations();
 
     private static SideOperationDefinition[] BuildSideOperations()
@@ -640,14 +649,14 @@ public static class WorldContentCatalog
         return new SideOperationDefinition[]
         {
             new("side_op_highland_monastery", "Highland Monastery Breach", "Infiltration & Defense", 0, new WorldPoint(12020, 12015), "app://scenes/world/side_ops/highland_monastery_op.scene", 150, 200),
-            new("side_op_floodgate_sluice", "Reservoir Sluice Defense", "Sabotage & Defense", 1, new WorldPoint(44025, 12020), "app://scenes/world/side_ops/floodgate_sluice_op.scene", 150, 200),
-            new("side_op_storm_observatory", "Storm Observatory Raid", "High-Altitude Assault", 2, new WorldPoint(76020, 12015), "app://scenes/world/side_ops/storm_observatory_op.scene", 150, 200),
+            new("side_op_floodgate_sluice", "Reservoir Sluice Defense", "Sabotage & Defense", 1, new WorldPoint(44025, 12020), "app://scenes/gameplay/floodgate_sluice_op.scene", 150, 200),
+            new("side_op_storm_observatory", "Storm Observatory Raid", "High-Altitude Assault", 2, new WorldPoint(76020, 12015), "app://scenes/gameplay/storm_observatory_op.scene", 150, 200),
             new("side_op_beacon_shoals", "Beacon Shoals Intercept", "Coastal Amphibious Assault", 3, new WorldPoint(108025, 12020), "app://scenes/world/side_ops/beacon_shoals_op.scene", 150, 200),
             new("side_op_canopy_ambush", "Preserve Canopy Ambush", "Wilderness Guerrilla Strike", 4, new WorldPoint(12020, 44015), "app://scenes/world/side_ops/canopy_ambush_op.scene", 150, 200),
-            new("side_op_palace_vault", "Palace Vault Reclamation", "Infiltration & Recovery", 5, new WorldPoint(44270, 43930), "app://scenes/world/side_ops/palace_vault_op.scene", 150, 200),
+            new("side_op_palace_vault", "Palace Vault Reclamation", "Infiltration & Recovery", 5, new WorldPoint(44270, 43930), "app://scenes/gameplay/palace_vault_op.scene", 150, 200),
             new("side_op_data_haven", "Data Haven Infiltration", "Cyber-Infiltration & Data Extraction", 6, new WorldPoint(75870, 43910), "app://scenes/world/side_ops/data_haven_op.scene", 175, 250),
             new("side_op_harbor_slipway", "Harbor Slipway Sabotage", "Amphibious Assault & Demolition", 7, new WorldPoint(107920, 44220), "app://scenes/world/side_ops/harbor_slipway_op.scene", 175, 250),
-            new("side_op_solar_station_purge", "Solar Substation Purge", "Automated Drone Defense", 8, new WorldPoint(12020, 76015), "app://scenes/world/side_ops/solar_station_purge_op.scene", 150, 200),
+            new("side_op_solar_station_purge", "Solar Substation Purge", "Automated Drone Defense", 8, new WorldPoint(12020, 76015), "app://scenes/gameplay/solar_station_purge_op.scene", 150, 200),
             new("side_op_viaduct_defense", "Viaduct Grid Defense", "Sabotage & Defense", 9, new WorldPoint(43780, 76240), "app://scenes/world/side_ops/viaduct_defense_op.scene", 150, 200),
             new("side_op_citadel_perimeter", "Citadel Perimeter Breach", "Heavy Assault & Radar Sabotage", 10, new WorldPoint(76170, 76320), "app://scenes/world/side_ops/citadel_perimeter_op.scene", 175, 250),
             new("side_op_tideglass_salvage", "Tideglass Salvage Extraction", "Marine Wreckage Scramble", 11, new WorldPoint(108025, 76020), "app://scenes/world/side_ops/tideglass_salvage_op.scene", 150, 200),

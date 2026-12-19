@@ -105,7 +105,7 @@ public class WorldExpansionPhase3Tests
         {
             var op = WorldContentCatalog.SideOperations.FirstOrDefault(o => o.RegionId == r);
             Assert.That(op, Is.Not.Null, $"Region {r} must have an authored side operation.");
-            Assert.That(op!.ScenePath, Does.StartWith("app://scenes/world/side_ops/"));
+            Assert.That(op!.ScenePath, Does.StartWith("app://scenes/world/side_ops/").Or.StartWith("app://scenes/gameplay/"), "Built operations live in scenes/gameplay; the rest still point at side_ops.");
             Assert.That(string.IsNullOrWhiteSpace(op.Name), Is.False);
             Assert.That(op.FirstClearSparks, Is.GreaterThan(0));
             Assert.That(op.RepeatCredits, Is.GreaterThan(0));

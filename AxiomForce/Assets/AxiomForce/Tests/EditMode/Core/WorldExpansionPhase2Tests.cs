@@ -80,7 +80,7 @@ public class WorldExpansionPhase2Tests
         {
             var op = WorldContentCatalog.SideOperations.FirstOrDefault(o => o.Id == opId);
             Assert.That(op, Is.Not.Null, $"Missing side operation {opId}");
-            Assert.That(op!.ScenePath, Does.StartWith("app://scenes/world/side_ops/"));
+            Assert.That(op!.ScenePath, Does.StartWith("app://scenes/world/side_ops/").Or.StartWith("app://scenes/gameplay/"), "Built operations live in scenes/gameplay; the rest still point at side_ops.");
         }
     }
 

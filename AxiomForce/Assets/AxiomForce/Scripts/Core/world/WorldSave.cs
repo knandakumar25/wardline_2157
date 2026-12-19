@@ -193,6 +193,44 @@ public static class WorldStorage
         return result.Snapshot!;
     }
 
+    /// <summary>
+    /// Reads the Los Angeles record and every visited city's own record from one campaign slot, for the side
+    /// missions list. A place the player has never visited maps to null.
+    /// </summary>
+    public static async Task<(WorldSave? Home,Dictionary<WorldDefinition,WorldSave?> Records)> LoadAllRecordsAsync(int session,ISaveStore? store=null)
+    {
+        var records=new Dictionary<WorldDefinition,WorldSave?>();
+        if(session<=0) return (null,records);
+        var snapshot=await (store??SaveStore.Current).GetSlotAsync(session).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("Campaign no longer exists.");
+        WorldSave? home=null;
+        try { home=Read(snapshot); } catch(InvalidOperationException) { home=null; }
+        foreach(var city in CityRegistry.All)
+        {
+            if(city==WorldCatalog.Definition) continue;
+            try { records[city]=Read(snapshot,city); } catch(InvalidOperationException) { records[city]=null; }
+        }
+        return (home,records);
+    }
+
+    /// <summary>
+    /// Makes <paramref name="city"/> the place the open world resumes in, so a side mission started from the
+    /// mission select screen returns to its own city. Los Angeles stores which city is current; this changes only that
+    /// field and leaves every other part of the record alone. Does nothing when the record already says so.
+    /// </summary>
+    public static async Task SelectCityForOperationAsync(int session,WorldDefinition city,ISaveStore? store=null)
+    {
+        if(session<=0) throw new InvalidOperationException("An active campaign is required.");
+        var result=await SlotTransaction.RunAsync(store??SaveStore.Current,session,snapshot=>
+        {
+            var home=Read(snapshot) ?? throw new InvalidOperationException("Campaign has no Los Angeles record.");
+            string? wanted=city==WorldCatalog.Definition?null:city.Id;
+            if(home.CurrentCity==wanted) return null;
+            return new SlotCommit(snapshot.Slot.Revision,Character:home.Operative,Docs:new[]{ Write(home with { CurrentCity=wanted }) });
+        }).ConfigureAwait(false);
+        ThrowUnlessSaved(result);
+    }
+
     /// <summary>Sets a Los Angeles mission waypoint on the latest campaign state, retaining all other exploration progress.</summary>
     public static async Task SaveMissionEntranceAsync(int session, int mission, int knownProgress, ISaveStore store)
     {

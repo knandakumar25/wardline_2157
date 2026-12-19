@@ -33,9 +33,13 @@ The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumenta
 - Unity: `unity command test run --mode all --async-tests true --project-path AxiomForce`, then `unity command test status --project-path AxiomForce`.
 - Coordinate library: `dotnet test "shared/PixelSpace/Dotnet~/Tests/PixelSpace.Tests.csproj"`.
 
+## Side missions
+
+After Mission 1, the mission select screen has a **Side missions** button. It lists optional levels outside the 12-mission story: four in Los Angeles (Reservoir Sluice Defense, Storm Observatory Raid, Palace Vault Reclamation, Solar Substation Purge) plus the operations already in the other places, including a second one in Beirut and on the Xelthara Mothership. A level appears once its place is open and has been visited. The first clear pays Sparks and repeats pay a few credits. The same levels also start from terminals in the open world. None of this changes campaign progress. Not yet hand-played.
+
 ## Export
 
-Opt-in and only on the owner's instruction: see [unity-export/README.md](unity-export/README.md).
+Opt-in and only on the owner's instruction. Windows is the only export target (the Linux, Android, macOS and iOS targets were removed on 2026-12-18): see [unity-export/README.md](unity-export/README.md).
 
 ## Status
 

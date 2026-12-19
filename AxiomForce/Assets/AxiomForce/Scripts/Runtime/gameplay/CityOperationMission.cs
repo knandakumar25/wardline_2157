@@ -88,6 +88,11 @@ namespace AxiomForce
             _continueLabel.alignment = TextAlignmentOptions.Center;
         }
 
+        /// <summary>
+        /// Settles this operation's clear on the save slot: pays the first-clear Sparks or a repeat's credits and records
+        /// the clear for the city that owns the operation, in one commit tied to this run's token. On failure the results
+        /// panel offers Retry; with no campaign slot (preview play) nothing is saved and the panel just returns.
+        /// </summary>
         private async Task SaveRewardAsync()
         {
             _continue.interactable = false;
@@ -95,21 +100,16 @@ namespace AxiomForce
             _resultText.text = WorldText.Get("Operation complete");
             int session = SessionManager.Instance?.CurrentSessionId ?? -1;
             bool ok = session <= 0;
+            string reward = "";
             if (!ok)
             {
                 try
                 {
-                    var state = await WorldStorage.LoadAsync(session, Math.Max(1, Global.Instance?.UnlockedLevels ?? 1));
-                    if (state != null)
-                    {
-                        var clears = state.OperationClears != null
-                            ? new System.Collections.Generic.Dictionary<string, int>(state.OperationClears)
-                            : new System.Collections.Generic.Dictionary<string, int>();
-                        clears[OperationId] = clears.TryGetValue(OperationId, out int n) ? n + 1 : 1;
-                        state = state with { OperationClears = clears };
-                        await WorldStorage.SaveAsync(session, state);
-                        ok = true;
-                    }
+                    // One receipt-backed commit pays the first-clear Sparks or a repeat's credits and records the
+                    // clear in the record of the city that owns this operation. Retrying with the same token cannot pay twice.
+                    var receipt = await WorldTransactionService.CompleteOperationAsync(session, OperationId, _token, OperativeRoster.Current.Active);
+                    ok = receipt.Status is TransactionStatus.Success or TransactionStatus.AlreadyCommitted;
+                    if (ok && receipt.Status == TransactionStatus.Success) reward = receipt.Details;
                 }
                 catch (Exception)
                 {
@@ -122,6 +122,7 @@ namespace AxiomForce
             _continue.interactable = true;
             _continueLabel.text = WorldText.Get(ok ? "Return" : "Retry");
             if (!ok) _resultText.text = WorldText.Get("Save failed. Retry to continue.");
+            else if (reward.Length > 0) _resultText.text = WorldText.Get("Operation complete") + "\n" + reward;
         }
 
         private void OnContinue()

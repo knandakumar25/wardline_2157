@@ -71,5 +71,6 @@ public static class BeirutCity
         "Beit Yasmine (Hamra Safehouse)", 2,
         "The Broadcast Tower", "recovery", 0, "app://scenes/gameplay/beirut_broadcast_tower.scene",
         new WorldPoint[] { new(16300, 0), new(15700, 12000), new(16300, 21000), new(15800, 32000) },
-        new[] { new SeaEdge(SeaSide.West, 3000) }));
+        new[] { new SeaEdge(SeaSide.West, 3000) },
+        SecondOperation: new OperationSpec("The Cedar Depot", "recovery", 3, "app://scenes/gameplay/beirut_cedar_depot.scene")));
 }

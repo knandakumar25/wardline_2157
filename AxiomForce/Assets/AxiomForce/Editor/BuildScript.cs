@@ -12,7 +12,7 @@ namespace AxiomForce.Editor
     /// <c>-executeMethod AxiomForce.Editor.BuildScript.PerformBuild -buildTarget X -buildOutput path</c>.
     /// Adapted from Wardline: Circuit 2157's BuildScript. It builds every enabled Build Settings scene for
     /// the active build target and throws (so the batch-mode Editor exits non-zero) when the build
-    /// fails or there is nothing to build. macOS output is an unsigned .app and iOS output is an Xcode project folder (signing, notarization and archiving happen on a Mac). Exports run only after the owner names a target.
+    /// fails or there is nothing to build. Windows is the only supported export target (owner, 2026-12-18). Exports run only after the owner names a target.
     /// </summary>
     public static class BuildScript
     {
@@ -25,9 +25,8 @@ namespace AxiomForce.Editor
             if (!string.IsNullOrEmpty(directory))
                 Directory.CreateDirectory(directory);
 
-            // The Android target must produce an .aab (the Play Store format), not an .apk.
-            if (target == BuildTarget.Android)
-                EditorUserBuildSettings.buildAppBundle = output.EndsWith(".aab", StringComparison.OrdinalIgnoreCase);
+            if (target != BuildTarget.StandaloneWindows64)
+                throw new InvalidOperationException($"Only the Windows export is supported; the active target is {target}.");
 
             ApplyApplicationIcon();
 
@@ -65,14 +64,10 @@ namespace AxiomForce.Editor
             UnityEditor.PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, UnityEditor.IconKind.Any);
         }
 
-        /// <summary>Default output path per target, matching unity-export/export.sh.</summary>
+        /// <summary>Default output path per target; only the Windows build is supported.</summary>
         private static string DefaultOutputFor(BuildTarget target) => target switch
         {
-            BuildTarget.StandaloneLinux64 => "Builds/linux/AxiomForce.x86_64",
             BuildTarget.StandaloneWindows64 => "Builds/windows/AxiomForce.exe",
-            BuildTarget.Android => "Builds/android/AxiomForce.aab",
-            BuildTarget.StandaloneOSX => "Builds/macos/AxiomForce.app",
-            BuildTarget.iOS => "Builds/ios/xcode-project",
             _ => $"Builds/{target}/AxiomForce",
         };
 

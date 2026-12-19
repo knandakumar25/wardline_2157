@@ -71,5 +71,35 @@ namespace AxiomForce
             bool IsSelectionCurrent() => !account.HasValue || (sessions != null &&
                 sessions.AccountGeneration == account.Value && sessions.CurrentSessionId == slot);
         }
+
+        /// <summary>
+        /// The side missions the "Side missions" list should offer for the selected campaign slot, or an empty list
+        /// when there is no campaign (preview play) or no Los Angeles record yet. A store exception lets the menu present a retry.
+        /// </summary>
+        public async Task<System.Collections.Generic.IReadOnlyList<SideMissionEntry>> LoadSideMissionsAsync()
+        {
+            var sessions = SessionManager.Instance;
+            int slot = sessions?.CurrentSessionId ?? -1;
+            if (sessions == null || slot <= 0) return System.Array.Empty<SideMissionEntry>();
+            var (home, records) = await WorldStorage.LoadAllRecordsAsync(slot, sessions.ActiveStore);
+            return SideMissionList.Entries(home, name => OperativeRoster.Current.IsUnlocked(name), city => records.TryGetValue(city, out var record) ? record : null);
+        }
+
+        /// <summary>
+        /// Prepares a side mission launched from the list: saves which city the world resumes in, then returns the
+        /// operation's scene. A null path means no transition (the selection went stale). Rebuilds the squad for the
+        /// player's progress so the operation starts with the right operatives.
+        /// </summary>
+        public async Task<string?> SelectSideMissionAsync(SideMissionEntry entry)
+        {
+            var sessions = SessionManager.Instance;
+            long? account = sessions?.AccountGeneration;
+            int slot = sessions?.CurrentSessionId ?? -1;
+            if (sessions == null || slot <= 0) return null;
+            await WorldStorage.SelectCityForOperationAsync(slot, entry.City, sessions.ActiveStore);
+            if (account.HasValue && (sessions.AccountGeneration != account.Value || sessions.CurrentSessionId != slot)) return null;
+            PrepareMission(System.Math.Max(1, Global.Instance?.UnlockedLevels ?? 1));
+            return entry.Operation.ScenePath;
+        }
     }
 }

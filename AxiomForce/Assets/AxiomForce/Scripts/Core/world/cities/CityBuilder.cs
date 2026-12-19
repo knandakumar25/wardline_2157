@@ -22,13 +22,16 @@ public sealed record QuestSpec(
     string FinalGoal, string[]? VoteClosingLines = null,
     QuestBranchChoice[]? Choices = null, bool ForCityOperative = false);
 
+/// <summary>A second replayable operation in a city: its name, family, the district whose hub it stands beside, and its scene.</summary>
+public sealed record OperationSpec(string Name, string Family, int District, string Scene);
+
 /// <summary>Everything that differs between compact cities.</summary>
 public sealed record CitySpec(
     string Id, string Prefix, string DisplayName, string? Operative,
     DistrictSpec[] Districts, PersonSpec[] People, QuestSpec[] Quests,
     string SafehouseName, int SkyportDistrict,
     string OperationName, string OperationFamily, int OperationDistrict, string OperationScene,
-    WorldPoint[] River, SeaEdge[] Sea, int? UnlockAfterMission = null);
+    WorldPoint[] River, SeaEdge[] Sea, int? UnlockAfterMission = null, OperationSpec? SecondOperation = null);
 
 /// <summary>
 /// Turns a <see cref="CitySpec"/> into a playable city with the same layout rules everywhere: four 16 km
@@ -143,7 +146,22 @@ public static class CityBuilder
         return new CityContent(quests, residents,
             new[] { new InteriorDefinition(safehouse, spec.SafehouseName, $"{spec.Id}_hub_{spec.SkyportDistrict}", HubPoint(spec.SkyportDistrict, 25, 15), "safehouse", new[] { "rest_heal", "squad_briefing" }) },
             new HashSet<string> { safehouse },
-            new[] { new SideOperationDefinition($"op_{spec.Id}", spec.OperationName, spec.OperationFamily, spec.OperationDistrict, HubPoint(spec.OperationDistrict, 0, 60), spec.OperationScene, 250, 60) },
+            Operations(spec),
             talks);
+    }
+
+    /// <summary>
+    /// The city's replayable operations: the first (id <c>op_{city}</c>) and, when the spec has one, a second
+    /// (id <c>op_{city}_2</c>). The second stands beside a different district's hub so the two terminals never overlap.
+    /// </summary>
+    private static SideOperationDefinition[] Operations(CitySpec spec)
+    {
+        var list = new List<SideOperationDefinition>
+        {
+            new($"op_{spec.Id}", spec.OperationName, spec.OperationFamily, spec.OperationDistrict, HubPoint(spec.OperationDistrict, 0, 60), spec.OperationScene, 250, 60)
+        };
+        if (spec.SecondOperation is { } second)
+            list.Add(new($"op_{spec.Id}_2", second.Name, second.Family, second.District, HubPoint(second.District, 0, 60), second.Scene, 250, 60));
+        return list.ToArray();
     }
 }

@@ -71,5 +71,6 @@ public static class MothershipCity
         "The Rebel Cell (Docking Bay Safehouse)", 0,
         "The Singularity Engine", "infiltration", 3, "app://scenes/gameplay/mothership_engine_core.scene",
         Array.Empty<WorldPoint>(),
-        Array.Empty<SeaEdge>(), UnlockAfterMission: CityBuilder.FinalMission));
+        Array.Empty<SeaEdge>(), UnlockAfterMission: CityBuilder.FinalMission,
+        SecondOperation: new OperationSpec("The Growth Spire Core", "infiltration", 1, "app://scenes/gameplay/mothership_growth_spire.scene")));
 }

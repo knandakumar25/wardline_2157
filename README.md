@@ -18,6 +18,7 @@ The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumenta
 ## Run
 
 - Open with `unity open AxiomForce` or from Unity Hub, then run the `Boot` scene.
+- JetBrains Rider integration is configured via `com.unity.ide.rider` in `AxiomForce/Packages/manifest.json`.
 - Use the D-pad or arrow keys to move through the main menu.
 
 ## Saves

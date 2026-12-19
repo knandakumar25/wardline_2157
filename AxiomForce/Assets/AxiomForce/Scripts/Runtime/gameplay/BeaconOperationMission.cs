@@ -11,6 +11,16 @@ namespace AxiomForce
         private PalaceObjective _beacon = null!, _exit = null!;
         private PalacePlatform? _gate;
 
+        /// <summary>
+        /// The objective line to show. <see cref="CodeLevel"/> rebuilds the shown objective from
+        /// <see cref="ComputeObjective"/> on every physics step, so the text has to be kept here and returned from
+        /// that method; assigning <c>CurrentObjective</c> directly is overwritten on the next step.
+        /// </summary>
+        private string _objective = "";
+
+        /// <summary>Returns the operation's current objective: approach, destroy the beacon, then extract.</summary>
+        protected override string ComputeObjective() => _objective;
+
         public bool BeaconDestroyed { get; private set; }
 
         protected abstract Vector2 BeaconPosition { get; }
@@ -54,7 +64,7 @@ namespace AxiomForce
                 if (BeaconDestroyed) return;
                 BeaconDestroyed = true;
                 if (_gate != null) _gate.gameObject.SetActive(false);
-                CurrentObjective = "Reach the extraction point";
+                _objective = "Reach the extraction point";
             };
 
             var exitGo = new GameObject("OperationExit");
@@ -62,14 +72,14 @@ namespace AxiomForce
             _exit = exitGo.AddComponent<PalaceObjective>();
             _exit.Kind = "Exit";
             _exit.SetSpawnPosition(ExitPosition);
-            CurrentObjective = ApproachObjective;
+            _objective = ApproachObjective;
         }
 
         protected override void UpdateMission()
         {
             if (Player == null) return;
             if (!BeaconDestroyed && Player.GlobalPosition.x >= BeaconZoneX)
-                CurrentObjective = BeaconObjective;
+                _objective = BeaconObjective;
             if (BeaconDestroyed && Vector2.Distance(Player.GlobalPosition, _exit.Position) <= 64f)
                 CompleteMission();
         }

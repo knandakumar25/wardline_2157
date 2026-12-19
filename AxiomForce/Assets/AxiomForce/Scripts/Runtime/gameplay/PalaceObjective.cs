@@ -8,7 +8,23 @@ namespace AxiomForce
     /// <summary>Side-view mission props with a destructible beacon and persistent collectible state.</summary>
     public sealed class PalaceObjective : MonoBehaviour, IDamageable
     {
-        public string Kind = "Memory";
+        private string _kind = "Memory";
+
+        /// <summary>
+        /// What this prop is: "Memory", "Checkpoint", "Beacon", "Exit" and so on. Callers set it right after
+        /// <c>AddComponent</c>, which is after <c>Awake</c> has already run, so setting "Beacon" here builds the
+        /// beacon's hurtbox at that point. Without it the beacon was drawn but could never be hit.
+        /// </summary>
+        public string Kind
+        {
+            get => _kind;
+            set
+            {
+                _kind = value;
+                if (_built) EnsureHurtbox();
+            }
+        }
+
         public float CurrentHealth { get; private set; } = 210f;
         public bool Collected { get; private set; }
         public int ShieldCharges;
@@ -28,7 +44,7 @@ namespace AxiomForce
         /// <summary>Position in game pixels.</summary>
         public Vector2 Position
         {
-            get => _hurtbox != null ? _hurtbox.Position : _position;
+            get => _position;
             set => SetSpawnPosition(value);
         }
 
@@ -39,31 +55,44 @@ namespace AxiomForce
             if (_built) return;
             _built = true;
 
-            if (Kind == "Beacon")
-            {
-                _hurtbox = GetComponent<AxArea2D>() ?? gameObject.AddComponent<AxArea2D>();
-                _hurtbox.Body.CollisionLayer = 2u;
-                _hurtbox.Body.CollisionMask = 0u;
-                var colGo = transform.Find("CollisionShape2D")?.gameObject ?? new GameObject("CollisionShape2D");
-                if (colGo.transform.parent != transform) colGo.transform.SetParent(transform, false);
-                var shape = colGo.GetComponent<AxCollisionShape2D>() ?? colGo.AddComponent<AxCollisionShape2D>();
-                shape.Kind = AxShapeKind.Rectangle;
-                shape.Position = new Vector2(0f, -48f);
-                shape.Size = new Vector2(76f, 108f);
-                _hurtbox.RebuildShapes();
-                _hurtbox.Position = _position;
-            }
+            EnsureHurtbox();
 
             _canvasItem = GetComponent<AxCanvasItem>() ?? gameObject.AddComponent<AxCanvasItem>();
             _canvasItem.Draw = DrawCanvas;
             Redraw();
         }
 
+        /// <summary>
+        /// Gives a "Beacon" prop the area the player's attacks hit (collision layer 2, rectangle 76 x 108 px above the
+        /// prop's base). The area sits on a child object, not on this one: the player's melee check takes the object that
+        /// owns a hit area to be the area's parent and looks for <see cref="IDamageable"/> there, so an area on this
+        /// same object would hit the container instead and the beacon would take no damage. The area stays at the
+        /// child's origin and follows this object when <see cref="SetSpawnPosition"/> moves it. Does nothing for other
+        /// kinds or when the area already exists, so it is safe to call from both <see cref="EnsureBuilt"/> and the
+        /// <see cref="Kind"/> setter.
+        /// </summary>
+        private void EnsureHurtbox()
+        {
+            if (_kind != "Beacon" || _hurtbox != null) return;
+            var hurtboxGo = new GameObject("Hurtbox");
+            hurtboxGo.transform.SetParent(transform, false);
+            _hurtbox = hurtboxGo.AddComponent<AxArea2D>();
+            _hurtbox.Body.CollisionLayer = 2u;
+            _hurtbox.Body.CollisionMask = 0u;
+            var colGo = new GameObject("CollisionShape2D");
+            colGo.transform.SetParent(hurtboxGo.transform, false);
+            var shape = colGo.AddComponent<AxCollisionShape2D>();
+            shape.Kind = AxShapeKind.Rectangle;
+            shape.Position = new Vector2(0f, -48f);
+            shape.Size = new Vector2(76f, 108f);
+            _hurtbox.RebuildShapes();
+        }
+
         public void SetSpawnPosition(Vector2 pos)
         {
             _position = pos;
-            if (_hurtbox != null) _hurtbox.Position = pos;
-            else transform.localPosition = Phase11Helper.ToUnity(pos.x, pos.y);
+            // The prop itself carries the position; a beacon's hurtbox child follows it.
+            transform.localPosition = Phase11Helper.ToUnity(pos.x, pos.y);
         }
 
         private void Update()

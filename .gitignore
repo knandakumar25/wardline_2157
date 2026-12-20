@@ -36,7 +36,7 @@ build/
 # Reference screenshots: local only, too large for Git
 reference/
 
-# Godot: editor cache and imported assets (rebuilt by --import), Mono output, a leftover Unity folder
+# Godot: editor cache and imported assets (rebuilt by --import), Mono output, a leftover old project folder
 .godot/
 .mono/
 data_*/
@@ -44,6 +44,5 @@ mono_crash.*.json
 *.translation
 /AxiomForce/
 /Builds/
-/unity-license/
 shared/**/bin/
 shared/**/obj/

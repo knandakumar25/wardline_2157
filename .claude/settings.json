@@ -17,7 +17,6 @@
       "Read(**/*.lic)",
       "Read(**/services-config.json)",
       "Read(**/*.dump)",
-      "Read(**/unity-license/**)",
       "Read(**/backups/**)"
     ]
   }

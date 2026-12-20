@@ -8,14 +8,6 @@ using System.Collections.Generic;
 /// it synthesizes "synth blips" at runtime and manages them via a circular
 /// pool of AudioStreamPlayers to ensure seamless overlapping playback.
 ///
-/// Unity Migration Note:
-/// 1. Audio Engine: Replace Godot's AudioStreamPlayer pool with an array of
-///    AudioSource components on a dedicated 'SoundManager' GameObject.
-/// 2. Synthesis: Unity does not have a direct equivalent to AudioStreamWav's
-///    Data buffer. Use OnAudioFilterRead or a custom AudioClip created from
-///    a float array to generate procedural tones.
-/// 3. Auto-Wiring: Replace the recursive AutoWireButtons with a 'UI Event Bus'
-///    or a simple BaseButton script that calls the SoundManager singleton.
 /// </summary>
 public partial class UISoundManager : Node
 {

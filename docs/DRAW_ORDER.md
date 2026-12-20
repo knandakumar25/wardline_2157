@@ -1,8 +1,8 @@
-# Draw order: the original layers to Unity sorting
+# Draw order: the original layers to old-engine sorting
 
 Draw order and collision layers. Layer numbers are the CanvasLayer and z values used by the code.
 
-## How the original orders drawing (what Unity must reproduce)
+## How the original orders drawing (what old-engine must reproduce)
 
 1. **CanvasLayers** are drawn in ascending `layer` order. The world itself is layer 0. A layer with the same number as another draws in tree order.
 2. **Within one layer**, CanvasItems draw in tree order (depth first, parent before children), unless `z_index` changes it. `z_index` is relative to the parent by default (`z_as_relative = true`).
@@ -42,23 +42,23 @@ Classes that are CanvasLayers themselves: ActIIEndScreen, ActIIIStartScreen, Act
   - 200: dropdown list (`CyberDropdown.cs:164`)
 - **Scenes** (7): `main_menu.scene` uses 10, 100 and 101 (twice); `game_home.scene` uses 10; `deployment_cutscene.scene` uses 10 and 20.
 
-## Unity mapping (CanvasLayers built in Phase 5b slice 13; z_index and Y-sort still to build)
+## old-engine mapping (CanvasLayers built in Phase 5b slice 13; z_index and Y-sort still to build)
 
 - **CanvasLayers (built: `AxCanvasLayer`).** Each CanvasLayer is a GameObject with a `SortingGroup` whose `sortingOrder` is the original layer. `sortAtRoot` is on, so a layer nested in another still sorts on its own number.
   - Sorting layers, in draw order: `Backdrop` (negative the original layers, such as the -10 skyline), `Default` and `World` (the original world, layer 0), then `Screen` (the original layers 0 and above). So -10 always draws before the world, and every UI layer draws after it whatever the world's own sorting orders are.
   - Screen space: before each camera renders, a layer moves to the camera's top-left corner. It scales so one layer pixel is one pixel of the original viewport (1920 x 1080, widened or heightened by the `expand` aspect). The camera's position and zoom do not reach it, and neither do its parents' transforms. These are not uGUI Canvases, because all game drawing goes through `AxCanvasItem` meshes.
   - Items in a layer other than 0 are unlit, because the original lights reach only layer 0. Modulate and texture-filter inheritance stop at the layer. `Visible = false` hides the layer without deactivating its children.
-  - Unity assigns renderers to sorting groups once per frame, so the layer refreshes the groups (`SortingGroup.UpdateAllSortingGroups`) before each render. Without that, a layer built in the same frame draws outside its group.
+  - old-engine assigns renderers to sorting groups once per frame, so the layer refreshes the groups (`SortingGroup.UpdateAllSortingGroups`) before each render. Without that, a layer built in the same frame draws outside its group.
 - **Inside a layer:** `SpriteRenderer.sortingOrder` (and `Canvas.sortingOrder` for nested UI) = absolute z_index × 64 + tree-order index within that z bucket.
   - The absolute z_index adds up the parents' z_index when `z_as_relative`.
   - The ×64 spacing keeps tree order inside one z value; no bucket here holds more than 64 siblings at the same z.
-  - The largest value, 200 × 64 = 12,800, fits Unity's 16-bit range (±32,767).
+  - The largest value, 200 × 64 = 12,800, fits old-engine's 16-bit range (±32,767).
 - **Y-sort:** the open-world props parent uses a `SortingGroup` with the URP 2D renderer's transparency sort axis set to (0, 1, 0). Lower Y draws first, as in the original.
 - **Verification:** the Phase 5 test scenes record a screenshot of overlapping sprites at each z value against the original goldens.
 
-## Physics collision layers (for Unity physics layers)
+## Physics collision layers (for old-engine physics layers)
 
-| the original bit | Used by | Unity layer (Phase 5) |
+| the original bit | Used by | old-engine layer (Phase 5) |
 |---|---|---|
 | 1 | Level geometry: `PalacePlatform`, `PalaceMovingPlatform`, `AbilityGate` solid, `MissionInterlock2D`, open-world static bodies | `Phys1_World` |
 | 2 | Damageable enemies and objectives: sentries, gunner, the six later bosses, Aegis device, palace objective; the open-world player | `Phys2_Hurtbox` |
@@ -66,4 +66,4 @@ Classes that are CanvasLayers themselves: ActIIEndScreen, ActIIIStartScreen, Act
 | 6 | Vanguard-X boss (`ShatteredAegisMission.cs:265`, value 6 = bits 2 and 3) | `Phys2_Hurtbox` and `Phys3_Iso` |
 | 0 | Projectiles and hazard areas that only detect (missiles, plasma bolts, slag ball, coolant vent, laser grid) | no layer; detection through masks only |
 
-`CollisionMask` values are copied as Unity layer-collision settings in the same Phase 5 table. The original layer numbers here are bit values, as written in code (`CollisionLayer = 6` means bits 2 and 3).
+`CollisionMask` values are copied as old-engine layer-collision settings in the same Phase 5 table. The original layer numbers here are bit values, as written in code (`CollisionLayer = 6` means bits 2 and 3).

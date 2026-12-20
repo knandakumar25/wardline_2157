@@ -40,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from audit_audio import measure  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
-# assets/... paths are relative to the Unity Resources folder.
+# assets/... paths are relative to the game folder.
 ROOT = REPO / 'AxiomForce/Assets/AxiomForce/Resources'
 SCRIPTS = REPO / 'AxiomForce/Assets/AxiomForce/Scripts'
 # The level the mixed cutscene dialogue tracks already use (-18.1 to -18.5 LUFS).

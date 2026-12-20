@@ -3,7 +3,7 @@
 Usage (with Pillow and numpy available):
     python compare_frames.py <reference frames folder> <new frames folder> [channel_tolerance]
 
-For example the reference folder reference/screenshots/level1_arrival/1920x1080/frames against a Unity capture of
+For example the reference folder reference/screenshots/level1_arrival/1920x1080/frames against a capture of
 the same screen. Frames are matched by file name. For each pair it prints the share of the whole frame and of the
 middle rows (130 to 960, which leaves out most of the HUD) whose largest channel difference exceeds the tolerance
 (default 32), plus the mean absolute difference. It measures and does not judge: the exit code is always 0.

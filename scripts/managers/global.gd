@@ -2,7 +2,6 @@ extends Node
 
 # ─── Global Game State ──────────────────────────────────────────────────────────
 # These variables track overarching game progress across different scenes.
-# Unity Migration: Move these to a 'GameState' ScriptableObject or a singleton Service.
 
 var reached_finish = false
 var selected_character = "Cyber Shogun"  # Default character

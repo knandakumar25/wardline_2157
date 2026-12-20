@@ -1,7 +1,7 @@
 # Godot code
 
-- Read `docs/PORT_BACK_TO_GODOT.md` for what changed during the Unity period.
-- Use Godot's own physics, tweens, audio buses and scene tree. The Unity-era `Ax...2D` classes and `GodotCanvas` do not exist here.
+- Read `docs/PORT_BACK_TO_GODOT.md` for what changed during the earlier engine port.
+- Use Godot's own physics, tweens, audio buses and scene tree. The old `Ax...2D` classes and `GodotCanvas` do not exist here.
 - Autoloads (`project.godot`): `Global` (GDScript), `AuthManager` (the one local player), `SessionManager`, `LocaleService`, `UISoundManager` and others. `AuthManager` keeps its old name only because other code asks it whether a player is ready.
 - Load assets with `res://` paths. Keep every `.import` file with its asset when moving or renaming; Godot rewrites `.uid` files itself.
 - Mission music is a literal `MusicPath => "res://assets/music/wardline/mission-NN.ogg"` in each mission class. `tools/assets/music_gain.py` and `MusicGainTests` read those literals, so do not compute the path.

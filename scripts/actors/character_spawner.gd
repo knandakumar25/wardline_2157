@@ -16,7 +16,6 @@ func spawn_character() -> void:
 	var character_scene: PackedScene
 
 	# Load the appropriate character scene based on selection.
-	# Unity Migration: Use a CharacterDatabase (ScriptableObject) to map names to Prefabs.
 	match Global.selected_character:
 		"Cyber Shogun":
 			character_scene = load("res://scenes/gameplay/cyber_shogun.tscn")
@@ -43,7 +42,6 @@ func spawn_character() -> void:
 # Configures zoom and smoothing for a polished feel.
 func setup_camera() -> void:
 	# Create and attach camera to the character.
-	# Unity Migration: Use Cinemachine for professional camera follow behavior.
 	var camera = Camera2D.new()
 	camera.enabled = true
 	camera.zoom = Vector2(0.5, 0.5)

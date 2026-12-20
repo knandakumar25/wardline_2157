@@ -1,7 +1,7 @@
 """Render, master and measure the Wardline 2157 score using a local ACE-Step server.
 
 Pass a separate loopback port to the native acestep.cpp server and put FFmpeg on PATH.
-Raw generation and job receipts live outside Unity. Run --pilots before the full batch.
+Raw generation and job receipts live outside the game folder. Run --pilots before the full batch.
 The report describes decoded artifacts. Audition the two playlists separately.
 """
 
@@ -331,7 +331,7 @@ def credits_slice(pcm: np.ndarray) -> tuple[np.ndarray, int, float]:
 
 
 def master(cue: Cue, source: Path, cache: Path, receipt: dict) -> dict:
-    """Master one clip, then audit the real Vorbis decode before publishing it to Unity."""
+    """Master one clip, then audit the real Vorbis decode before publishing it to the game."""
     pcm = decode(source)
     if cue.loops:
         mixed, start, end = loop_slice(cue, pcm)
@@ -420,7 +420,7 @@ def main() -> None:
         pending.append(cue)
 
     if not args.pilots:
-        # Deliver the one-shot and shared cues early so Unity can exercise the front-end
+        # Deliver the one-shot and shared cues early so the game can exercise the front-end
         # routes while the longer mission tracks are still rendering.
         pending.sort(key=lambda cue: (cue.id.startswith('mission-'), cue.id != 'credits'))
 
@@ -434,8 +434,8 @@ def main() -> None:
         wav, receipt = renderer.render(cue, receipt)
         records[cue.id] = master(cue, wav, args.cache, receipt)
         current['tracks'] = [records[item.id] for item in CUES if item.id in records]
-        # A replaced clip needs a fresh Unity import measurement before the total is meaningful.
-        current.pop('unity_compressed_bytes', None)
+        # A replaced clip needs a fresh import measurement before the total is meaningful.
+        current.pop('compressed_bytes', None)
         report_stage = REPORT.with_suffix('.json.tmp')
         report_stage.write_text(json.dumps(current, indent=2) + '\n', encoding='utf-8')
         report_stage.replace(REPORT)

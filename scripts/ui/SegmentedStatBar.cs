@@ -6,12 +6,6 @@ using System;
 /// as a series of glowing LED segments. This provides a high-tech, "inspection panel"
 /// feel common in cyberpunk HUDs, replacing standard continuous progress bars.
 ///
-/// Unity Migration Note:
-/// 1. Visuals: Implement this as a custom UI component. Instead of _Draw(), use a
-///    Horizontal Layout Group containing a pool of 'Segment' GameObjects (UI Images).
-/// 2. Logic: Create a script that updates the 'Color' or 'Sprite' of each segment
-///    based on the current value.
-/// 3. Text: Use TextMeshPro (TMP) for the stat label and the numeric value display.
 /// </summary>
 [GlobalClass]
 public partial class SegmentedStatBar : Control

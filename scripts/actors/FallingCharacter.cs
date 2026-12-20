@@ -4,9 +4,6 @@ using Godot;
 /// FallingCharacter is a decorative visual element used in the main menu background.
 /// It represents characters tumbling down the screen with a rotating motion.
 ///
-/// Unity Migration Note: In Unity, this would be a simple script on a GameObject
-/// with a SpriteRenderer. Instead of slicing textures in code, use Unity's
-/// Sprite Editor to slice the assets into animations.
 /// </summary>
 public partial class FallingCharacter : AnimatedSprite2D
 {
@@ -51,7 +48,6 @@ public partial class FallingCharacter : AnimatedSprite2D
 	// ─── Per-frame motion ────────────────────────────────────────────────────
 	/// <summary>
 	/// Updates the character's position and rotation every frame.
-	/// Unity Migration: Move this logic to Update().
 	/// </summary>
 	public override void _Process(double delta)
 	{

@@ -46,3 +46,6 @@ mono_crash.*.json
 /Builds/
 shared/**/bin/
 shared/**/obj/
+
+# GdUnit4 test reports (generated)
+reports/

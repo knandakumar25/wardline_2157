@@ -1,0 +1,151 @@
+[gd_scene load_steps=15 format=3 uid="uid://b5n8qw7j8yak2"]
+
+[ext_resource type="Theme" path="res://assets/themes/cyber_shogun.tres" id="10_cyber_theme"]
+[ext_resource type="Environment" path="res://assets/themes/cyber_glow.tres" id="11_cyber_glow"]
+[ext_resource type="Script" path="res://scripts/main_menu/StoryIntro.cs" id="1_story_intro_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Orbitron-VariableFont.ttf" id="4_orbitron"]
+[ext_resource type="FontFile" path="res://assets/fonts/Rajdhani-Medium.ttf" id="5_rajdhani_med"]
+[ext_resource type="FontFile" path="res://assets/fonts/Rajdhani-Bold.ttf" id="6_rajdhani_bold"]
+[ext_resource type="PackedScene" uid="uid://cyber_dialogue_bubble_01" path="res://scenes/ui/CyberDialogueBubble.tscn" id="12_cyber_bubble"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qraa2"]
+region = Rect2(0, 0, 166, 250)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_138my"]
+region = Rect2(166, 0, 166, 250)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hetip"]
+region = Rect2(332, 0, 166, 250)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tvc0k"]
+region = Rect2(498, 0, 166, 250)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mpaj0"]
+region = Rect2(664, 0, 166, 250)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4wsnv"]
+region = Rect2(830, 0, 166, 250)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_robot"]
+animations = [{
+"frames": [{
+"duration": 3.0,
+"texture": SubResource("AtlasTexture_qraa2")
+}, {
+"duration": 3.0,
+"texture": SubResource("AtlasTexture_138my")
+}, {
+"duration": 3.0,
+"texture": SubResource("AtlasTexture_hetip")
+}, {
+"duration": 3.0,
+"texture": SubResource("AtlasTexture_tvc0k")
+}, {
+"duration": 3.0,
+"texture": SubResource("AtlasTexture_mpaj0")
+}, {
+"duration": 3.0,
+"texture": SubResource("AtlasTexture_4wsnv")
+}],
+"loop": true,
+"name": &"default",
+"speed": 8.0
+}]
+
+[node name="StoryIntro" type="Control" unique_id=828138138]
+theme = ExtResource("10_cyber_theme")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_story_intro_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1000000008]
+environment = ExtResource("11_cyber_glow")
+
+[node name="DarkOverlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.08, 0.82)
+
+[node name="TitleBanner" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -350.0
+offset_top = 36.0
+offset_right = 350.0
+offset_bottom = 86.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_colors/font_outline_color = Color(1, 0, 0.5, 0.8)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("4_orbitron")
+theme_override_font_sizes/font_size = 32
+text = "MISSION BRIEFING TRANSMISSION"
+horizontal_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=379804377]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_top = -260.0
+offset_right = 540.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 30
+
+[node name="RobotPortrait" type="TextureRect" parent="HBoxContainer"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CyberDialogueBubble" parent="HBoxContainer" instance=ExtResource("12_cyber_bubble")]
+custom_minimum_size = Vector2(540, 360)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="ContinueButton" type="Button" parent="." unique_id=1198511465]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -90.0
+offset_right = -40.0
+offset_bottom = -34.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_fonts/font = ExtResource("6_rajdhani_bold")
+theme_override_font_sizes/font_size = 24
+text = "Continue"
+
+[node name="SkipButton" type="Button" parent="." unique_id=1171772263]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -160.0
+offset_top = 28.0
+offset_right = -40.0
+offset_bottom = 74.0
+grow_horizontal = 0
+theme_override_fonts/font = ExtResource("5_rajdhani_med")
+theme_override_font_sizes/font_size = 20
+text = "Skip >>>"

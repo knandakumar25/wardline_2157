@@ -1,0 +1,135 @@
+[gd_scene load_steps=22 format=3 uid="uid://bbge3rhbn4u4x"]
+
+[ext_resource type="Script" uid="uid://hqeoi35qffdn" path="res://scripts/gameplay/collectable.gd" id="1_ybnr2"]
+[ext_resource type="AudioStream" uid="uid://dx6c57pgkvo46" path="res://assets/music/retro-coin-1-236677.mp3" id="3_rca47"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_digve"]
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sb434"]
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eohvb"]
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ql0pv"]
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iiphy"]
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2f0gk"]
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yhcaj"]
+region = Rect2(192, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s03lr"]
+region = Rect2(224, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ocrbf"]
+region = Rect2(256, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hv0s6"]
+region = Rect2(288, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uamw8"]
+region = Rect2(320, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n4iuq"]
+region = Rect2(352, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k415l"]
+region = Rect2(384, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k3ft5"]
+region = Rect2(416, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ljxmw"]
+region = Rect2(448, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gwlvg"]
+region = Rect2(480, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_skgg7"]
+region = Rect2(512, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_n34qd"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_digve")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sb434")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eohvb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ql0pv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iiphy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2f0gk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yhcaj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s03lr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ocrbf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hv0s6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uamw8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n4iuq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k415l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k3ft5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ljxmw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gwlvg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_skgg7")
+}],
+"loop": true,
+"name": &"default",
+"speed": 20.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_omvt5"]
+radius = 2.66667
+
+[node name="Collectable" type="Area2D"]
+script = ExtResource("1_ybnr2")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_n34qd")
+autoplay = "default"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+scale = Vector2(3, 3)
+shape = SubResource("CircleShape2D_omvt5")
+
+[node name="CoinSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_rca47")
+volume_db = 24.0
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

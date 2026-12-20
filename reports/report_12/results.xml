@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites id="2026-12-19" name="report_12" tests="2" failures="0" skipped="0" flaky="0" time="0.000">
+	<testsuite id="0" name="test_account_saves" package="tests" timestamp="2026-12-20T00:42:54" hostname="localhost" tests="2" failures="0" errors="0" skipped="0" flaky="0" time="0.964">
+		<testcase name="test_campaign_round_trip_across_managers" classname="test_account_saves" time="0.035">
+		</testcase>
+		<testcase name="test_main_menu_gate_follows_save_readiness" classname="test_account_saves" time="0.686">
+		</testcase>
+	</testsuite>
+</testsuites>

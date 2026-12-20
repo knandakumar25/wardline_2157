@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites id="2026-12-19" name="report_2" tests="2" failures="0" skipped="0" flaky="0" time="0.000">
+	<testsuite id="0" name="test_act_ii_end_screen" package="tests" timestamp="2026-12-20T00:36:26" hostname="localhost" tests="2" failures="0" errors="0" skipped="0" flaky="0" time="0.741">
+		<testcase name="test_act_ii_end_screen_instantiation_and_nodes" classname="test_act_ii_end_screen" time="0.264">
+		</testcase>
+		<testcase name="test_act_ii_end_screen_button_signals" classname="test_act_ii_end_screen" time="0.201">
+		</testcase>
+	</testsuite>
+</testsuites>

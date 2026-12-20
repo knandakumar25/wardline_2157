@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites id="2026-12-19" name="report_6" tests="9" failures="0" skipped="0" flaky="0" time="0.000">
+	<testsuite id="0" name="test_mission_speech_queue" package="tests" timestamp="2026-12-20T00:37:33" hostname="localhost" tests="9" failures="0" errors="0" skipped="0" flaky="0" time="10.986">
+		<testcase name="test_fifo_duplicate_and_status_ownership" classname="test_mission_speech_queue" time="4.369">
+		</testcase>
+		<testcase name="test_pause_preserves_playback_and_cancel_clears_pending" classname="test_mission_speech_queue" time="0.260">
+		</testcase>
+		<testcase name="test_missing_audio_keeps_full_subtitle_and_progresses" classname="test_mission_speech_queue" time="0.285">
+		</testcase>
+		<testcase name="test_existing_scheduler_uses_only_shared_player" classname="test_mission_speech_queue" time="1.277">
+		</testcase>
+		<testcase name="test_later_collectible_triggers_shared_english_speech" classname="test_mission_speech_queue" time="2.343">
+		</testcase>
+		<testcase name="test_production_fall_recovery_cancels_active_and_pending_speech" classname="test_mission_speech_queue" time="0.332">
+		</testcase>
+		<testcase name="test_real_cue_plays_on_voice_bus_with_its_table_gain" classname="test_mission_speech_queue" time="0.331">
+		</testcase>
+		<testcase name="test_mission_music_plays_on_music_bus_with_its_table_gain" classname="test_mission_speech_queue" time="0.580">
+		</testcase>
+		<testcase name="test_every_mission_scene_track_has_a_music_gain" classname="test_mission_speech_queue" time="0.536">
+		</testcase>
+	</testsuite>
+</testsuites>

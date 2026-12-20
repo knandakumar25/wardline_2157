@@ -1,0 +1,1001 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites id="2026-12-19" name="report_7" tests="404" failures="4" skipped="0" flaky="0" time="0.000">
+	<testsuite id="0" name="test_account_saves" package="tests" timestamp="2026-12-20T00:39:45" hostname="localhost" tests="3" failures="3" errors="0" skipped="0" flaky="0" time="0.065">
+		<testcase name="test_campaign_round_trip_across_managers" classname="test_account_saves" time="0.023">
+		</testcase>
+		<testcase name="test_settings_are_not_saved_without_an_account" classname="test_account_saves" time="0.010">
+			<failure message="FAILED: res://tests/test_account_saves.gd:41" type="FAILURE">
+<![CDATA[
+Expecting: 'false' but is 'true'
+	at 'test_settings_are_not_saved_without_an_account' in res://tests/test_account_saves.gd:41
+]]>
+			</failure>
+			<failure message="FAILED: res://tests/test_account_saves.gd:42" type="FAILURE">
+<![CDATA[
+Expecting: 'false' but is 'true'
+	at 'test_settings_are_not_saved_without_an_account' in res://tests/test_account_saves.gd:42
+]]>
+			</failure>
+			<failure message="FAILED: res://tests/test_account_saves.gd:43" type="FAILURE">
+<![CDATA[
+Expecting:
+ must be empty but was
+ '{
+	"display_mode": "windowed"
+  }'
+	at 'test_settings_are_not_saved_without_an_account' in res://tests/test_account_saves.gd:43
+]]>
+			</failure>
+		</testcase>
+	</testsuite>
+	<testsuite id="1" name="test_act_iii_start_screen" package="tests" timestamp="2026-12-20T00:39:46" hostname="localhost" tests="2" failures="0" errors="0" skipped="0" flaky="0" time="0.129">
+		<testcase name="test_act_iii_start_screen_instantiation_and_nodes" classname="test_act_iii_start_screen" time="0.073">
+		</testcase>
+		<testcase name="test_act_iii_start_screen_signals" classname="test_act_iii_start_screen" time="0.029">
+		</testcase>
+	</testsuite>
+	<testsuite id="2" name="test_act_ii_end_screen" package="tests" timestamp="2026-12-20T00:39:46" hostname="localhost" tests="2" failures="0" errors="0" skipped="0" flaky="0" time="0.138">
+		<testcase name="test_act_ii_end_screen_instantiation_and_nodes" classname="test_act_ii_end_screen" time="0.074">
+		</testcase>
+		<testcase name="test_act_ii_end_screen_button_signals" classname="test_act_ii_end_screen" time="0.031">
+		</testcase>
+	</testsuite>
+	<testsuite id="3" name="test_act_ii_opening" package="tests" timestamp="2026-12-20T00:39:46" hostname="localhost" tests="6" failures="0" errors="0" skipped="0" flaky="0" time="1.250">
+		<testcase name="test_timeline_all_cues_and_preview_leave_progress_unchanged" classname="test_act_ii_opening" time="0.247">
+		</testcase>
+		<testcase name="test_early_middle_late_skip_routes_complete_once_and_stop_audio" classname="test_act_ii_opening" time="0.100">
+		</testcase>
+		<testcase name="test_missing_speech_and_stalled_audio_cannot_block_completion" classname="test_act_ii_opening" time="0.689">
+		</testcase>
+		<testcase name="test_missing_art_completes_safely_without_creating_gameplay" classname="test_act_ii_opening" time="0.032">
+		</testcase>
+		<testcase name="test_teardown_restores_presentation_state" classname="test_act_ii_opening" time="0.025">
+		</testcase>
+		<testcase name="test_act_completion_returns_to_world_and_retains_captured_results" classname="test_act_ii_opening" time="0.050">
+		</testcase>
+	</testsuite>
+	<testsuite id="4" name="test_aegis_fortress" package="tests" timestamp="2026-12-20T00:39:47" hostname="localhost" tests="10" failures="0" errors="0" skipped="0" flaky="0" time="12.463">
+		<testcase name="test_both_gun_routes_converge_and_reject_premature_operation" classname="test_aegis_fortress" time="1.905">
+		</testcase>
+		<testcase name="test_protected_crossing_needs_the_actual_window" classname="test_aegis_fortress" time="0.185">
+		</testcase>
+		<testcase name="test_blink_requires_a_real_forward_crossing" classname="test_aegis_fortress" time="0.172">
+		</testcase>
+		<testcase name="test_all_phases_clamp_large_hits_and_pylons_shield_core" classname="test_aegis_fortress" time="0.382">
+		</testcase>
+		<testcase name="test_recovery_resets_boss_attempt_and_retains_objectives" classname="test_aegis_fortress" time="3.168">
+		</testcase>
+		<testcase name="test_real_missile_reflection_bulwark_blink_and_dodge" classname="test_aegis_fortress" time="5.773">
+		</testcase>
+		<testcase name="test_each_checkpoint_retains_progress_and_defeated_voss_never_respawns" classname="test_aegis_fortress" time="0.219">
+		</testcase>
+		<testcase name="test_extraction_freezes_once_and_has_only_implemented_destinations" classname="test_aegis_fortress" time="0.129">
+		</testcase>
+		<testcase name="test_exposed_core_stays_put_and_accepts_real_melee" classname="test_aegis_fortress" time="0.159">
+		</testcase>
+		<testcase name="test_pause_and_missing_voice_keep_progress_independent" classname="test_aegis_fortress" time="0.255">
+		</testcase>
+	</testsuite>
+	<testsuite id="5" name="test_all_cities" package="tests" timestamp="2026-12-20T00:40:00" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="2.914">
+		<testcase name="test_every_city_loads_and_streams" classname="test_all_cities" time="0.941">
+		</testcase>
+		<testcase name="test_destroying_each_beacon_opens_the_way_to_the_results_panel" classname="test_all_cities" time="1.463">
+		</testcase>
+		<testcase name="test_every_city_has_all_or_none_of_its_art" classname="test_all_cities" time="0.039">
+		</testcase>
+		<testcase name="test_every_operation_builds_with_beacon_gate_and_exit" classname="test_all_cities" time="0.426">
+		</testcase>
+	</testsuite>
+	<testsuite id="6" name="test_animated_menu_backdrops" package="tests" timestamp="2026-12-20T00:40:02" hostname="localhost" tests="2" failures="0" errors="0" skipped="0" flaky="0" time="0.480">
+		<testcase name="test_both_menus_have_original_layered_2d_art_behind_ui" classname="test_animated_menu_backdrops" time="0.181">
+		</testcase>
+		<testcase name="test_animation_advances_and_can_be_disabled" classname="test_animated_menu_backdrops" time="0.268">
+		</testcase>
+	</testsuite>
+	<testsuite id="7" name="test_apex_bastion_aftermath" package="tests" timestamp="2026-12-20T00:40:03" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="0.361">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_apex_bastion_aftermath" time="0.220">
+		</testcase>
+		<testcase name="test_missing_art_uses_results_fallback" classname="test_apex_bastion_aftermath" time="0.038">
+		</testcase>
+		<testcase name="test_missing_speech_keeps_the_complete_subtitle_timeline" classname="test_apex_bastion_aftermath" time="0.024">
+		</testcase>
+		<testcase name="test_independent_removal_stops_audio_and_completes_once" classname="test_apex_bastion_aftermath" time="0.020">
+		</testcase>
+	</testsuite>
+	<testsuite id="8" name="test_apex_bastion_intro" package="tests" timestamp="2026-12-20T00:40:03" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.209">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_apex_bastion_intro" time="0.095">
+		</testcase>
+		<testcase name="test_missing_art_uses_safe_fallback" classname="test_apex_bastion_intro" time="0.039">
+		</testcase>
+		<testcase name="test_cues_timeline_and_subtitles" classname="test_apex_bastion_intro" time="0.030">
+		</testcase>
+	</testsuite>
+	<testsuite id="9" name="test_apex_bastion_mission" package="tests" timestamp="2026-12-20T00:40:04" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.403">
+		<testcase name="test_mission_initializes_with_all_six_operatives_and_mission_header" classname="test_apex_bastion_mission" time="0.150">
+		</testcase>
+		<testcase name="test_hazards_and_objectives_registered_correctly" classname="test_apex_bastion_mission" time="0.090">
+		</testcase>
+		<testcase name="test_boss_and_extraction_gating" classname="test_apex_bastion_mission" time="0.118">
+		</testcase>
+	</testsuite>
+	<testsuite id="10" name="test_campaign_levels" package="tests" timestamp="2026-12-20T00:40:04" hostname="localhost" tests="10" failures="0" errors="0" skipped="0" flaky="0" time="6.244">
+		<testcase name="test_all_levels_load_with_player_hud_and_ceiling" classname="test_campaign_levels" time="1.749">
+		</testcase>
+		<testcase name="test_squad_at_each_level_start_follows_the_story" classname="test_campaign_levels" time="0.704">
+		</testcase>
+		<testcase name="test_every_objective_stands_on_a_reachable_platform" classname="test_campaign_levels" time="1.334">
+		</testcase>
+		<testcase name="test_gate_walls_reach_the_floor_and_the_ceiling" classname="test_campaign_levels" time="1.375">
+		</testcase>
+		<testcase name="test_level2_fire_needs_oceanus_and_rubble_needs_titan" classname="test_campaign_levels" time="0.187">
+		</testcase>
+		<testcase name="test_level2_membrane_opens_only_after_all_three_spires" classname="test_campaign_levels" time="0.139">
+		</testcase>
+		<testcase name="test_level3_relay_blacks_out_comms_for_phoenicia_only" classname="test_campaign_levels" time="0.232">
+		</testcase>
+		<testcase name="test_level3_and_4_laser_curtains_are_lethal_without_phase" classname="test_campaign_levels" time="0.305">
+		</testcase>
+		<testcase name="test_level4_arena_requires_objectives_and_crossing_requires_release" classname="test_campaign_levels" time="0.085">
+		</testcase>
+		<testcase name="test_each_level_names_the_next_scene_or_ends_the_act" classname="test_campaign_levels" time="0.015">
+		</testcase>
+	</testsuite>
+	<testsuite id="11" name="test_campaign_results_save" package="tests" timestamp="2026-12-20T00:40:10" hostname="localhost" tests="2" failures="0" errors="0" skipped="0" flaky="0" time="0.234">
+		<testcase name="test_invalid_settlement_keeps_retry_and_menu_usable_without_advancing" classname="test_campaign_results_save" time="0.126">
+		</testcase>
+		<testcase name="test_direct_play_without_campaign_confirms_status_and_enables_continue" classname="test_campaign_results_save" time="0.069">
+		</testcase>
+	</testsuite>
+	<testsuite id="12" name="test_campaign_unlock_high_water" package="tests" timestamp="2026-12-20T00:40:10" hostname="localhost" tests="1" failures="0" errors="0" skipped="0" flaky="0" time="0.037">
+		<testcase name="test_later_missions_unlock_without_replay_regression_or_a_thirteenth_mission" classname="test_campaign_unlock_high_water" time="0.013">
+		</testcase>
+	</testsuite>
+	<testsuite id="13" name="test_character_selection_abilities" package="tests" timestamp="2026-12-20T00:40:11" hostname="localhost" tests="5" failures="0" errors="0" skipped="0" flaky="0" time="0.234">
+		<testcase name="test_character_selection_scene_loads" classname="test_character_selection_abilities" time="0.021">
+		</testcase>
+		<testcase name="test_character_selection_ability_ui_nodes" classname="test_character_selection_abilities" time="0.028">
+		</testcase>
+		<testcase name="test_operative_ability_previews" classname="test_character_selection_abilities" time="0.072">
+		</testcase>
+		<testcase name="test_buttons_mouse_filter_ignored" classname="test_character_selection_abilities" time="0.027">
+		</testcase>
+		<testcase name="test_all_operatives_use_2d_cards_without_3d_models" classname="test_character_selection_abilities" time="0.035">
+		</testcase>
+	</testsuite>
+	<testsuite id="14" name="test_character_upgrade_screen" package="tests" timestamp="2026-12-20T00:40:11" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="0.131">
+		<testcase name="test_upgrade_screen_scene_exists" classname="test_character_upgrade_screen" time="0.014">
+		</testcase>
+		<testcase name="test_upgrade_screen_ui_node_hierarchy" classname="test_character_upgrade_screen" time="0.018">
+		</testcase>
+		<testcase name="test_character_selection_has_upgrade_button" classname="test_character_upgrade_screen" time="0.025">
+		</testcase>
+		<testcase name="test_upgrade_screen_bind_all_operatives" classname="test_character_upgrade_screen" time="0.028">
+		</testcase>
+	</testsuite>
+	<testsuite id="15" name="test_combat_input_map" package="tests" timestamp="2026-12-20T00:40:11" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.063">
+		<testcase name="test_player_actions_exist_without_runtime_bootstrap" classname="test_combat_input_map" time="0.008">
+		</testcase>
+		<testcase name="test_attack_defaults_match_keyboard_and_controller" classname="test_combat_input_map" time="0.009">
+		</testcase>
+		<testcase name="test_other_keys_can_query_attack_without_input_map_errors" classname="test_combat_input_map" time="0.020">
+		</testcase>
+	</testsuite>
+	<testsuite id="16" name="test_concrete_wildfire_intro" package="tests" timestamp="2026-12-20T00:40:11" hostname="localhost" tests="6" failures="0" errors="0" skipped="0" flaky="0" time="0.755">
+		<testcase name="test_initial_freeze_and_exact_restoration" classname="test_concrete_wildfire_intro" time="0.194">
+		</testcase>
+		<testcase name="test_early_middle_late_and_natural_finish_emit_once" classname="test_concrete_wildfire_intro" time="0.141">
+		</testcase>
+		<testcase name="test_missing_art_converges_on_gameplay" classname="test_concrete_wildfire_intro" time="0.020">
+		</testcase>
+		<testcase name="test_pointer_and_touch_skip_only_inside_button" classname="test_concrete_wildfire_intro" time="0.026">
+		</testcase>
+		<testcase name="test_teardown_and_checkpoint_recovery_do_not_replay" classname="test_concrete_wildfire_intro" time="0.178">
+		</testcase>
+		<testcase name="test_missing_art_restores_mission_through_same_callback" classname="test_concrete_wildfire_intro" time="0.126">
+		</testcase>
+	</testsuite>
+	<testsuite id="17" name="test_cyber_combat_hud_and_mechanics" package="tests" timestamp="2026-12-20T00:40:12" hostname="localhost" tests="5" failures="0" errors="0" skipped="0" flaky="0" time="0.800">
+		<testcase name="test_cyber_combat_hud_scene_loads" classname="test_cyber_combat_hud_and_mechanics" time="0.013">
+		</testcase>
+		<testcase name="test_cyber_shogun_damage_and_shield_mechanics" classname="test_cyber_combat_hud_and_mechanics" time="0.012">
+		</testcase>
+		<testcase name="test_cyber_shogun_combo_system" classname="test_cyber_combat_hud_and_mechanics" time="0.011">
+		</testcase>
+		<testcase name="test_cyber_shogun_airborne_attacks_and_dashes" classname="test_cyber_combat_hud_and_mechanics" time="0.018">
+		</testcase>
+		<testcase name="test_all_gameplay_levels_have_cyber_combat_hud_and_enemies" classname="test_cyber_combat_hud_and_mechanics" time="0.692">
+		</testcase>
+	</testsuite>
+	<testsuite id="18" name="test_cyber_dialogue_bubble" package="tests" timestamp="2026-12-20T00:40:13" hostname="localhost" tests="2" failures="0" errors="0" skipped="0" flaky="0" time="0.047">
+		<testcase name="test_dialogue_assets_exist" classname="test_cyber_dialogue_bubble" time="0.008">
+		</testcase>
+		<testcase name="test_cyber_dialogue_bubble_instantiation" classname="test_cyber_dialogue_bubble" time="0.018">
+		</testcase>
+	</testsuite>
+	<testsuite id="19" name="test_cyber_frog_mechanics_gdunit4" package="tests" timestamp="2026-12-20T00:40:13" hostname="localhost" tests="5" failures="0" errors="0" skipped="0" flaky="0" time="0.093">
+		<testcase name="test_jump_velocity_calculation" classname="test_cyber_frog_mechanics_gdunit4" time="0.010">
+		</testcase>
+		<testcase name="test_time_to_apex" classname="test_cyber_frog_mechanics_gdunit4" time="0.009">
+		</testcase>
+		<testcase name="test_horizontal_distance" classname="test_cyber_frog_mechanics_gdunit4" time="0.009">
+		</testcase>
+		<testcase name="test_health_damage_clamping" classname="test_cyber_frog_mechanics_gdunit4" time="0.009">
+		</testcase>
+		<testcase name="test_health_heal_clamping" classname="test_cyber_frog_mechanics_gdunit4" time="0.010">
+		</testcase>
+	</testsuite>
+	<testsuite id="20" name="test_cyber_grave_aftermath" package="tests" timestamp="2026-12-20T00:40:13" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="0.266">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_cyber_grave_aftermath" time="0.107">
+		</testcase>
+		<testcase name="test_missing_art_uses_results_fallback" classname="test_cyber_grave_aftermath" time="0.039">
+		</testcase>
+		<testcase name="test_missing_speech_keeps_the_complete_subtitle_timeline" classname="test_cyber_grave_aftermath" time="0.028">
+		</testcase>
+		<testcase name="test_independent_removal_stops_audio_and_completes_once" classname="test_cyber_grave_aftermath" time="0.037">
+		</testcase>
+	</testsuite>
+	<testsuite id="21" name="test_cyber_grave_intro" package="tests" timestamp="2026-12-20T00:40:13" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.185">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_cyber_grave_intro" time="0.093">
+		</testcase>
+		<testcase name="test_missing_speech_keeps_the_complete_subtitle_timeline" classname="test_cyber_grave_intro" time="0.025">
+		</testcase>
+		<testcase name="test_independent_removal_stops_audio_and_completes_safely" classname="test_cyber_grave_intro" time="0.023">
+		</testcase>
+	</testsuite>
+	<testsuite id="22" name="test_cyber_grave_mission" package="tests" timestamp="2026-12-20T00:40:13" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.275">
+		<testcase name="test_mission_initializes_with_all_six_operatives_and_mission_header" classname="test_cyber_grave_mission" time="0.080">
+		</testcase>
+		<testcase name="test_stasis_pods_and_coolant_vents_registered_correctly" classname="test_cyber_grave_mission" time="0.072">
+		</testcase>
+		<testcase name="test_checkpoints_and_extraction_gating" classname="test_cyber_grave_mission" time="0.085">
+		</testcase>
+	</testsuite>
+	<testsuite id="23" name="test_cyber_nexus_aftermath" package="tests" timestamp="2026-12-20T00:40:13" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="0.261">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_cyber_nexus_aftermath" time="0.099">
+		</testcase>
+		<testcase name="test_missing_art_uses_results_fallback" classname="test_cyber_nexus_aftermath" time="0.067">
+		</testcase>
+		<testcase name="test_missing_speech_keeps_the_complete_subtitle_timeline" classname="test_cyber_nexus_aftermath" time="0.028">
+		</testcase>
+		<testcase name="test_independent_removal_stops_audio_and_completes_once" classname="test_cyber_nexus_aftermath" time="0.026">
+		</testcase>
+	</testsuite>
+	<testsuite id="24" name="test_cyber_nexus_intro" package="tests" timestamp="2026-12-20T00:40:14" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.248">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_cyber_nexus_intro" time="0.129">
+		</testcase>
+		<testcase name="test_missing_art_uses_safe_fallback" classname="test_cyber_nexus_intro" time="0.037">
+		</testcase>
+		<testcase name="test_cues_timeline_and_subtitles" classname="test_cyber_nexus_intro" time="0.030">
+		</testcase>
+	</testsuite>
+	<testsuite id="25" name="test_cyber_nexus_mission" package="tests" timestamp="2026-12-20T00:40:14" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.287">
+		<testcase name="test_mission_initializes_with_all_six_operatives_and_mission_header" classname="test_cyber_nexus_mission" time="0.108">
+		</testcase>
+		<testcase name="test_hazards_and_objectives_registered_correctly" classname="test_cyber_nexus_mission" time="0.070">
+		</testcase>
+		<testcase name="test_boss_and_extraction_gating" classname="test_cyber_nexus_mission" time="0.070">
+		</testcase>
+	</testsuite>
+	<testsuite id="26" name="test_deployment_cutscene" package="tests" timestamp="2026-12-20T00:40:14" hostname="localhost" tests="8" failures="0" errors="0" skipped="0" flaky="0" time="0.948">
+		<testcase name="test_standalone_finish_does_not_access_scene_tree" classname="test_deployment_cutscene" time="0.009">
+		</testcase>
+		<testcase name="test_subtitles_fit_inside_the_forty_second_film" classname="test_deployment_cutscene" time="0.010">
+		</testcase>
+		<testcase name="test_missing_voice_reaches_natural_completion" classname="test_deployment_cutscene" time="0.087">
+		</testcase>
+		<testcase name="test_early_mid_late_and_repeated_skip" classname="test_deployment_cutscene" time="0.310">
+		</testcase>
+		<testcase name="test_exit_tree_stops_narration" classname="test_deployment_cutscene" time="0.109">
+		</testcase>
+		<testcase name="test_four_shots_have_readable_action_states" classname="test_deployment_cutscene" time="0.104">
+		</testcase>
+		<testcase name="test_touch_skips_only_inside_the_button" classname="test_deployment_cutscene" time="0.118">
+		</testcase>
+		<testcase name="test_narration_plays_on_voice_bus_with_its_table_gain" classname="test_deployment_cutscene" time="0.111">
+		</testcase>
+	</testsuite>
+	<testsuite id="27" name="test_foundry_forge_aftermath" package="tests" timestamp="2026-12-20T00:40:15" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="0.249">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_foundry_forge_aftermath" time="0.096">
+		</testcase>
+		<testcase name="test_missing_art_uses_results_fallback" classname="test_foundry_forge_aftermath" time="0.032">
+		</testcase>
+		<testcase name="test_missing_speech_keeps_the_complete_subtitle_timeline" classname="test_foundry_forge_aftermath" time="0.030">
+		</testcase>
+		<testcase name="test_independent_removal_stops_audio_and_completes_once" classname="test_foundry_forge_aftermath" time="0.041">
+		</testcase>
+	</testsuite>
+	<testsuite id="28" name="test_foundry_forge_intro" package="tests" timestamp="2026-12-20T00:40:16" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="0.222">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_foundry_forge_intro" time="0.104">
+		</testcase>
+		<testcase name="test_missing_art_uses_procedural_fallback" classname="test_foundry_forge_intro" time="0.031">
+		</testcase>
+		<testcase name="test_missing_speech_keeps_the_complete_subtitle_timeline" classname="test_foundry_forge_intro" time="0.020">
+		</testcase>
+		<testcase name="test_independent_removal_stops_audio_and_cleans_up" classname="test_foundry_forge_intro" time="0.017">
+		</testcase>
+	</testsuite>
+	<testsuite id="29" name="test_foundry_forge_mission" package="tests" timestamp="2026-12-20T00:40:16" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.323">
+		<testcase name="test_mission_initializes_with_all_six_operatives_and_mission_header" classname="test_foundry_forge_mission" time="0.099">
+		</testcase>
+		<testcase name="test_hazards_and_objectives_registered_correctly" classname="test_foundry_forge_mission" time="0.089">
+		</testcase>
+		<testcase name="test_boss_and_extraction_gating" classname="test_foundry_forge_mission" time="0.098">
+		</testcase>
+	</testsuite>
+	<testsuite id="30" name="test_game_manager_gdunit4" package="tests" timestamp="2026-12-20T00:40:16" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="0.078">
+		<testcase name="test_initial_state" classname="test_game_manager_gdunit4" time="0.008">
+		</testcase>
+		<testcase name="test_valid_state_transitions" classname="test_game_manager_gdunit4" time="0.009">
+		</testcase>
+		<testcase name="test_player_data_persistence_across_states" classname="test_game_manager_gdunit4" time="0.008">
+		</testcase>
+		<testcase name="test_invalid_state_transition_is_rejected" classname="test_game_manager_gdunit4" time="0.016">
+		</testcase>
+	</testsuite>
+	<testsuite id="31" name="test_input_prompts" package="tests" timestamp="2026-12-20T00:40:16" hostname="localhost" tests="25" failures="0" errors="0" skipped="0" flaky="0" time="1.268">
+		<testcase name="test_face_positions_change_labels_without_changing_binding" classname="test_input_prompts" time="0.060">
+		</testcase>
+		<testcase name="test_keyboard_override_keeps_controller_input_active" classname="test_input_prompts" time="0.035">
+		</testcase>
+		<testcase name="test_bindings_show_all_alternatives_and_preserve_modifiers" classname="test_input_prompts" time="0.033">
+		</testcase>
+		<testcase name="test_unbound_is_explicit_for_missing_action_and_device" classname="test_input_prompts" time="0.034">
+		</testcase>
+		<testcase name="test_mouse_wheel_sticks_and_triggers_have_readable_labels" classname="test_input_prompts" time="0.033">
+		</testcase>
+		<testcase name="test_drift_releases_key_echo_and_small_mouse_motion_do_not_switch_device" classname="test_input_prompts" time="0.031">
+		</testcase>
+		<testcase name="test_trigger_uses_positive_press_threshold_and_ignores_neutral" classname="test_input_prompts" time="0.077">
+		</testcase>
+		<testcase name="test_mouse_click_and_controller_disconnect_follow_active_device" classname="test_input_prompts" time="0.044">
+		</testcase>
+		<testcase name="test_changes_publish_for_context_bindings_and_live_locale" classname="test_input_prompts" time="0.047">
+		</testcase>
+		<testcase name="test_reset_restores_runtime_actions_and_all_controller_aliases" classname="test_input_prompts" time="0.030">
+		</testcase>
+		<testcase name="test_keyboard_capture_json_reload_preserves_pad_bindings_and_modifiers" classname="test_input_prompts" time="0.029">
+		</testcase>
+		<testcase name="test_invalid_keyboard_override_does_not_erase_working_bindings" classname="test_input_prompts" time="0.019">
+		</testcase>
+		<testcase name="test_invalid_style_defaults_to_automatic_without_persisting_device" classname="test_input_prompts" time="0.034">
+		</testcase>
+		<testcase name="test_shift_tab_matches_reverse_only_with_exact_modifiers" classname="test_input_prompts" time="0.035">
+		</testcase>
+		<testcase name="test_repeated_runtime_bootstraps_never_restore_remapped_keyboard_defaults" classname="test_input_prompts" time="0.034">
+		</testcase>
+		<testcase name="test_incidental_shift_keeps_attack_ability_and_dash_aliases_working" classname="test_input_prompts" time="0.049">
+		</testcase>
+		<testcase name="test_world_motion_uses_current_context_deadzone_without_platformer_interference" classname="test_input_prompts" time="0.016">
+		</testcase>
+		<testcase name="test_mouse_binding_preserves_modifier_labels" classname="test_input_prompts" time="0.016">
+		</testcase>
+		<testcase name="test_squad_strip_survives_repeated_live_refresh_and_teardown_without_orphans" classname="test_input_prompts" time="0.172">
+		</testcase>
+		<testcase name="test_forced_console_styles_draw_their_button_images" classname="test_input_prompts" time="0.024">
+		</testcase>
+		<testcase name="test_keyboard_use_keyboard_style_and_unknown_pads_keep_text" classname="test_input_prompts" time="0.022">
+		</testcase>
+		<testcase name="test_new_style_numbers_load_and_out_of_range_falls_back" classname="test_input_prompts" time="0.022">
+		</testcase>
+		<testcase name="test_rich_context_text_escapes_brackets_around_images" classname="test_input_prompts" time="0.023">
+		</testcase>
+		<testcase name="test_action_button_switches_between_images_and_text" classname="test_input_prompts" time="0.032">
+		</testcase>
+		<testcase name="test_mouse_clicks_copied_from_touches_do_not_switch_prompts_to_keyboard" classname="test_input_prompts" time="0.032">
+		</testcase>
+	</testsuite>
+	<testsuite id="32" name="test_judgment_day_aftermath" package="tests" timestamp="2026-12-20T00:40:17" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="0.196">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_judgment_day_aftermath" time="0.063">
+		</testcase>
+		<testcase name="test_missing_art_uses_results_fallback" classname="test_judgment_day_aftermath" time="0.047">
+		</testcase>
+		<testcase name="test_missing_speech_keeps_the_complete_subtitle_timeline" classname="test_judgment_day_aftermath" time="0.016">
+		</testcase>
+		<testcase name="test_independent_removal_stops_audio_and_completes_once" classname="test_judgment_day_aftermath" time="0.020">
+		</testcase>
+	</testsuite>
+	<testsuite id="33" name="test_judgment_day_intro" package="tests" timestamp="2026-12-20T00:40:18" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.164">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_judgment_day_intro" time="0.084">
+		</testcase>
+		<testcase name="test_missing_art_uses_safe_fallback" classname="test_judgment_day_intro" time="0.032">
+		</testcase>
+		<testcase name="test_cues_timeline_and_subtitles" classname="test_judgment_day_intro" time="0.016">
+		</testcase>
+	</testsuite>
+	<testsuite id="34" name="test_judgment_day_mission" package="tests" timestamp="2026-12-20T00:40:18" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.321">
+		<testcase name="test_mission_initializes_with_all_six_operatives_and_mission_header" classname="test_judgment_day_mission" time="0.084">
+		</testcase>
+		<testcase name="test_hazards_and_objectives_registered_correctly" classname="test_judgment_day_mission" time="0.065">
+		</testcase>
+		<testcase name="test_boss_and_extraction_gating" classname="test_judgment_day_mission" time="0.122">
+		</testcase>
+	</testsuite>
+	<testsuite id="35" name="test_kyoto_city" package="tests" timestamp="2026-12-20T00:40:18" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="1.069">
+		<testcase name="test_skyport_flies_to_kyoto_and_back" classname="test_kyoto_city" time="0.468">
+		</testcase>
+		<testcase name="test_kyoto_quest_advances_and_progress_survives_a_round_trip" classname="test_kyoto_city" time="0.468">
+		</testcase>
+		<testcase name="test_kyoto_art_is_complete_or_absent" classname="test_kyoto_city" time="0.008">
+		</testcase>
+		<testcase name="test_kamo_locks_builds_without_touching_campaign_progress" classname="test_kyoto_city" time="0.084">
+		</testcase>
+	</testsuite>
+	<testsuite id="36" name="test_later_cinematic_lifecycle" package="tests" timestamp="2026-12-20T00:40:19" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="3.133">
+		<testcase name="test_every_later_overlay_consumes_keyboard_pad_pointer_and_touch_skip" classname="test_later_cinematic_lifecycle" time="1.932">
+		</testcase>
+		<testcase name="test_missing_essential_art_falls_back_and_independent_removal_delivers_once" classname="test_later_cinematic_lifecycle" time="0.923">
+		</testcase>
+		<testcase name="test_visual_sampling_does_not_restart_natural_speech_playback" classname="test_later_cinematic_lifecycle" time="0.212">
+		</testcase>
+	</testsuite>
+	<testsuite id="37" name="test_later_combat_repair" package="tests" timestamp="2026-12-20T00:40:22" hostname="localhost" tests="8" failures="0" errors="0" skipped="0" flaky="0" time="8.432">
+		<testcase name="test_actual_melee_contacts_every_later_boss_hurtbox" classname="test_later_combat_repair" time="0.213">
+		</testcase>
+		<testcase name="test_actual_parry_preserves_projectile_and_returns_to_owning_boss" classname="test_later_combat_repair" time="2.718">
+		</testcase>
+		<testcase name="test_defender_clearance_cannot_automatically_award_an_ability" classname="test_later_combat_repair" time="0.330">
+		</testcase>
+		<testcase name="test_phase_boundary_requires_spatial_crossing" classname="test_later_combat_repair" time="0.205">
+		</testcase>
+		<testcase name="test_code_built_lasers_have_real_beams_and_collision" classname="test_later_combat_repair" time="0.148">
+		</testcase>
+		<testcase name="test_surya_must_walk_the_complete_heat_footprint_with_protection" classname="test_later_combat_repair" time="1.421">
+		</testcase>
+		<testcase name="test_gene_pod_accepts_the_shipped_keyboard_and_controller_attack_binding_once" classname="test_later_combat_repair" time="0.294">
+		</testcase>
+		<testcase name="test_phase_hold_sequential_support_checkpoint_retry_and_premature_terminal" classname="test_later_combat_repair" time="2.918">
+		</testcase>
+	</testsuite>
+	<testsuite id="38" name="test_level1_2d_cyber_shogun" package="tests" timestamp="2026-12-20T00:40:31" hostname="localhost" tests="9" failures="0" errors="0" skipped="0" flaky="0" time="2.518">
+		<testcase name="test_level1_loads_platformer_world" classname="test_level1_2d_cyber_shogun" time="0.214">
+		</testcase>
+		<testcase name="test_player_lands_and_jumps" classname="test_level1_2d_cyber_shogun" time="0.625">
+		</testcase>
+		<testcase name="test_all_six_operatives_keep_their_profiles" classname="test_level1_2d_cyber_shogun" time="0.287">
+		</testcase>
+		<testcase name="test_beacon_opens_gate_and_unlocks_data_blade" classname="test_level1_2d_cyber_shogun" time="0.218">
+		</testcase>
+		<testcase name="test_distant_parry_does_not_overload_shield" classname="test_level1_2d_cyber_shogun" time="0.161">
+		</testcase>
+		<testcase name="test_level1_teaches_parry_with_a_solo_squad" classname="test_level1_2d_cyber_shogun" time="0.399">
+		</testcase>
+		<testcase name="test_chasm_fall_recovers_at_checkpoint" classname="test_level1_2d_cyber_shogun" time="0.188">
+		</testcase>
+		<testcase name="test_shrine_updates_checkpoint" classname="test_level1_2d_cyber_shogun" time="0.187">
+		</testcase>
+		<testcase name="test_level_progression_chain_still_loads_cleanly" classname="test_level1_2d_cyber_shogun" time="0.061">
+		</testcase>
+	</testsuite>
+	<testsuite id="39" name="test_level_selection_2d" package="tests" timestamp="2026-12-20T00:40:33" hostname="localhost" tests="5" failures="0" errors="0" skipped="0" flaky="0" time="4.120">
+		<testcase name="test_campaign_maps_to_five_2d_missions" classname="test_level_selection_2d" time="3.883">
+		</testcase>
+		<testcase name="test_sector_buttons_launch_the_matching_mission" classname="test_level_selection_2d" time="0.026">
+		</testcase>
+		<testcase name="test_progression_enables_only_unlocked_missions" classname="test_level_selection_2d" time="0.038">
+		</testcase>
+		<testcase name="test_training_level_is_removed" classname="test_level_selection_2d" time="0.030">
+		</testcase>
+		<testcase name="test_prepare_mission_sets_squad_for_that_level" classname="test_level_selection_2d" time="0.034">
+		</testcase>
+	</testsuite>
+	<testsuite id="40" name="test_menu_session_focus" package="tests" timestamp="2026-12-20T00:40:37" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="1.765">
+		<testcase name="test_empty_history_returns_keyboard_focus_to_play" classname="test_menu_session_focus" time="1.069">
+		</testcase>
+		<testcase name="test_cancel_deletion_focuses_custom_session_button" classname="test_menu_session_focus" time="0.347">
+		</testcase>
+		<testcase name="test_empty_session_list_focuses_back_button" classname="test_menu_session_focus" time="0.280">
+		</testcase>
+	</testsuite>
+	<testsuite id="41" name="test_mission_readability" package="tests" timestamp="2026-12-20T00:40:39" hostname="localhost" tests="7" failures="0" errors="0" skipped="0" flaky="0" time="4.228">
+		<testcase name="test_lantern_instruction_survives_lesson_use_and_requires_deflection" classname="test_mission_readability" time="0.269">
+		</testcase>
+		<testcase name="test_beacon_state_binding_and_recovery_guidance" classname="test_mission_readability" time="0.217">
+		</testcase>
+		<testcase name="test_rescue_status_orders_defenders_fire_movement_and_arrival" classname="test_mission_readability" time="0.420">
+		</testcase>
+		<testcase name="test_final_rescue_highlights_barrier_then_battery_and_spire_names_its_defenders" classname="test_mission_readability" time="0.202">
+		</testcase>
+		<testcase name="test_recruited_abilities_secure_real_rescue_fire_and_titan_barrier" classname="test_mission_readability" time="1.234">
+		</testcase>
+		<testcase name="test_retirement_releases_budget_and_reactivation_cannot_farm_rewards" classname="test_mission_readability" time="1.425">
+		</testcase>
+		<testcase name="test_neon_optional_seals_absent_and_all_checkpoints_use_objective_milestones" classname="test_mission_readability" time="0.285">
+		</testcase>
+	</testsuite>
+	<testsuite id="42" name="test_mission_speech_queue" package="tests" timestamp="2026-12-20T00:40:44" hostname="localhost" tests="9" failures="0" errors="0" skipped="0" flaky="0" time="2.707">
+		<testcase name="test_fifo_duplicate_and_status_ownership" classname="test_mission_speech_queue" time="0.256">
+		</testcase>
+		<testcase name="test_pause_preserves_playback_and_cancel_clears_pending" classname="test_mission_speech_queue" time="0.276">
+		</testcase>
+		<testcase name="test_missing_audio_keeps_full_subtitle_and_progresses" classname="test_mission_speech_queue" time="0.170">
+		</testcase>
+		<testcase name="test_existing_scheduler_uses_only_shared_player" classname="test_mission_speech_queue" time="0.770">
+		</testcase>
+		<testcase name="test_later_collectible_triggers_shared_english_speech" classname="test_mission_speech_queue" time="0.661">
+		</testcase>
+		<testcase name="test_production_fall_recovery_cancels_active_and_pending_speech" classname="test_mission_speech_queue" time="0.069">
+		</testcase>
+		<testcase name="test_real_cue_plays_on_voice_bus_with_its_table_gain" classname="test_mission_speech_queue" time="0.060">
+		</testcase>
+		<testcase name="test_mission_music_plays_on_music_bus_with_its_table_gain" classname="test_mission_speech_queue" time="0.216">
+		</testcase>
+		<testcase name="test_every_mission_scene_track_has_a_music_gain" classname="test_mission_speech_queue" time="0.098">
+		</testcase>
+	</testsuite>
+	<testsuite id="43" name="test_names_without_numbers" package="tests" timestamp="2026-12-20T00:40:46" hostname="localhost" tests="7" failures="0" errors="0" skipped="0" flaky="0" time="4.113">
+		<testcase name="test_surya_cannot_be_fielded_and_records_have_no_hurtbox" classname="test_names_without_numbers" time="0.084">
+		</testcase>
+		<testcase name="test_context_terminals_require_proximity_and_completed_defenders" classname="test_names_without_numbers" time="0.051">
+		</testcase>
+		<testcase name="test_pointer_and_touch_operate_only_a_ready_nearby_console" classname="test_names_without_numbers" time="0.091">
+		</testcase>
+		<testcase name="test_each_defense_stage_resets_incomplete_attempt_and_retains_prior_stages" classname="test_names_without_numbers" time="3.526">
+		</testcase>
+		<testcase name="test_archive_defenders_spawn_above_solid_stairs_and_galleries" classname="test_names_without_numbers" time="0.121">
+		</testcase>
+		<testcase name="test_pause_blocks_context_and_mission_progress" classname="test_names_without_numbers" time="0.049">
+		</testcase>
+		<testcase name="test_mission_five_epilogue_precedes_results_without_new_progression" classname="test_names_without_numbers" time="0.117">
+		</testcase>
+	</testsuite>
+	<testsuite id="44" name="test_names_without_numbers_aftermath" package="tests" timestamp="2026-12-20T00:40:50" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="0.106">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_names_without_numbers_aftermath" time="0.023">
+		</testcase>
+		<testcase name="test_missing_art_uses_results_fallback" classname="test_names_without_numbers_aftermath" time="0.014">
+		</testcase>
+		<testcase name="test_missing_speech_keeps_the_complete_subtitle_timeline" classname="test_names_without_numbers_aftermath" time="0.017">
+		</testcase>
+		<testcase name="test_independent_removal_stops_audio_and_completes_once" classname="test_names_without_numbers_aftermath" time="0.015">
+		</testcase>
+	</testsuite>
+	<testsuite id="45" name="test_neon_rust_aftermath" package="tests" timestamp="2026-12-20T00:40:50" hostname="localhost" tests="9" failures="0" errors="0" skipped="0" flaky="0" time="0.337">
+		<testcase name="test_missing_speech_retains_full_duration_and_subtitles" classname="test_neon_rust_aftermath" time="0.090">
+		</testcase>
+		<testcase name="test_skip_releases_mapped_jump_action" classname="test_neon_rust_aftermath" time="0.022">
+		</testcase>
+		<testcase name="test_early_middle_late_and_natural_finish_emit_once" classname="test_neon_rust_aftermath" time="0.048">
+		</testcase>
+		<testcase name="test_missing_art_converges_on_results" classname="test_neon_rust_aftermath" time="0.016">
+		</testcase>
+		<testcase name="test_pointer_and_touch_skip_only_inside_button" classname="test_neon_rust_aftermath" time="0.021">
+		</testcase>
+		<testcase name="test_final_scorecard_returns_to_world_and_preserves_grades" classname="test_neon_rust_aftermath" time="0.010">
+		</testcase>
+		<testcase name="test_all_keyboard_and_controller_skips_consume_once" classname="test_neon_rust_aftermath" time="0.032">
+		</testcase>
+		<testcase name="test_teardown_does_not_emit_results" classname="test_neon_rust_aftermath" time="0.012">
+		</testcase>
+		<testcase name="test_teardown_restores_existing_cursor_and_prompt_state" classname="test_neon_rust_aftermath" time="0.014">
+		</testcase>
+	</testsuite>
+	<testsuite id="46" name="test_neon_rust_gameplay" package="tests" timestamp="2026-12-20T00:40:51" hostname="localhost" tests="10" failures="0" errors="0" skipped="0" flaky="0" time="3.231">
+		<testcase name="test_defended_targets_reject_wrong_and_premature_abilities" classname="test_neon_rust_gameplay" time="0.236">
+		</testcase>
+		<testcase name="test_cap_finite_completion_and_duplicate_rewards" classname="test_neon_rust_gameplay" time="0.188">
+		</testcase>
+		<testcase name="test_recruit_prerequisites" classname="test_neon_rust_gameplay" time="0.094">
+		</testcase>
+		<testcase name="test_recovery_retains_objectives_but_restarts_incomplete_encounters" classname="test_neon_rust_gameplay" time="0.158">
+		</testcase>
+		<testcase name="test_death_suspends_hazards_and_clears_rounds" classname="test_neon_rust_gameplay" time="1.100">
+		</testcase>
+		<testcase name="test_practice_beam_and_all_landing_metrics" classname="test_neon_rust_gameplay" time="0.288">
+		</testcase>
+		<testcase name="test_aura_lesson_requires_opening_the_practice_lock" classname="test_neon_rust_gameplay" time="0.211">
+		</testcase>
+		<testcase name="test_mirage_lesson_requires_actual_crossing_and_recovery_retains_it" classname="test_neon_rust_gameplay" time="0.176">
+		</testcase>
+		<testcase name="test_reinforcement_recovery_restarts_only_incomplete_group" classname="test_neon_rust_gameplay" time="0.273">
+		</testcase>
+		<testcase name="test_aftermath_is_frozen_and_extraction_requires_escape" classname="test_neon_rust_gameplay" time="0.388">
+		</testcase>
+	</testsuite>
+	<testsuite id="47" name="test_neon_rust_intro" package="tests" timestamp="2026-12-20T00:40:54" hostname="localhost" tests="9" failures="0" errors="0" skipped="0" flaky="0" time="0.974">
+		<testcase name="test_arrival_freezes_complete_mission_and_restores_once" classname="test_neon_rust_intro" time="0.225">
+		</testcase>
+		<testcase name="test_teardown_restores_mission_and_recovery_does_not_replay" classname="test_neon_rust_intro" time="0.192">
+		</testcase>
+		<testcase name="test_snapshot_preserves_nondefault_hud_audio_and_process_modes" classname="test_neon_rust_intro" time="0.129">
+		</testcase>
+		<testcase name="test_early_middle_late_and_natural_finish_emit_once" classname="test_neon_rust_intro" time="0.158">
+		</testcase>
+		<testcase name="test_missing_art_converges_on_gameplay" classname="test_neon_rust_intro" time="0.021">
+		</testcase>
+		<testcase name="test_pointer_and_touch_skip_only_inside_button" classname="test_neon_rust_intro" time="0.031">
+		</testcase>
+		<testcase name="test_all_keyboard_and_controller_skips_consume_once" classname="test_neon_rust_intro" time="0.051">
+		</testcase>
+		<testcase name="test_teardown_does_not_emit_gameplay" classname="test_neon_rust_intro" time="0.025">
+		</testcase>
+		<testcase name="test_teardown_restores_existing_cursor_and_prompt_state" classname="test_neon_rust_intro" time="0.022">
+		</testcase>
+	</testsuite>
+	<testsuite id="48" name="test_operative_swap" package="tests" timestamp="2026-12-20T00:40:55" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="1.487">
+		<testcase name="test_locked_operatives_cannot_be_fielded" classname="test_operative_swap" time="0.134">
+		</testcase>
+		<testcase name="test_swap_keeps_health_ratio_and_applies_new_profile" classname="test_operative_swap" time="0.075">
+		</testcase>
+		<testcase name="test_swap_lockout" classname="test_operative_swap" time="1.106">
+		</testcase>
+		<testcase name="test_cycle_and_squad_strip" classname="test_operative_swap" time="0.112">
+		</testcase>
+	</testsuite>
+	<testsuite id="49" name="test_phase4_hazards_and_audio" package="tests" timestamp="2026-12-20T00:40:57" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="0.894">
+		<testcase name="test_laser_grid_scene_structure_and_properties" classname="test_phase4_hazards_and_audio" time="0.017">
+		</testcase>
+		<testcase name="test_hazard_floor_scene_structure_and_properties" classname="test_phase4_hazards_and_audio" time="0.016">
+		</testcase>
+		<testcase name="test_cyber_shogun_has_audio_and_combat_setup" classname="test_phase4_hazards_and_audio" time="0.028">
+		</testcase>
+		<testcase name="test_levels_contain_hazards_container" classname="test_phase4_hazards_and_audio" time="0.765">
+		</testcase>
+	</testsuite>
+	<testsuite id="50" name="test_phase5_boss_and_victory" package="tests" timestamp="2026-12-20T00:40:57" hostname="localhost" tests="6" failures="0" errors="0" skipped="0" flaky="0" time="0.238">
+		<testcase name="test_boss_audio_assets_exist" classname="test_phase5_boss_and_victory" time="0.009">
+		</testcase>
+		<testcase name="test_boss_mech_scene_structure_and_defaults" classname="test_phase5_boss_and_victory" time="0.017">
+		</testcase>
+		<testcase name="test_boss_mech_phase2_transition_and_overdrive" classname="test_phase5_boss_and_victory" time="0.020">
+		</testcase>
+		<testcase name="test_boss_missile_scene_and_properties" classname="test_phase5_boss_and_victory" time="0.010">
+		</testcase>
+		<testcase name="test_victory_scorecard_structure_and_rank_evaluation" classname="test_phase5_boss_and_victory" time="0.011">
+		</testcase>
+		<testcase name="test_level4_contains_boss_and_scorecard" classname="test_phase5_boss_and_victory" time="0.113">
+		</testcase>
+	</testsuite>
+	<testsuite id="51" name="test_phase6_operative_synergy" package="tests" timestamp="2026-12-20T00:40:58" hostname="localhost" tests="6" failures="0" errors="0" skipped="0" flaky="0" time="0.160">
+		<testcase name="test_shogun_default_operative_profile" classname="test_phase6_operative_synergy" time="0.014">
+		</testcase>
+		<testcase name="test_switching_to_surya_prime_solar_tank" classname="test_phase6_operative_synergy" time="0.019">
+		</testcase>
+		<testcase name="test_switching_to_mirage_blade_phantom_assassin" classname="test_phase6_operative_synergy" time="0.022">
+		</testcase>
+		<testcase name="test_apex_titan_armor_mitigation_on_damage" classname="test_phase6_operative_synergy" time="0.019">
+		</testcase>
+		<testcase name="test_combat_hud_reflects_operative_abilities_and_styling" classname="test_phase6_operative_synergy" time="0.021">
+		</testcase>
+		<testcase name="test_scorecard_evaluates_active_operative_title" classname="test_phase6_operative_synergy" time="0.010">
+		</testcase>
+	</testsuite>
+	<testsuite id="52" name="test_rendered_character_assets" package="tests" timestamp="2026-12-20T00:40:58" hostname="localhost" tests="6" failures="0" errors="0" skipped="0" flaky="0" time="0.400">
+		<testcase name="test_present_operative_art_matches_the_old_contract" classname="test_rendered_character_assets" time="0.043">
+		</testcase>
+		<testcase name="test_deploying_an_operative_uses_its_frames_or_the_placeholder" classname="test_rendered_character_assets" time="0.020">
+		</testcase>
+		<testcase name="test_selection_uses_the_matching_portrait_when_present" classname="test_rendered_character_assets" time="0.207">
+		</testcase>
+		<testcase name="test_enemies_use_their_own_frames_or_the_placeholder" classname="test_rendered_character_assets" time="0.032">
+		</testcase>
+		<testcase name="test_rollback_portraits_and_reused_sprite_sheets_are_removed" classname="test_rendered_character_assets" time="0.012">
+		</testcase>
+		<testcase name="test_campaign_bosses_use_spritecook_bodies_without_legacy_chassis" classname="test_rendered_character_assets" time="0.026">
+		</testcase>
+	</testsuite>
+	<testsuite id="53" name="test_scene_cleanup" package="tests" timestamp="2026-12-20T00:40:58" hostname="localhost" tests="1" failures="0" errors="0" skipped="0" flaky="0" time="0.369">
+		<testcase name="test_all_scenes_load_without_3d_nodes_or_background_photos" classname="test_scene_cleanup" time="0.354">
+		</testcase>
+	</testsuite>
+	<testsuite id="54" name="test_shattered_aegis_intro" package="tests" timestamp="2026-12-20T00:40:59" hostname="localhost" tests="10" failures="0" errors="0" skipped="0" flaky="0" time="0.962">
+		<testcase name="test_arrival_freezes_complete_mission_and_restores_once" classname="test_shattered_aegis_intro" time="0.273">
+		</testcase>
+		<testcase name="test_teardown_restores_mission_and_recovery_does_not_replay" classname="test_shattered_aegis_intro" time="0.092">
+		</testcase>
+		<testcase name="test_snapshot_preserves_nondefault_hud_audio_and_process_modes" classname="test_shattered_aegis_intro" time="0.080">
+		</testcase>
+		<testcase name="test_early_middle_late_and_natural_finish_emit_once" classname="test_shattered_aegis_intro" time="0.041">
+		</testcase>
+		<testcase name="test_missing_art_converges_on_gameplay" classname="test_shattered_aegis_intro" time="0.017">
+		</testcase>
+		<testcase name="test_pointer_and_touch_skip_only_inside_button" classname="test_shattered_aegis_intro" time="0.025">
+		</testcase>
+		<testcase name="test_all_keyboard_and_controller_skips_consume_once" classname="test_shattered_aegis_intro" time="0.041">
+		</testcase>
+		<testcase name="test_teardown_does_not_emit_gameplay" classname="test_shattered_aegis_intro" time="0.017">
+		</testcase>
+		<testcase name="test_teardown_restores_existing_cursor_and_prompt_state" classname="test_shattered_aegis_intro" time="0.036">
+		</testcase>
+		<testcase name="test_every_shot_preserves_roster_active_operative_and_locked_gameplay" classname="test_shattered_aegis_intro" time="0.242">
+		</testcase>
+	</testsuite>
+	<testsuite id="55" name="test_shogun_art_study" package="tests" timestamp="2026-12-20T00:41:00" hostname="localhost" tests="6" failures="0" errors="0" skipped="0" flaky="0" time="0.841">
+		<testcase name="test_all_operatives_switch_preview_and_use_their_spritecook_frames_when_present" classname="test_shogun_art_study" time="0.164">
+		</testcase>
+		<testcase name="test_every_loadout_button_drives_matching_ability_slot" classname="test_shogun_art_study" time="0.150">
+		</testcase>
+		<testcase name="test_movement_and_selection_reset_preview_state" classname="test_shogun_art_study" time="0.138">
+		</testcase>
+		<testcase name="test_shogun_melee_actions_remain_available" classname="test_shogun_art_study" time="0.097">
+		</testcase>
+		<testcase name="test_merged_dossier_has_two_panels_and_contains_preview_and_deploy" classname="test_shogun_art_study" time="0.109">
+		</testcase>
+		<testcase name="test_merged_navigation_returns_to_selected_operative_and_skips_hidden_actions" classname="test_shogun_art_study" time="0.113">
+		</testcase>
+	</testsuite>
+	<testsuite id="56" name="test_signature_abilities" package="tests" timestamp="2026-12-20T00:41:00" hostname="localhost" tests="11" failures="0" errors="0" skipped="0" flaky="0" time="0.329">
+		<testcase name="test_each_operative_reports_its_own_ability_tag" classname="test_signature_abilities" time="0.044">
+		</testcase>
+		<testcase name="test_titan_slam_breaks_rubble_but_shogun_cannot" classname="test_signature_abilities" time="0.029">
+		</testcase>
+		<testcase name="test_slam_out_of_range_does_nothing" classname="test_signature_abilities" time="0.020">
+		</testcase>
+		<testcase name="test_oceanus_douses_fire_only_when_facing_it" classname="test_signature_abilities" time="0.020">
+		</testcase>
+		<testcase name="test_phoenicia_pulse_opens_sonic_lock" classname="test_signature_abilities" time="0.016">
+		</testcase>
+		<testcase name="test_other_abilities_do_not_open_sonic_lock" classname="test_signature_abilities" time="0.044">
+		</testcase>
+		<testcase name="test_mirage_phase_ignores_hazards_but_not_ranged_fire" classname="test_signature_abilities" time="0.018">
+		</testcase>
+		<testcase name="test_surya_bulwark_absorbs_hazards_and_ranged_fire" classname="test_signature_abilities" time="0.014">
+		</testcase>
+		<testcase name="test_without_a_window_hazards_hurt" classname="test_signature_abilities" time="0.013">
+		</testcase>
+		<testcase name="test_shogun_parry_reflects_ranged_attack" classname="test_signature_abilities" time="0.016">
+		</testcase>
+		<testcase name="test_ability_cooldown_blocks_immediate_reuse" classname="test_signature_abilities" time="0.015">
+		</testcase>
+	</testsuite>
+	<testsuite id="57" name="test_spire_outer_hull_aftermath" package="tests" timestamp="2026-12-20T00:41:01" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="0.153">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_spire_outer_hull_aftermath" time="0.031">
+		</testcase>
+		<testcase name="test_missing_art_uses_results_fallback" classname="test_spire_outer_hull_aftermath" time="0.031">
+		</testcase>
+		<testcase name="test_missing_speech_keeps_the_complete_subtitle_timeline" classname="test_spire_outer_hull_aftermath" time="0.021">
+		</testcase>
+		<testcase name="test_independent_removal_stops_audio_and_completes_once" classname="test_spire_outer_hull_aftermath" time="0.029">
+		</testcase>
+	</testsuite>
+	<testsuite id="58" name="test_spire_outer_hull_intro" package="tests" timestamp="2026-12-20T00:41:01" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.173">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_spire_outer_hull_intro" time="0.075">
+		</testcase>
+		<testcase name="test_missing_art_uses_safe_fallback" classname="test_spire_outer_hull_intro" time="0.031">
+		</testcase>
+		<testcase name="test_cues_timeline_and_subtitles" classname="test_spire_outer_hull_intro" time="0.025">
+		</testcase>
+	</testsuite>
+	<testsuite id="59" name="test_spire_outer_hull_mission" package="tests" timestamp="2026-12-20T00:41:01" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.313">
+		<testcase name="test_mission_initializes_with_all_six_operatives_and_mission_header" classname="test_spire_outer_hull_mission" time="0.101">
+		</testcase>
+		<testcase name="test_hazards_and_objectives_registered_correctly" classname="test_spire_outer_hull_mission" time="0.077">
+		</testcase>
+		<testcase name="test_boss_and_extraction_gating" classname="test_spire_outer_hull_mission" time="0.086">
+		</testcase>
+	</testsuite>
+	<testsuite id="60" name="test_spritecook_enemy_visuals" package="tests" timestamp="2026-12-20T00:41:01" hostname="localhost" tests="2" failures="0" errors="0" skipped="0" flaky="0" time="0.061">
+		<testcase name="test_campaign_sentry_uses_spritecook_without_changing_hurtbox" classname="test_spritecook_enemy_visuals" time="0.017">
+		</testcase>
+		<testcase name="test_open_world_hostile_uses_spritecook_with_feet_on_ground_ring" classname="test_spritecook_enemy_visuals" time="0.014">
+		</testcase>
+	</testsuite>
+	<testsuite id="61" name="test_stand_in_assets" package="tests" timestamp="2026-12-20T00:41:01" hostname="localhost" tests="5" failures="0" errors="0" skipped="0" flaky="0" time="0.104">
+		<testcase name="test_present_files_import_and_absent_ones_are_not_referenced" classname="test_stand_in_assets" time="0.011">
+		</testcase>
+		<testcase name="test_robot_direction_matches_the_art" classname="test_stand_in_assets" time="0.010">
+		</testcase>
+		<testcase name="test_sentry_shows_drone_sprite" classname="test_stand_in_assets" time="0.010">
+		</testcase>
+		<testcase name="test_bike_uses_art_and_faces_travel_direction" classname="test_stand_in_assets" time="0.015">
+		</testcase>
+		<testcase name="test_destroyed_sentry_leaves_explosion_sound_behind" classname="test_stand_in_assets" time="0.009">
+		</testcase>
+	</testsuite>
+	<testsuite id="62" name="test_startup_2d" package="tests" timestamp="2026-12-20T00:41:02" hostname="localhost" tests="2" failures="0" errors="0" skipped="0" flaky="0" time="0.107">
+		<testcase name="test_default_launch_uses_2d_menu" classname="test_startup_2d" time="0.009">
+		</testcase>
+		<testcase name="test_briefing_creates_no_3d_nodes_at_runtime" classname="test_startup_2d" time="0.076">
+		</testcase>
+	</testsuite>
+	<testsuite id="63" name="test_stratos_docks_aftermath" package="tests" timestamp="2026-12-20T00:41:02" hostname="localhost" tests="4" failures="0" errors="0" skipped="0" flaky="0" time="0.161">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_stratos_docks_aftermath" time="0.037">
+		</testcase>
+		<testcase name="test_missing_art_uses_results_fallback" classname="test_stratos_docks_aftermath" time="0.030">
+		</testcase>
+		<testcase name="test_missing_speech_keeps_the_complete_subtitle_timeline" classname="test_stratos_docks_aftermath" time="0.020">
+		</testcase>
+		<testcase name="test_independent_removal_stops_audio_and_completes_once" classname="test_stratos_docks_aftermath" time="0.027">
+		</testcase>
+	</testsuite>
+	<testsuite id="64" name="test_stratos_docks_intro" package="tests" timestamp="2026-12-20T00:41:02" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.120">
+		<testcase name="test_skip_and_natural_finish_stop_owned_audio_and_emit_once" classname="test_stratos_docks_intro" time="0.035">
+		</testcase>
+		<testcase name="test_missing_art_uses_safe_fallback" classname="test_stratos_docks_intro" time="0.031">
+		</testcase>
+		<testcase name="test_cues_timeline_and_subtitles" classname="test_stratos_docks_intro" time="0.021">
+		</testcase>
+	</testsuite>
+	<testsuite id="65" name="test_stratos_docks_mission" package="tests" timestamp="2026-12-20T00:41:02" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.412">
+		<testcase name="test_mission_initializes_with_all_six_operatives_and_mission_header" classname="test_stratos_docks_mission" time="0.115">
+		</testcase>
+		<testcase name="test_hazards_and_objectives_registered_correctly" classname="test_stratos_docks_mission" time="0.169">
+		</testcase>
+		<testcase name="test_boss_and_extraction_gating" classname="test_stratos_docks_mission" time="0.080">
+		</testcase>
+	</testsuite>
+	<testsuite id="66" name="test_tokyo_remembers" package="tests" timestamp="2026-12-20T00:41:02" hostname="localhost" tests="5" failures="0" errors="0" skipped="0" flaky="0" time="0.482">
+		<testcase name="test_extraction_freezes_mission_and_results_use_snapshot" classname="test_tokyo_remembers" time="0.321">
+		</testcase>
+		<testcase name="test_early_middle_late_and_natural_finish_emit_once" classname="test_tokyo_remembers" time="0.042">
+		</testcase>
+		<testcase name="test_missing_art_converges_on_results" classname="test_tokyo_remembers" time="0.017">
+		</testcase>
+		<testcase name="test_pointer_and_touch_skip_only_inside_button" classname="test_tokyo_remembers" time="0.025">
+		</testcase>
+		<testcase name="test_final_scorecard_returns_to_world_and_preserves_grades" classname="test_tokyo_remembers" time="0.011">
+		</testcase>
+	</testsuite>
+	<testsuite id="67" name="test_touch_controls" package="tests" timestamp="2026-12-20T00:41:03" hostname="localhost" tests="13" failures="0" errors="0" skipped="0" flaky="0" time="0.485">
+		<testcase name="test_button_touch_holds_its_action_until_release" classname="test_touch_controls" time="0.014">
+		</testcase>
+		<testcase name="test_two_fingers_hold_two_actions" classname="test_touch_controls" time="0.012">
+		</testcase>
+		<testcase name="test_joystick_sets_direction_strength_and_release_clears_it" classname="test_touch_controls" time="0.014">
+		</testcase>
+		<testcase name="test_platformer_stick_up_never_jumps" classname="test_touch_controls" time="0.014">
+		</testcase>
+		<testcase name="test_hiding_releases_held_actions" classname="test_touch_controls" time="0.016">
+		</testcase>
+		<testcase name="test_touch_shows_and_keys_hide_but_emulated_mouse_does_not" classname="test_touch_controls" time="0.013">
+		</testcase>
+		<testcase name="test_squad_button_hides_and_shows" classname="test_touch_controls" time="0.012">
+		</testcase>
+		<testcase name="test_buttons_stay_inside_the_viewport_without_overlapping" classname="test_touch_controls" time="0.021">
+		</testcase>
+		<testcase name="test_emulated_mouse_is_not_deliberate_mouse_use" classname="test_touch_controls" time="0.014">
+		</testcase>
+		<testcase name="test_mission_tap_keeps_touch_hint_and_shows_controls" classname="test_touch_controls" time="0.079">
+		</testcase>
+		<testcase name="test_hidden_controls_ignore_held_thumb_and_reset_the_joystick" classname="test_touch_controls" time="0.015">
+		</testcase>
+		<testcase name="test_focus_loss_releases_everything" classname="test_touch_controls" time="0.015">
+		</testcase>
+		<testcase name="test_isometric_pause_has_a_tappable_resume" classname="test_touch_controls" time="0.130">
+		</testcase>
+	</testsuite>
+	<testsuite id="68" name="test_voice_bus" package="tests" timestamp="2026-12-20T00:41:03" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.079">
+		<testcase name="test_voice_bus_exists_and_sends_into_sfx" classname="test_voice_bus" time="0.013">
+		</testcase>
+		<testcase name="test_voice_bus_limits_boosted_peaks" classname="test_voice_bus" time="0.012">
+		</testcase>
+		<testcase name="test_voice_gain_table_imports" classname="test_voice_bus" time="0.013">
+		</testcase>
+	</testsuite>
+	<testsuite id="69" name="test_wildfire_aftermath" package="tests" timestamp="2026-12-20T00:41:04" hostname="localhost" tests="7" failures="0" errors="0" skipped="0" flaky="0" time="0.385">
+		<testcase name="test_early_middle_late_and_natural_finish_emit_once" classname="test_wildfire_aftermath" time="0.159">
+		</testcase>
+		<testcase name="test_missing_art_converges_on_results" classname="test_wildfire_aftermath" time="0.015">
+		</testcase>
+		<testcase name="test_pointer_and_touch_skip_only_inside_button" classname="test_wildfire_aftermath" time="0.023">
+		</testcase>
+		<testcase name="test_final_scorecard_returns_to_world_and_preserves_grades" classname="test_wildfire_aftermath" time="0.015">
+		</testcase>
+		<testcase name="test_all_keyboard_and_controller_skips_consume_once" classname="test_wildfire_aftermath" time="0.041">
+		</testcase>
+		<testcase name="test_teardown_does_not_emit_results" classname="test_wildfire_aftermath" time="0.030">
+		</testcase>
+		<testcase name="test_teardown_restores_existing_cursor_and_prompt_state" classname="test_wildfire_aftermath" time="0.025">
+		</testcase>
+	</testsuite>
+	<testsuite id="70" name="test_wildfire_gameplay" package="tests" timestamp="2026-12-20T00:41:04" hostname="localhost" tests="14" failures="0" errors="0" skipped="0" flaky="0" time="3.344">
+		<testcase name="test_encounter_boundaries_and_completed_groups_never_respawn" classname="test_wildfire_gameplay" time="0.242">
+		</testcase>
+		<testcase name="test_rescue_requires_combat_and_fire_then_permanently_secures_route" classname="test_wildfire_gameplay" time="0.112">
+		</testcase>
+		<testcase name="test_traversal_fire_reignites_and_wrong_abilities_fail" classname="test_wildfire_gameplay" time="0.079">
+		</testcase>
+		<testcase name="test_battery_shield_relay_duplicates_and_permanent_artillery_stop" classname="test_wildfire_gameplay" time="0.110">
+		</testcase>
+		<testcase name="test_artillery_locks_target_rejects_safe_zones_and_cancels_before_fall" classname="test_wildfire_gameplay" time="0.107">
+		</testcase>
+		<testcase name="test_recovery_restarts_incomplete_group_without_duplicate_rewards" classname="test_wildfire_gameplay" time="0.099">
+		</testcase>
+		<testcase name="test_recruits_precede_required_gates_and_device_prompts_follow_input" classname="test_wildfire_gameplay" time="0.094">
+		</testcase>
+		<testcase name="test_extraction_portal_rejects_incomplete_mission" classname="test_wildfire_gameplay" time="0.105">
+		</testcase>
+		<testcase name="test_complete_objective_chain_survives_recovery_at_every_milestone" classname="test_wildfire_gameplay" time="0.532">
+		</testcase>
+		<testcase name="test_defeat_cancels_projectiles_and_restarts_incomplete_encounters" classname="test_wildfire_gameplay" time="1.159">
+		</testcase>
+		<testcase name="test_gunner_round_uses_existing_parry_and_swept_cover_collision" classname="test_wildfire_gameplay" time="0.147">
+		</testcase>
+		<testcase name="test_new_systems_remain_inactive_until_natural_arrival_handoff" classname="test_wildfire_gameplay" time="0.093">
+		</testcase>
+		<testcase name="test_overpass_checkpoint_requires_shelter_safety" classname="test_wildfire_gameplay" time="0.182">
+		</testcase>
+		<testcase name="test_gunner_warns_bursts_three_times_then_recovers" classname="test_wildfire_gameplay" time="0.113">
+		</testcase>
+	</testsuite>
+	<testsuite id="71" name="test_world_expansion_phase1" package="tests" timestamp="2026-12-20T00:41:07" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.432">
+		<testcase name="test_player_bike_mounting_and_restrictions" classname="test_world_expansion_phase1" time="0.015">
+		</testcase>
+		<testcase name="test_player_topdown_combat_actions_and_mitigation" classname="test_world_expansion_phase1" time="0.254">
+		</testcase>
+		<testcase name="test_world_scene_has_safehouse_and_resident_markers" classname="test_world_expansion_phase1" time="0.109">
+		</testcase>
+	</testsuite>
+	<testsuite id="72" name="test_world_expansion_phase2" package="tests" timestamp="2026-12-20T00:41:08" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.138">
+		<testcase name="test_player_boat_mounting_and_water_restrictions" classname="test_world_expansion_phase2" time="0.012">
+		</testcase>
+		<testcase name="test_world_inspection_has_phase2_fields" classname="test_world_expansion_phase2" time="0.078">
+		</testcase>
+		<testcase name="test_urban_safehouse_vitals_restoration" classname="test_world_expansion_phase2" time="0.012">
+		</testcase>
+	</testsuite>
+	<testsuite id="73" name="test_world_expansion_phase3" package="tests" timestamp="2026-12-20T00:41:08" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.166">
+		<testcase name="test_world_inspection_has_dynamic_weather" classname="test_world_expansion_phase3" time="0.105">
+		</testcase>
+		<testcase name="test_natural_safehouse_vitals_restoration" classname="test_world_expansion_phase3" time="0.014">
+		</testcase>
+		<testcase name="test_reservoir_boat_traversal" classname="test_world_expansion_phase3" time="0.010">
+		</testcase>
+	</testsuite>
+	<testsuite id="74" name="test_world_expansion_phase4" package="tests" timestamp="2026-12-20T00:41:08" hostname="localhost" tests="3" failures="0" errors="0" skipped="0" flaky="0" time="0.314">
+		<testcase name="test_world_inspection_exposes_accessibility_and_endgame_state" classname="test_world_expansion_phase4" time="0.110">
+		</testcase>
+		<testcase name="test_accessibility_profile_scaling_logic" classname="test_world_expansion_phase4" time="0.084">
+		</testcase>
+		<testcase name="test_operation_mastery_evaluator" classname="test_world_expansion_phase4" time="0.079">
+		</testcase>
+	</testsuite>
+	<testsuite id="75" name="test_world_exploration" package="tests" timestamp="2026-12-20T00:41:08" hostname="localhost" tests="2" failures="1" errors="0" skipped="0" flaky="0" time="0.278">
+		<testcase name="test_world_streams_nine_chunks_and_map_blocks_movement" classname="test_world_exploration" time="0.250">
+			<failure message="FAILED: res://tests/test_world_exploration.gd:42" type="FAILURE">
+<![CDATA[
+Expecting:
+ 319
+ but was
+ 323
+	at 'test_world_streams_nine_chunks_and_map_blocks_movement' in res://tests/test_world_exploration.gd:42
+]]>
+			</failure>
+		</testcase>
+	</testsuite>
+	<testsuite id="76" name="test_world_phase1_play" package="tests" timestamp="2026-12-20T00:41:09" hostname="localhost" tests="10" failures="0" errors="0" skipped="0" flaky="0" time="13.915">
+		<testcase name="test_resident_step_completes_by_day" classname="test_world_phase1_play" time="0.242">
+		</testcase>
+		<testcase name="test_resident_is_found_at_evening_position" classname="test_world_phase1_play" time="0.286">
+		</testcase>
+		<testcase name="test_leaving_a_conversation_changes_nothing" classname="test_world_phase1_play" time="0.237">
+		</testcase>
+		<testcase name="test_resident_and_safehouse_are_both_reachable" classname="test_world_phase1_play" time="0.257">
+		</testcase>
+		<testcase name="test_branch_choice_is_picked_by_button_and_completes_quest" classname="test_world_phase1_play" time="0.294">
+		</testcase>
+		<testcase name="test_all_six_operatives_can_destroy_a_drone" classname="test_world_phase1_play" time="6.703">
+		</testcase>
+		<testcase name="test_combat_objective_counts_real_kills" classname="test_world_phase1_play" time="4.701">
+		</testcase>
+		<testcase name="test_defeat_returns_to_safe_arrival_and_keeps_progress" classname="test_world_phase1_play" time="0.404">
+		</testcase>
+		<testcase name="test_pursuit_blocks_transit_until_escape" classname="test_world_phase1_play" time="0.342">
+		</testcase>
+		<testcase name="test_ninth_hostile_is_refused_by_the_budget" classname="test_world_phase1_play" time="0.205">
+		</testcase>
+	</testsuite>
+	<testsuite id="77" name="test_written_localization" package="tests" timestamp="2026-12-20T00:41:23" hostname="localhost" tests="8" failures="0" errors="1" skipped="0" flaky="0" time="1.900">
+		<testcase name="test_settings_exposes_all_seventeen_languages" classname="test_written_localization" time="0.013">
+		</testcase>
+		<testcase name="test_browser_auth_controls_retranslate_without_credential_fields" classname="test_written_localization" time="0.024">
+			<error message="ERROR: res://tests/test_written_localization.gd:20" type="ABORT">
+<![CDATA[
+Godot Runtime Error !
+  'Attempt to call function 'new' in base 'null instance' on a null instance.'
+	at 'test_browser_auth_controls_retranslate_without_credential_fields' in res://tests/test_written_localization.gd:20
+]]>
+			</error>
+		</testcase>
+		<testcase name="test_live_speech_changes_subtitles_without_restarting_timeline_or_stream" classname="test_written_localization" time="0.775">
+		</testcase>
+		<testcase name="test_bound_results_retranslate_without_replaying_fanfare_or_interpolating_data" classname="test_written_localization" time="0.063">
+		</testcase>
+		<testcase name="test_explicit_script_fonts_have_representative_glyphs" classname="test_written_localization" time="0.271">
+		</testcase>
+		<testcase name="test_roster_nested_ability_fields_refresh_without_replaying_preview" classname="test_written_localization" time="0.233">
+		</testcase>
+		<testcase name="test_loading_locale_change_refreshes_logo_and_status_without_changing_target" classname="test_written_localization" time="0.339">
+		</testcase>
+		<testcase name="test_tactical_english_case_does_not_uppercase_authored_turkish" classname="test_written_localization" time="0.071">
+		</testcase>
+	</testsuite>
+</testsuites>

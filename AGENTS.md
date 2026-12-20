@@ -1,12 +1,12 @@
 # Wardline 2157 (game)
 
-A 2D cyber-action platformer in Unity. Project facts are in `docs/agents/`; open work is in `docs/OPEN_ITEMS.md`.
+A 2D cyber-action platformer in Godot (C# and GDScript). Project facts are in `docs/agents/`; open work is in `docs/OPEN_ITEMS.md`.
 
 ## Skills (mandatory before every edit)
 
 Read and apply the relevant installed skills before editing anything, including documentation, tests and configuration. Recheck when the work changes.
 
-1. Start with `router` (Awesome GameDev Agent Skills), then read the engine, discipline and genre skills it picks, including `using-unity` and `unity-cli`.
+1. Start with `router` (Awesome GameDev Agent Skills), then read the engine, discipline and genre skills it picks, including the Godot skills (`godot-nodes-scenes`, `godot-csharp`, `godot-gdscript`, `godot-testing` and the others it picks).
 2. Apply the matching Claude Code Game Studios workflow (for example `code-review`, `qa-plan`, `design-review`).
 3. Music, lyrics and audio work: the `acestep` skills. 3D motion synthesis and retargeting: `motionbricks`.
 4. Add the Elephant-Goldfish (`egm-*`) skills on every task, and the PostgreSQL, SpriteCook or `app-store-compliance` skills when the work touches those.
@@ -35,6 +35,6 @@ Skills are in your agent's user folder (`~/.claude/skills`, `~/.agents/skills`, 
 The files in `docs/agents/` are plain Markdown and are the single source of project facts for all agents.
 
 - Read `product.md`, `tech.md` and `structure.md` there before starting work.
-- `docs/agents/art.md` before changing `AxiomForce/Assets/AxiomForce/Resources/assets/**/*.png`, `docs/ART_REGENERATION.md`, `docs/art_regeneration.json`, `spritecook-assets.json`, `tools/art/**/*`
-- `docs/agents/store.md` before changing `AxiomForce/ProjectSettings/**/*`, `AxiomForce/Assets/AxiomForce/Editor/ProjectSetup.cs`, `unity-export/**/*`, `AxiomForce/Assets/AxiomForce/Scripts/Runtime/*Auth*.cs`, `AxiomForce/Assets/AxiomForce/Scripts/Runtime/Touch*.cs`
-- `docs/agents/unity.md` before changing `AxiomForce/**/*.cs`, `AxiomForce/**/*.shader`, `shared/**/*.cs`
+- `docs/agents/art.md` before changing `assets/**/*.png`, `docs/ART_REGENERATION.md`, `docs/art_regeneration.json`, `spritecook-assets.json`, `tools/art/**/*`
+- `docs/agents/store.md` before changing `project.godot`, `export_presets.cfg`, `export.ps1` or `scripts/managers/AuthManager.cs`
+- `docs/agents/godot.md` before changing `scripts/**/*.cs`, `scripts/**/*.gd`, `scenes/**/*`, `**/*.gdshader`

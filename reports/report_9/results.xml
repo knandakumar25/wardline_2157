@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites id="2026-12-19" name="report_9" tests="2" failures="0" skipped="0" flaky="0" time="0.000">
+	<testsuite id="0" name="test_world_exploration" package="tests" timestamp="2026-12-20T00:42:14" hostname="localhost" tests="2" failures="0" errors="0" skipped="0" flaky="0" time="4.453">
+		<testcase name="test_world_streams_nine_chunks_and_map_blocks_movement" classname="test_world_exploration" time="4.030">
+		</testcase>
+		<testcase name="test_all_mission_results_expose_extraction_including_finale" classname="test_world_exploration" time="0.124">
+		</testcase>
+	</testsuite>
+</testsuites>

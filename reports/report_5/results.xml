@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites id="2026-12-19" name="report_5" tests="9" failures="1" skipped="0" flaky="0" time="0.000">
+	<testsuite id="0" name="test_mission_speech_queue" package="tests" timestamp="2026-12-20T00:37:04" hostname="localhost" tests="9" failures="1" errors="0" skipped="0" flaky="0" time="9.408">
+		<testcase name="test_fifo_duplicate_and_status_ownership" classname="test_mission_speech_queue" time="2.600">
+		</testcase>
+		<testcase name="test_pause_preserves_playback_and_cancel_clears_pending" classname="test_mission_speech_queue" time="0.405">
+		</testcase>
+		<testcase name="test_missing_audio_keeps_full_subtitle_and_progresses" classname="test_mission_speech_queue" time="0.407">
+		</testcase>
+		<testcase name="test_existing_scheduler_uses_only_shared_player" classname="test_mission_speech_queue" time="1.123">
+		</testcase>
+		<testcase name="test_later_collectible_triggers_shared_english_speech" classname="test_mission_speech_queue" time="2.661">
+		</testcase>
+		<testcase name="test_production_fall_recovery_cancels_active_and_pending_speech" classname="test_mission_speech_queue" time="0.307">
+		</testcase>
+		<testcase name="test_real_cue_plays_on_voice_bus_with_its_table_gain" classname="test_mission_speech_queue" time="0.321">
+		</testcase>
+		<testcase name="test_mission_music_plays_on_music_bus_with_its_table_gain" classname="test_mission_speech_queue" time="0.600">
+			<failure message="FAILED: res://tests/test_mission_speech_queue.gd:151" type="FAILURE">
+<![CDATA[
+Expecting to be less than:
+ 0.000000 but was 0.000000
+	at 'test_mission_music_plays_on_music_bus_with_its_table_gain' in res://tests/test_mission_speech_queue.gd:151
+]]>
+			</failure>
+		</testcase>
+	</testsuite>
+</testsuites>

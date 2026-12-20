@@ -1,0 +1,154 @@
+{
+ "target_lufs": -29.0,
+ "max_gain_db": 30.0,
+ "ceiling_dbtp": -1.0,
+ "files": {
+  "res://assets/music/wardline/mission-01.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -29.0,
+   "loudness_lufs": -29.0,
+   "true_peak_dbtp": -15.2,
+   "sha256": "346e08b8c956a2c81083c652e7d1b1da198005ba5b4668f26765b82edd78fe24"
+  },
+  "res://assets/music/wardline/mission-02.ogg": {
+   "gain_db": 0.1,
+   "target_lufs": -29.0,
+   "loudness_lufs": -29.1,
+   "true_peak_dbtp": -13.3,
+   "sha256": "ed6e8998748eeec00969fbe5c9a3d62de2818c25eb4ca8f710220228598ec44f"
+  },
+  "res://assets/music/wardline/mission-03.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -29.0,
+   "loudness_lufs": -29.0,
+   "true_peak_dbtp": -16.6,
+   "sha256": "c8f6afbe75c8e3cc5bde01c96e4f886ebeb5119a02faa5bedddf162be9c6c66f"
+  },
+  "res://assets/music/wardline/mission-04.ogg": {
+   "gain_db": -0.1,
+   "target_lufs": -29.0,
+   "loudness_lufs": -28.9,
+   "true_peak_dbtp": -13.4,
+   "sha256": "2e33b9bdffcf4fd0053b6174a21431ac98a3bd35035abc8b7fc7c5b927de8263"
+  },
+  "res://assets/music/wardline/mission-05.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -29.0,
+   "loudness_lufs": -29.0,
+   "true_peak_dbtp": -10.6,
+   "sha256": "298f9a8b65e2c310341f52b73a04278ac81bf6f43b6f23f5b404895bc4991d02"
+  },
+  "res://assets/music/wardline/mission-06.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -29.0,
+   "loudness_lufs": -29.0,
+   "true_peak_dbtp": -13.2,
+   "sha256": "c033fa5c1cad7bf52ce9f0c0afac4f72e354a22225decd07e197b81cd551f884"
+  },
+  "res://assets/music/wardline/mission-07.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -29.0,
+   "loudness_lufs": -29.0,
+   "true_peak_dbtp": -15.3,
+   "sha256": "bea068d0aedfe7b499aaca593b42f4c04bd2ec59d7cc47a52a5c9ba8546f216e"
+  },
+  "res://assets/music/wardline/mission-08.ogg": {
+   "gain_db": -0.1,
+   "target_lufs": -29.0,
+   "loudness_lufs": -28.9,
+   "true_peak_dbtp": -10.4,
+   "sha256": "cef44e981e00889fb98de7108f221f6dbb10e5fffe89680103d8db52050b8c71"
+  },
+  "res://assets/music/wardline/mission-09.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -29.0,
+   "loudness_lufs": -29.0,
+   "true_peak_dbtp": -15.2,
+   "sha256": "e9dd428108f71cfe3e64b920bb1baaddc8d438d2f4eb5b72774768f0908346ba"
+  },
+  "res://assets/music/wardline/mission-10.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -29.0,
+   "loudness_lufs": -29.0,
+   "true_peak_dbtp": -14.1,
+   "sha256": "1123b2a22515d230c5ee977cbf6fe816517d0b58665fce313ffb42679f0a609e"
+  },
+  "res://assets/music/wardline/mission-11.ogg": {
+   "gain_db": -0.1,
+   "target_lufs": -29.0,
+   "loudness_lufs": -28.9,
+   "true_peak_dbtp": -14.2,
+   "sha256": "0dfda5a3efc5012a9341e2fdd5d680b44b679839a59bdd67058a425778d23a82"
+  },
+  "res://assets/music/wardline/mission-12.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -29.0,
+   "loudness_lufs": -29.0,
+   "true_peak_dbtp": -14.6,
+   "sha256": "f9c620b5a63bd80656f53e99a0382723c162b06154a3d9d77b8ce497ad6c1c71"
+  },
+  "res://assets/music/wardline/cinematic-act-1.ogg": {
+   "gain_db": -0.1,
+   "target_lufs": -36.0,
+   "loudness_lufs": -35.9,
+   "true_peak_dbtp": -16.0,
+   "sha256": "340c074b24c2f1d02730c628b0ed9bfc30f3d77ef2abf9155ae824ca50fca0f1"
+  },
+  "res://assets/music/wardline/cinematic-act-2.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -36.0,
+   "loudness_lufs": -36.0,
+   "true_peak_dbtp": -20.4,
+   "sha256": "b0a7d0e93e0d6f86237b79514363ac9fef2297110814f737e6258c647967d2ac"
+  },
+  "res://assets/music/wardline/cinematic-act-3.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -36.0,
+   "loudness_lufs": -36.0,
+   "true_peak_dbtp": -18.1,
+   "sha256": "1211379f66cd0710b72cb36daf0efb2639bc2c553f9acf60e51607822ddd1c86"
+  },
+  "res://assets/music/wardline/menu.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -29.0,
+   "loudness_lufs": -29.0,
+   "true_peak_dbtp": -10.5,
+   "sha256": "73f16aa9aeeeaf8d7b3f7a149c37f80e022f560ed128072fe74e0e5202210b08"
+  },
+  "res://assets/music/wardline/exploration.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -29.0,
+   "loudness_lufs": -29.0,
+   "true_peak_dbtp": -14.1,
+   "sha256": "8864fae38bfc5c6fccba3d6c7ab91c96ba7a9b18f431a020016c7a71041a3c24"
+  },
+  "res://assets/music/wardline/side-operation.ogg": {
+   "gain_db": -0.1,
+   "target_lufs": -29.0,
+   "loudness_lufs": -28.9,
+   "true_peak_dbtp": -15.0,
+   "sha256": "301574177a96552d5fdb9baa3b4ce8178c4327018f34c0caec8ec9017cacc8b1"
+  },
+  "res://assets/music/wardline/results.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -29.0,
+   "loudness_lufs": -29.0,
+   "true_peak_dbtp": -11.1,
+   "sha256": "73b8905fd1944881930f656c3e20b138ea67a107a59f2672127e799cd09affd7"
+  },
+  "res://assets/music/wardline/act-card.ogg": {
+   "gain_db": -0.1,
+   "target_lufs": -29.0,
+   "loudness_lufs": -28.9,
+   "true_peak_dbtp": -11.1,
+   "sha256": "171477f772bc1004d460b7bb3274340650be7ec071a49070af70329ae352283f"
+  },
+  "res://assets/music/wardline/credits.ogg": {
+   "gain_db": 0.0,
+   "target_lufs": -29.0,
+   "loudness_lufs": -29.0,
+   "true_peak_dbtp": -12.2,
+   "sha256": "6598c14dfc7e477d987c6e2e30f5b8c38e4c112515c45cb22cacfe06d88708ad"
+  }
+ }
+}

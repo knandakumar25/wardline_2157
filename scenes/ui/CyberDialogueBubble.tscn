@@ -1,0 +1,210 @@
+[gd_scene load_steps=7 format=3 uid="uid://cyber_dialogue_bubble_01"]
+
+[ext_resource type="Script" path="res://scripts/ui/CyberDialogueBubble.cs" id="1_bubble_script"]
+[ext_resource type="Shader" path="res://assets/shaders/cyber_dialogue_bubble.gdshader" id="2_bubble_shader"]
+[ext_resource type="FontFile" path="res://assets/fonts/Orbitron-VariableFont.ttf" id="6_orbitron"]
+[ext_resource type="FontFile" path="res://assets/fonts/Rajdhani-Medium.ttf" id="7_rajdhani_med"]
+[ext_resource type="FontFile" path="res://assets/fonts/Rajdhani-Bold.ttf" id="8_rajdhani_bold"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bubble"]
+shader = ExtResource("2_bubble_shader")
+shader_parameter/base_tint = Color(0.015, 0.025, 0.05, 0.92)
+shader_parameter/border_glow_color = Color(0, 0.94, 1, 1)
+shader_parameter/accent_color = Color(0, 1, 0.55, 1)
+shader_parameter/scanline_frequency = 220.0
+shader_parameter/scanline_speed = 2.0
+shader_parameter/scanline_opacity = 0.07
+shader_parameter/transmission_pulse = 0.0
+shader_parameter/glitch_intensity = 0.0
+shader_parameter/aberration_amount = 0.003
+shader_parameter/sweep_speed = 0.6
+
+[node name="CyberDialogueBubble" type="Control"]
+custom_minimum_size = Vector2(580, 360)
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -290.0
+offset_top = -180.0
+offset_right = 290.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_bubble_script")
+
+[node name="HoloPointer" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = -38.0
+offset_top = 150.0
+offset_right = 6.0
+offset_bottom = 210.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FrameBackground" type="NinePatchRect" parent="."]
+material = SubResource("ShaderMaterial_bubble")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+patch_margin_left = 40
+patch_margin_top = 40
+patch_margin_right = 40
+patch_margin_bottom = 40
+
+[node name="ContentMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ContentMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderBar" type="HBoxContainer" parent="ContentMargin/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AvatarIcon" type="TextureRect" parent="ContentMargin/VBoxContainer/HeaderBar"]
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HeaderInfoVBox" type="VBoxContainer" parent="ContentMargin/VBoxContainer/HeaderBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="StatusLineHBox" type="HBoxContainer" parent="ContentMargin/VBoxContainer/HeaderBar/HeaderInfoVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StatusDot" type="Label" parent="ContentMargin/VBoxContainer/HeaderBar/HeaderInfoVBox/StatusLineHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 1, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "●"
+
+[node name="SpeakerNameLabel" type="Label" parent="ContentMargin/VBoxContainer/HeaderBar/HeaderInfoVBox/StatusLineHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 1, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0, 0.4, 0.15, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("6_orbitron")
+theme_override_font_sizes/font_size = 17
+text = "AXIOM-7 // TRANSMISSION ONLINE"
+
+[node name="ChannelLabel" type="Label" parent="ContentMargin/VBoxContainer/HeaderBar/HeaderInfoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.85, 1, 0.75)
+theme_override_fonts/font = ExtResource("7_rajdhani_med")
+theme_override_font_sizes/font_size = 13
+text = "CHANNEL: TAC-07 // FREQ: 142.85 MHz // ENC: QUANTUM-AES512"
+
+[node name="Spacer" type="Control" parent="ContentMargin/VBoxContainer/HeaderBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AudioVisualizer" type="HBoxContainer" parent="ContentMargin/VBoxContainer/HeaderBar"]
+custom_minimum_size = Vector2(40, 24)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 3
+alignment = 2
+
+[node name="Bar1" type="ColorRect" parent="ContentMargin/VBoxContainer/HeaderBar/AudioVisualizer"]
+custom_minimum_size = Vector2(4, 6)
+layout_mode = 2
+size_flags_vertical = 8
+color = Color(0, 0.94, 1, 0.9)
+
+[node name="Bar2" type="ColorRect" parent="ContentMargin/VBoxContainer/HeaderBar/AudioVisualizer"]
+custom_minimum_size = Vector2(4, 14)
+layout_mode = 2
+size_flags_vertical = 8
+color = Color(0, 1, 0.55, 0.9)
+
+[node name="Bar3" type="ColorRect" parent="ContentMargin/VBoxContainer/HeaderBar/AudioVisualizer"]
+custom_minimum_size = Vector2(4, 20)
+layout_mode = 2
+size_flags_vertical = 8
+color = Color(0, 0.94, 1, 0.9)
+
+[node name="Bar4" type="ColorRect" parent="ContentMargin/VBoxContainer/HeaderBar/AudioVisualizer"]
+custom_minimum_size = Vector2(4, 16)
+layout_mode = 2
+size_flags_vertical = 8
+color = Color(0, 1, 0.55, 0.9)
+
+[node name="Bar5" type="ColorRect" parent="ContentMargin/VBoxContainer/HeaderBar/AudioVisualizer"]
+custom_minimum_size = Vector2(4, 10)
+layout_mode = 2
+size_flags_vertical = 8
+color = Color(0, 0.94, 1, 0.9)
+
+[node name="Bar6" type="ColorRect" parent="ContentMargin/VBoxContainer/HeaderBar/AudioVisualizer"]
+custom_minimum_size = Vector2(4, 5)
+layout_mode = 2
+size_flags_vertical = 8
+color = Color(0, 0.94, 1, 0.9)
+
+[node name="HeaderSeparator" type="ColorRect" parent="ContentMargin/VBoxContainer"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0, 0.94, 1, 0.4)
+
+[node name="DialogueLabel" type="RichTextLabel" parent="ContentMargin/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.92, 0.96, 1, 1)
+theme_override_fonts/normal_font = ExtResource("7_rajdhani_med")
+theme_override_font_sizes/normal_font_size = 23
+bbcode_enabled = true
+text = "Initializing transmission data..."
+fit_content = true
+scroll_active = false
+
+[node name="FooterBar" type="HBoxContainer" parent="ContentMargin/VBoxContainer"]
+layout_mode = 2
+
+[node name="TelemetryLabel" type="Label" parent="ContentMargin/VBoxContainer/FooterBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.65, 0.8, 0.65)
+theme_override_fonts/font = ExtResource("7_rajdhani_med")
+theme_override_font_sizes/font_size = 13
+text = "BUFFER: 100% // LATENCY: 0.18ms // PROTOCOL: OMEGA-7"
+
+[node name="Spacer" type="Control" parent="ContentMargin/VBoxContainer/FooterBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PromptIndicator" type="HBoxContainer" parent="ContentMargin/VBoxContainer/FooterBar"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PromptText" type="Label" parent="ContentMargin/VBoxContainer/FooterBar/PromptIndicator"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 0.85)
+theme_override_fonts/font = ExtResource("8_rajdhani_bold")
+theme_override_font_sizes/font_size = 14
+text = "[ SPACE / CLICK TO ADVANCE ]"
+
+[node name="PromptChevron" type="Label" parent="ContentMargin/VBoxContainer/FooterBar/PromptIndicator"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 1, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+text = "▶"

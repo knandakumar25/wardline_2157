@@ -2,10 +2,11 @@
 
 | Path | Contents |
 |---|---|
-| `AxiomForce/Assets/AxiomForce/Scripts/Core/` | Rules and data with no scene objects |
-| `AxiomForce/Assets/AxiomForce/Scripts/Runtime/` | Game behaviour: `actors/`, `gameplay/`, `ui/`, `world/` |
-| `AxiomForce/Assets/AxiomForce/Resources/assets/` | Art, audio, fonts and translations |
-| `AxiomForce/Assets/AxiomForce/Scenes/` | `Boot`, `Gameplay/level1` to `level12`, `Cutscenes/`, `UI/`, `World/` |
-| `AxiomForce/Assets/AxiomForce/Tests/` | `EditMode/`, `PlayMode/`, recorded data in `Fixtures/` |
-| `shared/PixelSpace/` | Coordinate converter |
-| `tools/`, `unity-export/`, `docs/` | Scripts, exporter, notes |
+| `scripts/` | C# and GDScript: `actors/`, `gameplay/`, `managers/`, `main_menu/`, `ui/`, `world/` (and `world/cities/`), `input/` |
+| `scenes/` | `main_menu/`, `gameplay/` (`level1` to `level12` and the operation levels), `cutscenes/`, `ui/`, `world/` |
+| `assets/` | Art, audio, fonts, translations and the Wardline score (`music/wardline/`) |
+| `addons/` | Godot plugins (`godot_ai`, `gdUnit4`, `phantom_camera`, others) |
+| `tests/` | `AxiomForce.Tests/` (NUnit) and `test_*.gd` (GdUnit4) |
+| `tools/`, `docs/` | Scripts, notes |
+| `export.ps1`, `run_tests.ps1` | Opt-in Windows export; test runner |
+| `docs/PORT_BACK_TO_GODOT.md` | What was carried over from the Unity period, and what is left |

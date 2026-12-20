@@ -3,30 +3,19 @@ using System.Text.Json;
 
 /// <summary>
 /// Checks the per-line voice gain table (assets/audio/voice_gain.json) against the shipped recordings,
-/// and the pure parsing in <see cref="VoiceGain.Parse"/>, without initializing Godot.
+/// without initializing Godot. Parsing tests moved to tests/test_gain_tables.gd (GdUnit4).
 /// </summary>
 public class VoiceGainTests
 {
+    /// <summary>Voice gain limit in dB; the GDScript constant <c>VoiceGain.MAX_GAIN_DB</c> is asserted equal in tests/test_gain_tables.gd.</summary>
+    private const double MaxGainDb = 12;
+
     /// <summary>Finds the repository root from the test output directory.</summary>
     private static string Root()
     {
         var directory = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
         while (directory != null && !File.Exists(Path.Combine(directory.FullName, "project.godot"))) directory = directory.Parent;
         return directory?.FullName ?? throw new DirectoryNotFoundException("Project root is required for voice gain checks.");
-    }
-
-    /// <summary>Gains are clamped to the generator's range; malformed entries and wrong shapes give no gain.</summary>
-    [Test]
-    public void ParseClampsGainsAndToleratesWrongShapes()
-    {
-        var gains = VoiceGain.Parse("""{"files": {"res://a.mp3": {"gain_db": 30}, "res://b.mp3": {"gain_db": -2.5}, "res://c.mp3": {}, "res://d.mp3": 4}}""");
-        Assert.That(gains["res://a.mp3"], Is.EqualTo(VoiceGain.MaxGainDb));
-        Assert.That(gains["res://b.mp3"], Is.EqualTo(-2.5f));
-        Assert.That(gains.ContainsKey("res://c.mp3"), Is.False);
-        Assert.That(gains.ContainsKey("res://d.mp3"), Is.False);
-        Assert.That(VoiceGain.Parse("{}"), Is.Empty);
-        Assert.That(VoiceGain.Parse("""{"files": []}"""), Is.Empty);
-        Assert.That(VoiceGain.Parse("[]"), Is.Empty);
     }
 
     /// <summary>
@@ -74,7 +63,7 @@ public class VoiceGainTests
             double gain = entry.Value.GetProperty("gain_db").GetDouble();
             double loudness = entry.Value.GetProperty("loudness_lufs").GetDouble();
             double peak = entry.Value.GetProperty("true_peak_dbtp").GetDouble();
-            double expected = Math.Min(Math.Clamp(target - loudness, -VoiceGain.MaxGainDb, VoiceGain.MaxGainDb), ceiling + budget - peak);
+            double expected = Math.Min(Math.Clamp(target - loudness, -MaxGainDb, MaxGainDb), ceiling + budget - peak);
             Assert.That(gain, Is.EqualTo(expected).Within(.02), entry.Name);
             double limiting = entry.Value.GetProperty("expected_limiting_db").GetDouble();
             Assert.That(limiting, Is.EqualTo(Math.Max(0, peak + gain - ceiling)).Within(.02), entry.Name);

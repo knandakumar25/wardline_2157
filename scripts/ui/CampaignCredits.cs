@@ -92,7 +92,7 @@ public partial class CampaignCredits : Control
 	{
 		var stream = ResourceLoader.Exists(CuePath) ? GD.Load<AudioStream>(CuePath) : null;
 		if (stream == null) { _silentLeft = SilentSeconds; return; }
-		_music = new AudioStreamPlayer { Stream = stream, Bus = MusicGain.Bus, VolumeDb = MusicGain.GainDb(CuePath) };
+		_music = new AudioStreamPlayer { Stream = stream, Bus = GdGain.MusicBus, VolumeDb = GdGain.MusicGainDb(CuePath) };
 		_music.Finished += Finish;
 		AddChild(_music);
 		_music.Play();

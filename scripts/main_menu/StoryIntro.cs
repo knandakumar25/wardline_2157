@@ -63,7 +63,7 @@ public partial class StoryIntro : Control
 
 		// Initialize the dedicated voice-over audio player on the limited Voice bus (which sends
 		// into SFX at 0 dB, so the base level is unchanged); each line's gain is set on play.
-		voicePlayer = new AudioStreamPlayer { Bus = VoiceGain.Bus };
+		voicePlayer = new AudioStreamPlayer { Bus = GdGain.VoiceBus };
 		AddChild(voicePlayer);
 
 		// Initialize the dialogue sequence using localized translation keys.
@@ -217,7 +217,7 @@ public partial class StoryIntro : Control
 				GD.Print($"StoryIntro: Successfully loaded and playing: {audioPath}");
 				voicePlayer.Stream = stream;
 				// Level-match this briefing line with the others (0 dB if it is not in the table).
-				voicePlayer.VolumeDb = VoiceGain.GainDb(audioPath);
+				voicePlayer.VolumeDb = GdGain.VoiceGainDb(audioPath);
 				voicePlayer.Play();
 			}
 			else

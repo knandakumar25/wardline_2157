@@ -64,7 +64,7 @@ func _refresh_skip_prompt() -> void:
 
 func _apply_voice_gain(path: String) -> void:
 	## Level-match the narration with the AXIOM-7 briefing that follows it, using the same table
-	## and Voice bus as scripts/managers/VoiceGain.cs. Volume does not affect the timeline,
+	## and Voice bus as scripts/managers/voice_gain.gd. Volume does not affect the timeline,
 	## which is driven by playback position. Boosts are applied only where the Voice bus
 	## limiter runs: the bus must exist, and Web builds (whose default sample playback skips
 	## bus effects) get cuts only. A missing table or entry leaves the player unchanged.
@@ -78,7 +78,7 @@ func _apply_voice_gain(path: String) -> void:
 	var entry: Variant = (table as Dictionary)["files"].get(path)
 	if not entry is Dictionary or not (entry as Dictionary).get("gain_db") is float:
 		return
-	# Same clamp as VoiceGain.MaxGainDb and MAX_GAIN_DB in tools/assets/voice_gain.py.
+	# Same clamp as VoiceGain.MAX_GAIN_DB and MAX_GAIN_DB in tools/assets/voice_gain.py.
 	var gain := clampf((entry as Dictionary)["gain_db"], -12.0, 12.0)
 	if bus >= 0:
 		narrator.bus = "Voice"

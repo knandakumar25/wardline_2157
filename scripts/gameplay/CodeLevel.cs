@@ -936,12 +936,12 @@ public abstract partial class CodeLevel : Node2D
         // music sits about 9 LU under speech. It used to play at +24 dB on Master, far over speech.
         var music = new AudioStreamPlayer
         {
-            Name = "AudioStreamPlayer", Stream = GD.Load<AudioStream>(MusicPath), Bus = MusicGain.Bus,
-            VolumeDb = MusicGain.GainDb(MusicPath), Autoplay = true
+            Name = "AudioStreamPlayer", Stream = GD.Load<AudioStream>(MusicPath), Bus = GdGain.MusicBus,
+            VolumeDb = GdGain.MusicGainDb(MusicPath), Autoplay = true
         };
         AddChild(music);
         // Let the shared duck table lower this player behind pause and voiced lines.
-        GetNodeOrNull<Node>("/root/Global")?.Call("register_score_player", music, MusicGain.GainDb(MusicPath));
+        GetNodeOrNull<Node>("/root/Global")?.Call("register_score_player", music, GdGain.MusicGainDb(MusicPath));
         var pauseLayer = new CanvasLayer { Name = "CanvasLayer" };
         AddChild(pauseLayer);
         pauseLayer.AddChild(GD.Load<PackedScene>("res://scenes/gameplay/pause_menu.tscn").Instantiate());

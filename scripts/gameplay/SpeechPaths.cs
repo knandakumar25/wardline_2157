@@ -1,6 +1,6 @@
 /// <summary>
 /// Engine-free rules for where voice recordings live, shared by the players and by the unit tests
-/// that check every played recording has a level-matching gain (see <see cref="VoiceGain"/>).
+/// that check every played recording has a level-matching gain (see <c>VoiceGain</c> in voice_gain.gd).
 /// Kept separate from the Godot classes so NUnit can call it without starting the engine.
 /// </summary>
 public static class SpeechPaths

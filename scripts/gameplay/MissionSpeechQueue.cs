@@ -28,7 +28,7 @@ public partial class MissionSpeechQueue : Node
     {
         ProcessMode = ProcessModeEnum.Always;
         // Voice bus (limited, sends into SFX); each line's level-matching gain is added on play.
-        _player = new AudioStreamPlayer { Name = "EnglishSpeech", Bus = VoiceGain.Bus, VolumeDb = BaseVolumeDb };
+        _player = new AudioStreamPlayer { Name = "EnglishSpeech", Bus = GdGain.VoiceBus, VolumeDb = BaseVolumeDb };
         AddChild(_player);
         _player.Finished += OnFinished;
     }
@@ -71,7 +71,7 @@ public partial class MissionSpeechQueue : Node
             AudioDirectoryOverride.TrimEnd('/') + "/" + _current.AudioPath[(_current.AudioPath.LastIndexOf('/') + 1)..];
         _player.Stream = ResourceLoader.Exists(path) ? GD.Load<AudioStream>(path) : null;
         // Mission recordings differ by up to 10 LU; the per-line gain evens them out (0 dB if unlisted).
-        _player.VolumeDb = BaseVolumeDb + VoiceGain.GainDb(path);
+        _player.VolumeDb = BaseVolumeDb + GdGain.VoiceGainDb(path);
         _fallbackRemaining = Math.Max(4, _current.Text.Length / 14f);
         Mission.ShowSpeechSubtitle(EnglishSpeechCatalog.Subtitle(_current),
             _player.Stream == null ? _fallbackRemaining : (float)_player.Stream.GetLength() + .2f);

@@ -1,6 +1,6 @@
 ---
 paths:
-  - "AxiomForce/Assets/AxiomForce/Resources/assets/**/*.png"
+  - "assets/**/*.png"
   - "docs/ART_REGENERATION.md"
   - "docs/art_regeneration.json"
   - "spritecook-assets.json"

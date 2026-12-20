@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from audit_audio import measure  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
-# assets/... paths are relative to the Unity Resources folder.
+# assets/... paths are relative to the game folder.
 ROOT = REPO / 'AxiomForce/Assets/AxiomForce/Resources'
 # About 9 LU under mission speech (-20 LUFS after MissionSpeechQueue's -2 dB offset).
 MUSIC_LUFS = -29.0

@@ -4,7 +4,7 @@ using System.IO;
 
 /// <summary>
 /// Guards the art of the open-world expansion places (Rio de Janeiro, Reykjavik, Sydney and the Xelthara
-/// Mothership). Their images were made with Unity AI, so they are not listed in <c>docs/art_regeneration.json</c>;
+/// Mothership). Their images were not made through SpriteCook, so they are not listed in <c>docs/art_regeneration.json</c>;
 /// this fixture holds them to the same rule instead: every image is a PNG at 384x384.
 /// </summary>
 [TestFixture]

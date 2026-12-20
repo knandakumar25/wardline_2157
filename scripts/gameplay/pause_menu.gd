@@ -11,9 +11,6 @@ var _previous_prompt_actions: Array[String] = []
 ## restart, or return to previous menu screens.
 ##
 ## Translation Target:
-## Unity Translation: Use a separate 'PauseMenu' UI Panel. Use 'Time.timeScale = 0'
-## to freeze the game world. Ensure the PauseMenu GameObject is not affected by
-## Time.timeScale (handled automatically by Unity's UI system).
 
 func _ready() -> void:
 	# Ensure the pause menu continues to process input and logic even when the tree is paused.

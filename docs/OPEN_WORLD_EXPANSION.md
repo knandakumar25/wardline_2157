@@ -7,7 +7,7 @@ Status: built on 2026-12-18 (see "What was built" at the end). The text above is
 - **Three new cities:** Rio de Janeiro, Reykjavik and Sydney. They add South America, northern Europe and Australia. The seven existing cities cover North America, Japan, India, Hawaii, the Gulf, West Africa and Lebanon.
 - **Opening rule:** all three open when the campaign is complete, meaning mission 12 ("Judgment Day") is cleared. The owner said "16", but the campaign has 12 missions and `LevelCatalog.Count` is 12. Level 16 exists only as story text. This spec uses mission 12 and needs the owner to confirm.
 - **Mothership:** a fourth destination in the Skyport travel list, opened by the same rule. It is a late-game district with its own map, not a flyable hub and not a city with a safehouse.
-- **Art source:** Unity AI as a second source next to SpriteCook, as the owner confirmed.
+- **Art source:** image-AI tool as a second source next to SpriteCook, as the owner confirmed.
 
 ## What a city needs
 
@@ -55,13 +55,13 @@ Each outline still needs eight residents, eight quests and greetings written in 
 - Needs its own art folder: 8 modules, 8 landmarks, plus a deck backdrop.
 - Open question for the owner: does a quest here change the campaign ending, or is it optional endgame content only? This spec assumes optional.
 
-## Art plan with Unity AI
+## Art plan with image-AI tool
 
-- First check `unity ai models` for a pixel-art capable model and record what exists. Not yet confirmed.
-- `unity ai quote` prices each image for free. No `unity ai generate` runs before the owner approves the list and total cost.
+- First check `image-AI tool models` for a pixel-art capable model and record what exists. Not yet confirmed.
+- `image-AI tool quote` prices each image for free. No `image-AI tool generate` runs before the owner approves the list and total cost.
 - Count: 4 places x 16 images = 64 images, plus one deck backdrop for the mothership. Add a sample test of one image per place before the full batch.
 - Each image is checked with `tools/assets/audit_images.py` and `tools/assets/compare_images.py` against the existing city art, so the new places match the pixel-art style.
-- Record each asset ID in `spritecook-assets.json` (or a Unity AI record next to it).
+- Record each asset ID in `spritecook-assets.json` (or a image-AI tool record next to it).
 
 ## Risks and stress tests
 
@@ -75,7 +75,7 @@ Each outline still needs eight residents, eight quests and greetings written in 
 
 1. Owner reviews this spec and answers: mission 12 versus 16, and mothership quests optional or not.
 2. Run the Goldfish review (`egm-review`) on this file and fix what it finds.
-3. Price the art with `unity ai quote` and bring the list and cost for approval.
+3. Price the art with `image-AI tool quote` and bring the list and cost for approval.
 4. Pilot city: Rio, sample art, then code and tests.
 
 ## What was built (2026-12-18)
@@ -83,7 +83,7 @@ Each outline still needs eight residents, eight quests and greetings written in 
 - **Code:** `RioCity`, `ReykjavikCity`, `SydneyCity` and `MothershipCity` in `Scripts/Core/world/cities/`, registered in `CityRegistry.All`. Each has 4 districts (the Mothership has 4 decks), 8 residents, 8 quests, a safehouse and one infiltration operation. The Mothership uses `CityBuilder` unchanged, so its "residents" are rebels and captives; it has no sea.
 - **Unlock rule:** `WorldDefinition.UnlockAfterMission` (12 on all four) and `CityRegistry.IsOpen(city, isRecruited, missionsCleared)`. The Skyport passes the world record's `Mission`, which mission settlement sets to the last mission finished (reaching a mission does not change it), so the places open when Mission 12 is cleared. `WorldStorage.TravelArrival` copies the highest cleared count into each city record and never lowers it. No save-format change. Limit: the unsaved preview (no campaign slot) starts from the reached mission, so it can open them early.
 - **Operations:** four mission classes (`RioCableStationMission`, `ReykjavikSteamWorksMission`, `SydneyBotanyTerminalMission`, `MothershipEngineCoreMission`) and four scenes, registered in build settings through `Phase14Scenes`. Their level layouts are copies of the Dubai pattern with changed platforms; nobody has played them.
-- **Art:** 64 images (16 per place) at 384 x 384 in `assets/world/<place>/`, made with Unity AI (GPT Image 2.6 Flare, 512 px, transparent background) and reduced to the pixel style with a local script. 384 Unity Credits charged in total (6 each) to organization karthiknk21; the owner chose a 5,000-credit session budget. Asset ids are in `unityai-assets.json`.
+- **Art:** 64 images (16 per place) at 384 x 384 in `assets/world/<place>/`, made with image-AI tool (GPT Image 2.6 Flare, 512 px, transparent background) and reduced to the pixel style with a local script. 384 old-engine Credits charged in total (6 each) to organization karthiknk21; the owner chose a 5,000-credit session budget. Asset ids are in `image-ai-assets.json`.
 - **Tests:** `AllCitiesTests` now separates operative-opened cities from mission-opened ones; new `MissionCitiesOpenOnlyAtTheirMission`; new `ExpansionArtTests`; scene tests cover the four new scenes.
 - **Not done / unverified:** nobody played the new cities or operations by hand; art was checked in contact sheets and by the audit script, not in game; quests are the same four-shape template as the other cities; city names and quest text are English only (no translations); the Mothership's quests are optional and do not change the ending.
 

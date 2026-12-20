@@ -2,7 +2,7 @@
 
 A 2D cyber-action platformer with a twelve-mission campaign and a top-down open world, built in Godot 4.8 (C# and GDScript).
 
-The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumentals, including a dedicated gameplay loop for each campaign mission. Continue after the final results to view the skippable campaign credits. The soundtrack record lists the cue assignments, local listening playlists, and 14 passing focused Unity checks.
+The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumentals, including a dedicated gameplay loop for each campaign mission. Continue after the final results to view the skippable campaign credits. The soundtrack record lists the cue assignments, local listening playlists, and 14 passing focused old-engine checks.
 
 ## Layout
 
@@ -17,7 +17,7 @@ The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumenta
 | `docs/` | Open items, draw order, art list, translation sources and `PORT_BACK_TO_GODOT.md`. |
 | `reference/screenshots/` | Pictures of how each screen should look. Local only, not in Git: keep a backup. |
 
-The game moved from Godot to Unity and back; the last Unity tree is commit `d7a613ca` on `main` (the old `unity-final` tag was deleted on 2026-12-19).
+The last tree of the earlier engine port is commit `d7a613ca` in the Git history.
 
 ## Run
 
@@ -28,7 +28,7 @@ The game moved from Godot to Unity and back; the last Unity tree is commit `d7a6
 
 - There is no sign-in screen and the game needs no connection. Saves never leave this computer.
 - Saves are one signed JSON file, `user://saves/local/saves.json` (`%APPDATA%\Godot\app_userdata\Wardline 2157\` on Windows). The previous write is kept as `saves.json.bak`; a damaged or edited file is set aside as `.corrupt`.
-- Saves from the Unity builds are not imported.
+- Saves from the earlier engine port are not imported.
 - Saved games can be deleted one at a time or all at once from Continue on the main menu.
 
 ## Test

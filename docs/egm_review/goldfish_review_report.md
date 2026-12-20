@@ -135,7 +135,7 @@ The same issue was raised in several stages, so findings are grouped into 19 iss
 *   ***Justification:*** Valid. The code exists and matches, so the missing detail can be written from it.
 *   ***Proposed Edit:***
     *   Location: replace the Detailed Implementation Plan
-    *   Change: Rewrite as phases (1 data and catalog, 2 level classes and scenes, 3 reward path, 4 list rules and save helpers, 5 screen and translations, 6 tests, 7 export), each with a Create/Modify list using repo-relative paths, the six scene names, the six ids, the status handling, the algorithm of `Entries`, the save helpers' errors, the five translation keys, the `Phase14Scenes.BuildAll` command (`unity command script eval 'AxiomForce.Editor.Phase14Scenes.BuildAll();'`) and the 12-scene restore step, and test names with what each asserts.
+    *   Change: Rewrite as phases (1 data and catalog, 2 level classes and scenes, 3 reward path, 4 list rules and save helpers, 5 screen and translations, 6 tests, 7 export), each with a Create/Modify list using repo-relative paths, the six scene names, the six ids, the status handling, the algorithm of `Entries`, the save helpers' errors, the five translation keys, the `Phase14Scenes.BuildAll` command (`old-engine command script eval 'AxiomForce.Editor.Phase14Scenes.BuildAll();'`) and the 12-scene restore step, and test names with what each asserts.
 
 ### [Issue 14] [critic, style, implementation-readiness, intermediate zoom-out] - Severity: Major
 *   **Affected Scope:** tests; note line 67

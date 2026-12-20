@@ -6,13 +6,6 @@ using Godot;
 /// large assets are loaded into memory, providing the user with a real-time
 /// progress bar and atmospheric fade transitions.
 ///
-/// Unity Migration Note:
-/// 1. Async Loading: Replace ResourceLoader with Unity's `SceneManager.LoadSceneAsync`.
-/// 2. Progress Tracking: Use the `AsyncOperation.progress` value to update the UI.
-/// 3. Global Helper: Implement a 'LoadingManager' singleton (DontDestroyOnLoad) with a
-///    static LoadScene method to manage transitions globally.
-/// 4. Fading: Use a simple CanvasGroup or a black UI panel with a Tween to handle
-///    the fade-in/fade-out effects.
 /// </summary>
 public partial class LoadingScreen : Control
 {

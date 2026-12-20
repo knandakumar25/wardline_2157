@@ -25,7 +25,6 @@ glob_scan_max_depth = 4
 "**/*.lic" = "deny"
 "**/services-config.json" = "deny"
 "**/*.dump" = "deny"
-"**/unity-license/**" = "deny"
 "**/backups/**" = "deny"
 
 [mcp_servers.graphify]

@@ -1,6 +1,6 @@
 # Side missions: what was changed and why
 
-This note describes the uncommitted change to the Wardline 2157 repository (root `C:\Users\karthiknk21\Desktop\Projects\axiom_force_unity`). It covers every changed file except unrelated Editor churn (font assets, package manifest, ProjectVersion, DefaultVolumeProfile). Reviewers should read the changed files listed at the end.
+This note describes the uncommitted change to the Wardline 2157 repository (root the repository root). It covers every changed file except unrelated Editor churn (font assets, package manifest, ProjectVersion, DefaultVolumeProfile). Reviewers should read the changed files listed at the end.
 
 ## Problem
 
@@ -23,7 +23,7 @@ Two defects were found. Finishing an operation never paid its reward, and it alw
 - The mission select screen has a "Side missions" button. It opens a panel listing every level the player can start. A level is listed only if Mission 1 is cleared, its place is open (late-game places open after Mission 12; operative-locked places once that operative has joined) and the player has visited the place (its save record exists). Each row shows the level, its place and either its clear count or "New" with the Sparks reward.
 - Choosing a row saves which city the world resumes in, then loads the level. After the level the player returns to the open world in that city.
 - With no campaign slot (preview play) the panel shows an empty-list line.
-- Export is now Windows only. The Linux, Android, macOS and iOS targets were removed from `unity-export/export.ps1`, its README and `BuildScript.cs`.
+- Export is now Windows only. The Linux, Android, macOS and iOS targets were removed from `old-engine-export/export.ps1`, its README and `BuildScript.cs`.
 - Five new interface strings were added in 17 languages. The wording is not checked by native speakers. Level, city and quest names stay English, as for the existing cities.
 
 ## Known gaps
@@ -61,7 +61,7 @@ Six small subclasses of `BeaconOperationMission` in `Scripts/Runtime/gameplay/`,
 Five keys appended to the translations CSV, `docs/localization/authoring.tsv` and `docs/localization/original_english_catalog.json`.
 
 ### Export
-`unity-export/export.ps1` accepts only `windows`. `BuildScript.PerformBuild` throws unless the active target is Windows 64. README text updated.
+`old-engine-export/export.ps1` accepts only `windows`. `BuildScript.PerformBuild` throws unless the active target is Windows 64. README text updated.
 
 ### Tests
 `SideMissionsTests` (EditMode, 9), `SideMissionsSaveTests` (EditMode, 4), `SideMissionsScreenTests` (PlayMode, 1). Older tests changed: `Phase14SceneTests` (six new scene cases), `WorldExpansionPhase2Tests` and `WorldExpansionPhase3Tests` (accept `scenes/gameplay` paths). Ran and passed with 0 console errors: those plus `AllCitiesTests`, `KyotoCityTests`, `KyotoSaveTests`, `WorldExpansionTests`, `Phase8PrefabTests`, `LocaleCatalogTests`, `Phase7ReferenceTests`, PlayMode `Phase15LevelSelectionTests`, `Phase14WorldTests`, `Phase15LocalizationTests`.
@@ -70,4 +70,4 @@ Five keys appended to the translations CSV, `docs/localization/authoring.tsv` an
 
 Code: `AxiomForce/Assets/AxiomForce/Editor/BuildScript.cs`, `Editor/Phase14Scenes.cs`, `Scripts/Core/world/WorldCatalog.cs`, `WorldContentCatalog.cs`, `WorldSave.cs`, `SideMissionList.cs` (new), `Scripts/Core/world/cities/BeirutCity.cs`, `CityBuilder.cs`, `MothershipCity.cs`, `Scripts/Runtime/FrontEndSelectors.cs`, `FrontEndSideMissions.cs` (new), `LevelCatalogBridge.cs`, `Scripts/Runtime/gameplay/CityOperationMission.cs` and the six new level classes.
 Tests: `Tests/EditMode/Core/SideMissionsTests.cs`, `SideMissionsSaveTests.cs`, `WorldExpansionPhase2Tests.cs`, `WorldExpansionPhase3Tests.cs`, `Tests/EditMode/Phase14SceneTests.cs`, `Tests/PlayMode/SideMissionsScreenTests.cs`.
-Other: `unity-export/export.ps1`, `unity-export/README.md`, `README.md`, `docs/localization/authoring.tsv`, `docs/localization/original_english_catalog.json`, the translations CSV, `AxiomForce/ProjectSettings/EditorBuildSettings.asset`, and six new scenes under `Scenes/Gameplay/`.
+Other: `old-engine-export/export.ps1`, `old-engine-export/README.md`, `README.md`, `docs/localization/authoring.tsv`, `docs/localization/original_english_catalog.json`, the translations CSV, `AxiomForce/ProjectSettings/EditorBuildSettings.asset`, and six new scenes under `Scenes/Gameplay/`.

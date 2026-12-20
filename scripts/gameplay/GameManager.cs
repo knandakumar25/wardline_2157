@@ -6,14 +6,12 @@ using Godot.Collections;
 /// to persist progress. It acts as the primary bridge between gameplay events (collecting points)
 /// and the session persistence layer.
 ///
-/// Unity Migration Note: This will likely become a Singleton or a Component on a Global GameState object.
 /// </summary>
 public partial class GameManager : Node
 {
 	// ─── Node references ─────────────────────────────────────────────────────
 	/// <summary>
 	/// UI Label used to display the current point total to the player.
-	/// Unity Migration: Replace with a reference to a TMPro.TextMeshProUGUI component.
 	/// </summary>
 	private Label _pointsLabel;
 
@@ -32,14 +30,12 @@ public partial class GameManager : Node
 	public override void _Ready()
 	{
 		// Godot Unique Name lookup (%PointsLabel).
-		// Unity Migration: Assign via Inspector or use GameObject.FindWithTag.
 		// The combat HUD reads Points directly; legacy scenes still use this label.
 		_pointsLabel = GetNodeOrNull<Label>("%PointsLabel");
 
 		if (_pointsLabel != null)
 		{
 			// Tr() is Godot's built-in localization function.
-			// Unity Migration: Use the Unity Localization Package (LocalizedString).
 			_pointsLabel.Text = Tr("Points") + ": " + Points;
 		}
 	}
@@ -90,12 +86,10 @@ public partial class GameManager : Node
 		if (_isReloading) return;
 
 		// Verify the object is a physics character.
-		// Unity Migration: Use Tags (e.g., if (body.CompareTag("Player"))) or Component check.
 		if (body is CharacterBody2D)
 		{
 			_isReloading = true;
 			// Deferred call to avoid modifying the scene tree during a physics callback.
-			// Unity Migration: Use SceneManager.LoadScene(SceneManager.GetActiveScene().name).
 			GetTree().CallDeferred("reload_current_scene");
 		}
 	}

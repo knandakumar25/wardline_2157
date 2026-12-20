@@ -6,9 +6,6 @@ using Godot;
 /// Subclasses (like MainCharacter or CyberShogun) override HandleSpecialActions()
 /// to implement character-specific abilities such as combat or special movements.
 ///
-/// Unity Migration Note: This will translate to a BaseCharacter class inheriting from
-/// MonoBehaviour. In Unity, the physics will likely shift from CharacterBody2D to
-/// a CharacterController or a Rigidbody-based system.
 /// </summary>
 public partial class BaseCharacter : CharacterBody2D
 {
@@ -33,13 +30,11 @@ public partial class BaseCharacter : CharacterBody2D
 	// ─── Node references ─────────────────────────────────────────────────────
 	/// <summary>
 	/// Reference to the Sprite2D node for animation and visual updates.
-	/// Unity Migration: Replace with an Animator component and a SpriteRenderer.
 	/// </summary>
 	protected AnimatedSprite2D Sprite2d;
 
 	/// <summary>
 	/// Audio player for the jump sound effect.
-	/// Unity Migration: Use an AudioSource component.
 	/// </summary>
 	protected AudioStreamPlayer JumpSound;
 
@@ -98,7 +93,6 @@ public partial class BaseCharacter : CharacterBody2D
 	// ─── Physics ─────────────────────────────────────────────────────────────
 	/// <summary>
 	/// Main physics loop. Handles gravity, movement, and animation state.
-	/// Unity Migration: This logic moves to FixedUpdate().
 	/// </summary>
 	public override void _PhysicsProcess(double delta)
 	{

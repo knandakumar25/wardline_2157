@@ -10,10 +10,6 @@
 ## Falls back to "english" if the requested locale file is not found.
 ##
 ## Translation Target:
-## Unity Translation: Use a 'NarrativeManager' singleton (ScriptableObject or MonoBehaviour).
-## Instead of raw JSON, use Unity's 'Addressables' or 'Resources' to load
-## serialized JSON assets. Consider using a strongly-typed C# class structure
-## (using JsonUtility or Newtonsoft.Json) to map the JSON to NarrativeData objects.
 ##
 ## Usage:
 ##   NarrativeManager.get_level(5)          -> Dictionary with .title, .setting, .objective, etc.

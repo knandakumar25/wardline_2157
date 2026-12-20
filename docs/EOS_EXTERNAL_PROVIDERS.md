@@ -1,6 +1,6 @@
 # External EOS sign-in for Wardline 2157
 
-The [provider template](eos-external-providers.json) lists nine disabled options for future Epic Online Services (EOS) Connect integration. The IDs are local labels. The template lives in `docs/`, outside the `AxiomForce/` Unity project. Editing `enabled` has no effect on the Developer Portal or the game's sign-in menu. The game offers Epic account and device guest sign-in today.
+The [provider template](eos-external-providers.json) lists nine disabled options for future Epic Online Services (EOS) Connect integration. The IDs are local labels. The template lives in `docs/`, outside the `AxiomForce/` old-engine project. Editing `enabled` has no effect on the Developer Portal or the game's sign-in menu. The game offers Epic account and device guest sign-in today.
 
 ## Provider credentials
 
@@ -22,5 +22,5 @@ Use the credential type listed for `EOS_Connect_Login`. Keep live tokens, app se
 
 1. Open the **Wardline 2157** product in the Epic Developer Portal. Under **Product Settings > Identity Providers**, add the provider with the credentials for this game's application or platform title. [Epic identity provider setup](https://dev.epicgames.com/docs/epic-online-services/eos-fundamentals/identity-provider-management?lang=en-US)
 2. Under **Product Settings > Sandboxes**, open **Identity Providers** for the intended development sandbox and enable the provider there. Point the test build at that product's development sandbox and its matching deployment. For a private sandbox, use a test account with organization access or grant the external test account access through an Epic Player Group. [Epic sandboxes and deployments](https://dev.epicgames.com/docs/dev-portal/product-management?lang=en-US)
-3. Wire token acquisition for the target platform into Unity and pass the matching credential type to EOS Connect through [the game's EOS service](../AxiomForce/Assets/AxiomForce/Scripts/Eos/EosPlatformServices.cs). Keep the player-facing sign-in option hidden while testing.
+3. Wire token acquisition for the target platform into old-engine and pass the matching credential type to EOS Connect through [the game's EOS service](../AxiomForce/Assets/AxiomForce/Scripts/Eos/EosPlatformServices.cs). Keep the player-facing sign-in option hidden while testing.
 4. In that development build, sign in with a real provider test account. If Connect returns `EOS_InvalidUser` for an unlinked account, use the continuance token to create a Product User ID for a new player or link the provider to the player's existing Product User ID. Verify that a repeat sign-in succeeds and returns the expected Product User ID in the intended product and development sandbox. Expose the option only after that check passes for this game. [Epic's Connect login flow](https://dev.epicgames.com/docs/epic-online-services/eos-fundamentals/identity-provider-management?lang=en-US)

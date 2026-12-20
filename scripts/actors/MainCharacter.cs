@@ -5,10 +5,6 @@ using Godot;
 /// based on the selected character from the Global state and implements a basic
 /// combat system with "Sword" and "Karate" attack patterns.
 ///
-/// Unity Migration Note: In Unity, instead of manually loading textures and building
-/// SpriteFrames in code, it is recommended to use Animator Override Controllers
-/// or distinct Prefabs for each character. Input should be migrated to the
-/// Unity Input System (Input Action assets) for cleaner gamepad/keyboard support.
 /// </summary>
 public partial class MainCharacter : CharacterBody2D
 {

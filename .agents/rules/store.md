@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: "AxiomForce/ProjectSettings/**/*, AxiomForce/Assets/AxiomForce/Editor/ProjectSetup.cs, unity-export/**/*, accounts/backend/**/*.py, AxiomForce/Assets/AxiomForce/Scripts/Runtime/*Auth*.cs, AxiomForce/Assets/AxiomForce/Scripts/Runtime/Touch*.cs"
+globs: "project.godot, export_presets.cfg, export.ps1, scripts/managers/AuthManager.cs"
 ---
 
 Before changing these files, read and follow `docs/agents/store.md`.

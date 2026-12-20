@@ -7,15 +7,6 @@ using System.Collections.Generic;
 /// the standard Godot OptionButton. It features a cyberpunk aesthetic with
 /// chamfered corners, neon borders, and a floating custom popover menu.
 ///
-/// Unity Migration Note:
-/// 1. Visuals: Use a custom UI Mesh or a Sliced Sprite (9-slice) for the main
-///    dropdown body.
-/// 2. Popup Menu: Instead of a CanvasLayer, use a Unity Canvas with a 'Sorting Order'
-///    higher than the rest of the UI, or a 'World Space' canvas anchored to the
-///    dropdown's position.
-/// 3. List Generation: Use a 'Vertical Layout Group' and 'Content Size Fitter'
-///    component to dynamically instantiate item buttons from a Prefab.
-/// 4. Interaction: Use the IPointerClickHandler interface to toggle the popup.
 /// </summary>
 public partial class CyberDropdown : Control
 {

@@ -23,7 +23,7 @@ The new icon is made with SpriteCook; see `docs/ART_REGENERATION.md` ("Deleted o
    ```
 
 3. Re-add the references that were removed:
-   - The Windows icon file is `unity-export/axiom_force.ico`.
+   - The Windows icon file is `assets/icons/axiom_force.ico`.
    - `export_presets.cfg`: `application/icon="app://assets/icons/axiom_force.ico"` in both Windows presets and `icons/icon_1024x1024="app://assets/icons/axiom_force.png"` in the macOS preset.
 
 The old design, for reference: an A-shaped insignia of angular cyan blade strokes with a violet energy crossbar, on a midnight navy rounded square. Flat, strong silhouette, no words.

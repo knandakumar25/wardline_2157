@@ -3,7 +3,7 @@
 - Godot 4.8 (mono build, C# and GDScript). `project.godot` records the feature level (4.7); the editor in use is `C:\Users\karthiknk21\Desktop\Godot_v4.8-stable_mono_win64\`. Rendering is 2D.
 - Most game code is C# in `scripts/` (built by `AxiomForce.csproj`); scene glue and some tests are GDScript.
 - Saves: one local, signed JSON file, `user://saves/local/saves.json` (`scripts/managers/LocalSaveStore.cs`), with the previous write kept as `.bak`. No sign-in, no network.
-- Unity was dropped on 2026-12-19. The last Unity tree is commit `d7a613ca` on `main` (the old `unity-final` tag was deleted on 2026-12-19); read a file from it with `git show d7a613ca:<path>`.
+- The earlier engine port was dropped on 2026-12-19. Its last tree is commit `d7a613ca`; read a file from it with `git show d7a613ca:<path>`.
 
 Run from this repository's root (PowerShell). `$G` is the Godot console executable named above.
 

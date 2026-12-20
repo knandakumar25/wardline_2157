@@ -975,7 +975,7 @@
     "listening_review": "pending",
     "motif_verification": "The D-F-E-A gesture and related transpositions are specified in the ACE-Step prompts. The resulting notes and musical seams still need listening review."
   },
-  "unity_compressed_bytes": {
+  "compressed_bytes": {
     "mission-01": 1051712,
     "mission-02": 894240,
     "mission-03": 1121696,

@@ -9,4 +9,4 @@
 | `tests/` | `AxiomForce.Tests/` (NUnit) and `test_*.gd` (GdUnit4) |
 | `tools/`, `docs/` | Scripts, notes |
 | `export.ps1`, `run_tests.ps1` | Opt-in Windows export; test runner |
-| `docs/PORT_BACK_TO_GODOT.md` | What was carried over from the Unity period, and what is left |
+| `docs/PORT_BACK_TO_GODOT.md` | What was carried over from the earlier engine port, and what is left |

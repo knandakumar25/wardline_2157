@@ -1,0 +1,315 @@
+[gd_scene load_steps=8 format=3 uid="uid://b7gy8mqw3hxvd"]
+
+[ext_resource type="Theme" path="res://assets/themes/cyber_shogun.tres" id="10_cyber_theme"]
+[ext_resource type="Environment" path="res://assets/themes/cyber_glow.tres" id="11_cyber_glow"]
+[ext_resource type="Script" path="res://scripts/main_menu/CharacterSelection.cs" id="1_char_select_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Orbitron-VariableFont.ttf" id="3_orbitron"]
+[ext_resource type="Script" path="res://scripts/ui/SegmentedStatBar.cs" id="4_segmented_stat_script"]
+[ext_resource type="PackedScene" path="res://scenes/main_menu/operative_upgrade_screen.tscn" id="12_upgrade_screen"]
+
+[ext_resource type="Script" path="res://scripts/ui/animated_menu_backdrop.gd" id="20_backdrop"]
+
+[node name="CharacterSelection" type="Control"]
+theme = ExtResource("10_cyber_theme")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_char_select_script")
+
+[node name="AnimatedBackdrop" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("20_backdrop")
+setting = 1
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1000000006]
+environment = ExtResource("11_cyber_glow")
+
+[node name="DarkOverlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.03, 0.07, 0.10)
+
+[node name="Header" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -350.0
+offset_top = 30.0
+offset_right = 350.0
+offset_bottom = 80.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_colors/font_outline_color = Color(1, 0, 0.5, 0.85)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 36
+text = "OPERATIVE SELECTION MATRIX"
+horizontal_alignment = 1
+
+[node name="MainLayout" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 0
+anchor_left = 0.05
+anchor_top = 0.13
+anchor_right = 0.95
+anchor_bottom = 0.96
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 30
+
+[node name="LeftListPanel" type="PanelContainer" parent="MainLayout"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/LeftListPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ListTitle" type="Label" parent="MainLayout/LeftListPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+text = "AVAILABLE OPERATIVES"
+
+[node name="CharacterGrid" type="VBoxContainer" parent="MainLayout/LeftListPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CyberShogun" type="Button" parent="MainLayout/LeftListPanel/VBox/CharacterGrid"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+mouse_filter = 2
+text = "Cyber Shogun [Kaito Kurogane]"
+
+[node name="Oceanus" type="Button" parent="MainLayout/LeftListPanel/VBox/CharacterGrid"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+mouse_filter = 2
+text = "Oceanus [Kiana Vaea]"
+
+[node name="SuryaPrime" type="Button" parent="MainLayout/LeftListPanel/VBox/CharacterGrid"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+mouse_filter = 2
+text = "Surya Prime [Arjun Varma]"
+
+[node name="MirageBlade" type="Button" parent="MainLayout/LeftListPanel/VBox/CharacterGrid"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+mouse_filter = 2
+text = "Mirage Blade [Zayd Al-Mansoor]"
+
+[node name="ApexTitan" type="Button" parent="MainLayout/LeftListPanel/VBox/CharacterGrid"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+mouse_filter = 2
+text = "Apex Titan [King Tariq Nzinga]"
+
+[node name="Phoenicia" type="Button" parent="MainLayout/LeftListPanel/VBox/CharacterGrid"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+mouse_filter = 2
+text = "Aura Phoenicia [Maya Khoury]"
+
+[node name="RightShowcasePanel" type="PanelContainer" parent="MainLayout"]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/RightShowcasePanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="SelectedName" type="Label" parent="MainLayout/RightShowcasePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_colors/font_outline_color = Color(1, 0, 0.5, 0.8)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 28
+text = "CYBER SHOGUN"
+horizontal_alignment = 1
+
+[node name="CivilianName" type="Label" parent="MainLayout/RightShowcasePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 18
+text = "IDENTITY: KAITO KUROGANE"
+horizontal_alignment = 1
+
+[node name="ClassTag" type="Label" parent="MainLayout/RightShowcasePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.2, 0.6, 0.95)
+theme_override_font_sizes/font_size = 15
+text = "// CLASS: CYBERNETIC SHOGUN WARRIOR"
+horizontal_alignment = 1
+
+[node name="StatsBox" type="HBoxContainer" parent="MainLayout/RightShowcasePanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="SpeedMeter" type="Control" parent="MainLayout/RightShowcasePanel/VBox/StatsBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("4_segmented_stat_script")
+StatName = "SPEED"
+Value = 98.0
+
+[node name="AgilityMeter" type="Control" parent="MainLayout/RightShowcasePanel/VBox/StatsBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("4_segmented_stat_script")
+StatName = "AGILITY"
+Value = 96.0
+
+[node name="CardImage" type="TextureRect" parent="MainLayout/RightShowcasePanel/VBox"]
+visible = false
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AbilitiesBox" type="VBoxContainer" parent="MainLayout/RightShowcasePanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="AbilitiesHeader" type="Label" parent="MainLayout/RightShowcasePanel/VBox/AbilitiesBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 13
+text = "OPERATIVE TACTICAL LOADOUT"
+horizontal_alignment = 1
+
+[node name="AbilityButtonsGrid" type="GridContainer" parent="MainLayout/RightShowcasePanel/VBox/AbilitiesBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 4
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+
+[node name="PrimaryAbilityBtn" type="Button" parent="MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityButtonsGrid"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 14
+text = "⚡ SHOGUN'S FLASH"
+
+[node name="SecondaryAbilityBtn" type="Button" parent="MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityButtonsGrid"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 14
+text = "🛡️ KINETIC PARRY"
+
+[node name="DashAbilityBtn" type="Button" parent="MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityButtonsGrid"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 14
+text = "💨 CYBER DASH"
+
+[node name="SlamAbilityBtn" type="Button" parent="MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityButtonsGrid"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 14
+text = "💥 GROUND SLAM"
+
+[node name="AbilityDescPanel" type="PanelContainer" parent="MainLayout/RightShowcasePanel/VBox/AbilitiesBox"]
+layout_mode = 2
+
+[node name="DescVBox" type="VBoxContainer" parent="MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityDescPanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="AbilityBadgeLabel" type="Label" parent="MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityDescPanel/DescVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 14
+text = "[PRIMARY] SHOGUN'S FLASH • CD: 4.0s • DMG: 35"
+
+[node name="AbilityDescLabel" type="Label" parent="MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityDescPanel/DescVBox"]
+custom_minimum_size = Vector2(410, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "High-speed katana dash cutting through enemies with nanite plasma edge."
+autowrap_mode = 2
+
+[node name="AbilityStatusLabel" type="Label" parent="MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityDescPanel/DescVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.9, 0.5, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "✔ READY // SELECT ABILITY TO PREVIEW"
+
+[node name="Footer" type="HBoxContainer" parent="MainLayout/RightShowcasePanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="UpgradeOperativeBtn" type="Button" parent="MainLayout/RightShowcasePanel/VBox/Footer"]
+custom_minimum_size = Vector2(260, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+text = "⚡ UPGRADE OPERATIVE [LVL 1]"
+
+[node name="DeployButton" type="Button" parent="MainLayout/RightShowcasePanel/VBox/Footer"]
+custom_minimum_size = Vector2(260, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+text = "DEPLOY OPERATIVE"
+
+[connection signal="pressed" from="MainLayout/LeftListPanel/VBox/CharacterGrid/CyberShogun" to="." method="_on_cyber_shogun_pressed"]
+[connection signal="pressed" from="MainLayout/LeftListPanel/VBox/CharacterGrid/Oceanus" to="." method="_on_oceanus_pressed"]
+[connection signal="pressed" from="MainLayout/LeftListPanel/VBox/CharacterGrid/SuryaPrime" to="." method="_on_surya_prime_pressed"]
+[connection signal="pressed" from="MainLayout/LeftListPanel/VBox/CharacterGrid/MirageBlade" to="." method="_on_mirage_blade_pressed"]
+[connection signal="pressed" from="MainLayout/LeftListPanel/VBox/CharacterGrid/ApexTitan" to="." method="_on_apex_titan_pressed"]
+[connection signal="pressed" from="MainLayout/LeftListPanel/VBox/CharacterGrid/Phoenicia" to="." method="_on_phoenicia_pressed"]
+[connection signal="pressed" from="MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityButtonsGrid/PrimaryAbilityBtn" to="." method="_on_primary_ability_pressed"]
+[connection signal="pressed" from="MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityButtonsGrid/SecondaryAbilityBtn" to="." method="_on_secondary_ability_pressed"]
+[connection signal="pressed" from="MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityButtonsGrid/DashAbilityBtn" to="." method="_on_dash_ability_pressed"]
+[connection signal="pressed" from="MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityButtonsGrid/SlamAbilityBtn" to="." method="_on_slam_ability_pressed"]
+[connection signal="pressed" from="MainLayout/RightShowcasePanel/VBox/Footer/DeployButton" to="." method="_on_deploy_pressed"]
+[connection signal="pressed" from="MainLayout/RightShowcasePanel/VBox/Footer/UpgradeOperativeBtn" to="." method="_on_upgrade_operative_pressed"]
+
+[node name="OperativeUpgradeScreen" parent="." instance=ExtResource("12_upgrade_screen")]
+visible = false
+layout_mode = 1
+

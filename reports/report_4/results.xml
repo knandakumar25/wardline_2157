@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites id="2026-12-19" name="report_4" tests="6" failures="0" skipped="0" flaky="0" time="0.000">
+	<testsuite id="0" name="test_act_ii_opening" package="tests" timestamp="2026-12-20T00:36:47" hostname="localhost" tests="6" failures="0" errors="0" skipped="0" flaky="0" time="3.316">
+		<testcase name="test_timeline_all_cues_and_preview_leave_progress_unchanged" classname="test_act_ii_opening" time="0.660">
+		</testcase>
+		<testcase name="test_early_middle_late_skip_routes_complete_once_and_stop_audio" classname="test_act_ii_opening" time="0.183">
+		</testcase>
+		<testcase name="test_missing_speech_and_stalled_audio_cannot_block_completion" classname="test_act_ii_opening" time="1.465">
+		</testcase>
+		<testcase name="test_missing_art_completes_safely_without_creating_gameplay" classname="test_act_ii_opening" time="0.164">
+		</testcase>
+		<testcase name="test_teardown_restores_presentation_state" classname="test_act_ii_opening" time="0.133">
+		</testcase>
+		<testcase name="test_act_completion_returns_to_world_and_retains_captured_results" classname="test_act_ii_opening" time="0.109">
+		</testcase>
+	</testsuite>
+</testsuites>

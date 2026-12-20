@@ -1,0 +1,28 @@
+[gd_resource type="Environment" format=3 uid="uid://c6r8q0y8k71va"]
+
+[resource]
+background_mode = 3
+tonemap_mode = 3
+tonemap_exposure = 1.08
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 1.15
+glow_strength = 1.05
+glow_bloom = 0.24
+glow_blend_mode = 0
+glow_hdr_threshold = 0.8
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.06, 0.22, 0.34, 1)
+fog_light_energy = 1.05
+fog_sun_scatter = 0.25
+fog_density = 1.0
+fog_aerial_perspective = 0.68
+fog_sky_affect = 0.35
+fog_depth_curve = 0.75
+fog_depth_begin = 18.0
+fog_depth_end = 115.0
+adjustment_enabled = true
+adjustment_brightness = 1.03
+adjustment_contrast = 1.08
+adjustment_saturation = 1.14

@@ -1,0 +1,10 @@
+[gd_resource type="Theme" load_steps=3 format=3]
+
+[ext_resource type="FontFile" uid="uid://bn2f632anqd62" path="res://assets/fonts/ComicNeue-Bold.ttf" id="1_bold"]
+[ext_resource type="FontFile" uid="uid://b2m68ggxpxpc1" path="res://assets/fonts/NotoSans-Regular.ttf" id="2_noto"]
+
+[resource]
+default_font = ExtResource("2_noto")
+default_font_size = 24
+Label/fonts/font = ExtResource("1_bold")
+Label/constants/line_spacing = 4

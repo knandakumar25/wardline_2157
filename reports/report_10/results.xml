@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites id="2026-12-19" name="report_10" tests="7" failures="0" skipped="0" flaky="0" time="0.000">
+	<testsuite id="0" name="test_written_localization" package="tests" timestamp="2026-12-20T00:42:23" hostname="localhost" tests="7" failures="0" errors="0" skipped="0" flaky="0" time="5.038">
+		<testcase name="test_settings_exposes_all_seventeen_languages" classname="test_written_localization" time="0.113">
+		</testcase>
+		<testcase name="test_live_speech_changes_subtitles_without_restarting_timeline_or_stream" classname="test_written_localization" time="1.950">
+		</testcase>
+		<testcase name="test_bound_results_retranslate_without_replaying_fanfare_or_interpolating_data" classname="test_written_localization" time="0.402">
+		</testcase>
+		<testcase name="test_explicit_script_fonts_have_representative_glyphs" classname="test_written_localization" time="0.322">
+		</testcase>
+		<testcase name="test_roster_nested_ability_fields_refresh_without_replaying_preview" classname="test_written_localization" time="0.704">
+		</testcase>
+		<testcase name="test_loading_locale_change_refreshes_logo_and_status_without_changing_target" classname="test_written_localization" time="0.592">
+		</testcase>
+		<testcase name="test_tactical_english_case_does_not_uppercase_authored_turkish" classname="test_written_localization" time="0.358">
+		</testcase>
+	</testsuite>
+</testsuites>

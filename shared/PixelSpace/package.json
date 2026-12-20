@@ -1,8 +1,0 @@
-{
-  "name": "com.axiomforce.pixelspace",
-  "version": "1.0.0",
-  "displayName": "Wardline 2157 PixelSpace",
-  "description": "Converts the original 2D coordinates, sizes, rotations, rects and Control layouts to Unity (1 unit = 100 the original px, Y flipped). Shared by the Unity project and plain .NET tests (Dotnet~).",
-  "unity": "6000.3",
-  "author": { "name": "Wardline 2157" }
-}

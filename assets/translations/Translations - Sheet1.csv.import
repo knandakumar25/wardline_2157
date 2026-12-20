@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c8iqhps5kr4rt"
+
+[deps]
+
+files=["res://assets/translations/Translations - Sheet1.english.translation", "res://assets/translations/Translations - Sheet1.spanish.translation", "res://assets/translations/Translations - Sheet1.eurofrench.translation", "res://assets/translations/Translations - Sheet1.brazilianportuguese.translation", "res://assets/translations/Translations - Sheet1.german.translation", "res://assets/translations/Translations - Sheet1.italian.translation", "res://assets/translations/Translations - Sheet1.polish.translation", "res://assets/translations/Translations - Sheet1.arabic.translation", "res://assets/translations/Translations - Sheet1.turkish.translation", "res://assets/translations/Translations - Sheet1.japanese.translation", "res://assets/translations/Translations - Sheet1.korean.translation", "res://assets/translations/Translations - Sheet1.mandarin.translation", "res://assets/translations/Translations - Sheet1.hebrew.translation", "res://assets/translations/Translations - Sheet1.traditionalchinese.translation", "res://assets/translations/Translations - Sheet1.indonesian.translation", "res://assets/translations/Translations - Sheet1.vietnamese.translation", "res://assets/translations/Translations - Sheet1.thai.translation"]
+
+source_file="res://assets/translations/Translations - Sheet1.csv"
+dest_files=["res://assets/translations/Translations - Sheet1.english.translation", "res://assets/translations/Translations - Sheet1.spanish.translation", "res://assets/translations/Translations - Sheet1.eurofrench.translation", "res://assets/translations/Translations - Sheet1.brazilianportuguese.translation", "res://assets/translations/Translations - Sheet1.german.translation", "res://assets/translations/Translations - Sheet1.italian.translation", "res://assets/translations/Translations - Sheet1.polish.translation", "res://assets/translations/Translations - Sheet1.arabic.translation", "res://assets/translations/Translations - Sheet1.turkish.translation", "res://assets/translations/Translations - Sheet1.japanese.translation", "res://assets/translations/Translations - Sheet1.korean.translation", "res://assets/translations/Translations - Sheet1.mandarin.translation", "res://assets/translations/Translations - Sheet1.hebrew.translation", "res://assets/translations/Translations - Sheet1.traditionalchinese.translation", "res://assets/translations/Translations - Sheet1.indonesian.translation", "res://assets/translations/Translations - Sheet1.vietnamese.translation", "res://assets/translations/Translations - Sheet1.thai.translation"]
+
+[params]
+
+compress=true
+delimiter=0
+unescape_keys=false
+unescape_translations=true

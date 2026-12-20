@@ -36,31 +36,14 @@ build/
 # Reference screenshots: local only, too large for Git
 reference/
 
-# Unity project (AxiomForce/)
-/AxiomForce/[Ll]ibrary/
-/AxiomForce/[Tt]emp/
-/AxiomForce/[Oo]bj/
-/AxiomForce/[Ll]ogs/
-/AxiomForce/[Uu]ser[Ss]ettings/
-/AxiomForce/[Mm]emoryCaptures/
-/AxiomForce/[Rr]ecordings/
-/AxiomForce/*.csproj
-/AxiomForce/*.sln
-/AxiomForce/*.slnx
-/AxiomForce/.vscode/
-/AxiomForce/sysinfo.txt
-/AxiomForce/ProjectSettings/SceneTemplateSettings.json
-/AxiomForce/Assets/InitTestScene*
+# Godot: editor cache and imported assets (rebuilt by --import), Mono output, a leftover Unity folder
+.godot/
+.mono/
+data_*/
+mono_crash.*.json
+*.translation
+/AxiomForce/
 /Builds/
 /unity-license/
 shared/**/bin/
 shared/**/obj/
-
-# Epic Online Services plugin (local only) and its settings, which hold client credentials
-/AxiomForce/Packages/com.playeveryware.eos/
-/AxiomForce/Assets/StreamingAssets/EOS/
-/AxiomForce/Assets/StreamingAssets/EOS.meta
-/AxiomForce/Assets/StreamingAssets.meta
-/AxiomForce/Assets/Resources/eosPluginVersion.asset*
-/AxiomForce/Assets/Resources.meta
-/AxiomForce/etc/

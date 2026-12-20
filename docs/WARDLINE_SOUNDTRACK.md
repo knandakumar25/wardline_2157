@@ -1,6 +1,6 @@
 # Wardline 2157 soundtrack
 
-The score uses one stable cue ID per destination. Audio lives in `AxiomForce/Assets/AxiomForce/Resources/assets/music/wardline/`. [Production records](wardline_score_production.json) list the prompt, seed, renderer and model, trim points, decoded measurements, and SHA-256 for each master.
+The score uses one stable cue ID per destination. Audio lives in `assets/music/wardline/`. [Production records](wardline_score_production.json) list the prompt, seed, renderer and model, trim points, decoded measurements, and SHA-256 for each master.
 
 | Cue IDs | Gameplay use |
 | --- | --- |
@@ -19,9 +19,9 @@ The local renderer was `acestep.cpp` revision `9eb75e8` from the ACE-Step Studio
 
 ## Playback and mix
 
-Wardline uses a single score player on the existing `AxAudio` Music bus. It keeps the menu playhead between related screens and resumes an interrupted mission at the saved position when its arrival scene ends. Cinematic seeks reposition the bed as well as the scene. Pause lowers the playing score by 9 dB. Voiced mission lines lower it by 7 dB, and loading lowers the menu theme by 8 dB. The results bed plays 8 dB lower during the scorecard fanfare, then returns to its normal level. The master volume setting applies to all cues. Gameplay and support target −29 LUFS and the cinematic beds target −36 LUFS. True peaks are limited to −1 dBTP after gain.
+Wardline uses a score player on the Music bus (`Global`'s `ScorePlayer`, plus each mission's own player). It keeps the menu playhead between related screens and resumes an interrupted mission at the saved position when its arrival scene ends. Cinematic seeks reposition the bed as well as the scene. Pause lowers the playing score by 9 dB. Voiced mission lines lower it by 7 dB, and loading lowers the menu theme by 8 dB. The results bed plays 8 dB lower during the scorecard fanfare, then returns to its normal level. The master volume setting applies to all cues. Gameplay and support target −29 LUFS and the cinematic beds target −36 LUFS. True peaks are limited to −1 dBTP after gain.
 
-The existing asset importer loads the score as stereo Vorbis streams. After replacing score files, run `python tools/assets/music_gain.py` from this checkout with FFmpeg on PATH and rebuild the Unity asset index. Unity’s [Audio Clip import settings](https://docs.unity.com/en-us/engine/6000.7/manual/audio/reference/class-audio-clip) describe the streaming and compression options.
+The existing asset importer loads the score as stereo Vorbis streams. After replacing score files, run `python tools/assets/music_gain.py` from this checkout with FFmpeg on PATH then run `--import`. Godot imports the files as looping Vorbis streams; the pause, voice and fanfare lowering lives in `scripts/managers/global.gd` (the duck table).
 
 ## Credits and listening
 

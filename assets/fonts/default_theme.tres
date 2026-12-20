@@ -1,0 +1,7 @@
+[gd_resource type="Theme" load_steps=2 format=3 uid="uid://bsj435pbxxn73"]
+
+[ext_resource type="FontFile" uid="uid://b0k5n8p7m8qwe" path="res://assets/fonts/NotoSans-Regular.ttf" id="1_noto"]
+
+[resource]
+default_font = ExtResource("1_noto")
+default_font_size = 16

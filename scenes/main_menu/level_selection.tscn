@@ -1,0 +1,388 @@
+[gd_scene load_steps=5 format=3 uid="uid://cloxsvam0ymha"]
+
+[ext_resource type="Theme" path="res://assets/themes/cyber_shogun.tres" id="10_cyber_theme"]
+[ext_resource type="Environment" path="res://assets/themes/cyber_glow.tres" id="11_cyber_glow"]
+[ext_resource type="Script" path="res://scripts/main_menu/level_selection.gd" id="1_eqe0b"]
+[ext_resource type="FontFile" path="res://assets/fonts/Orbitron-VariableFont.ttf" id="3_orbitron"]
+
+[node name="Node" type="Control"]
+theme = ExtResource("10_cyber_theme")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_eqe0b")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1000000003]
+environment = ExtResource("11_cyber_glow")
+
+[node name="DarkOverlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.07, 0.82)
+
+[node name="Header" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -350.0
+offset_top = 30.0
+offset_right = 350.0
+offset_bottom = 80.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_colors/font_outline_color = Color(1, 0, 0.5, 0.85)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 36
+text = "TACTICAL OPERATIONS DIRECTORY"
+horizontal_alignment = 1
+
+[node name="MainLayout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 0
+anchor_left = 0.08
+anchor_top = 0.16
+anchor_right = 0.92
+anchor_bottom = 0.92
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="SectorGrid" type="GridContainer" parent="MainLayout"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 12
+columns = 2
+alignment = 1
+
+[node name="Sector1" type="PanelContainer" parent="MainLayout/SectorGrid"]
+custom_minimum_size = Vector2(520, 170)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/SectorGrid/Sector1"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MainLayout/SectorGrid/Sector1/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+text = "ACT I // MISSION 01: GHOST IN THE GRIDLOCK"
+
+[node name="Desc" type="Label" parent="MainLayout/SectorGrid/Sector1/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.88, 1, 0.8)
+text = "Breach the neon rooftops of Lantern Court and recover civilian testimony."
+
+[node name="Level1" type="Button" parent="MainLayout/SectorGrid/Sector1/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "LAUNCH MISSION 01"
+
+[node name="Sector2" type="PanelContainer" parent="MainLayout/SectorGrid"]
+custom_minimum_size = Vector2(520, 170)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/SectorGrid/Sector2"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MainLayout/SectorGrid/Sector2/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+text = "ACT I // MISSION 02: THE CONCRETE WILDFIRE"
+
+[node name="Desc" type="Label" parent="MainLayout/SectorGrid/Sector2/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.88, 1, 0.8)
+text = "Escort displaced civilians through residential firezones and break the siege."
+
+[node name="Level2" type="Button" parent="MainLayout/SectorGrid/Sector2/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "LAUNCH MISSION 02"
+
+[node name="Sector3" type="PanelContainer" parent="MainLayout/SectorGrid"]
+custom_minimum_size = Vector2(520, 170)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/SectorGrid/Sector3"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MainLayout/SectorGrid/Sector3/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+text = "ACT I // MISSION 03: NEON RUST AND DATA DUST"
+
+[node name="Desc" type="Label" parent="MainLayout/SectorGrid/Sector3/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.88, 1, 0.8)
+text = "Infiltrate high-risk industrial transit lines and disable colonial sensor relays."
+
+[node name="Level3" type="Button" parent="MainLayout/SectorGrid/Sector3/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "LAUNCH MISSION 03"
+
+[node name="Sector4" type="PanelContainer" parent="MainLayout/SectorGrid"]
+custom_minimum_size = Vector2(520, 170)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/SectorGrid/Sector4"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MainLayout/SectorGrid/Sector4/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+text = "ACT I // MISSION 04: SHATTERED AEGIS"
+
+[node name="Desc" type="Label" parent="MainLayout/SectorGrid/Sector4/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.88, 1, 0.8)
+text = "Assault the colonial fortress, defeat Commander Voss, and breach the crossing."
+
+[node name="Level4" type="Button" parent="MainLayout/SectorGrid/Sector4/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "LAUNCH MISSION 04"
+
+[node name="Sector5" type="PanelContainer" parent="MainLayout/SectorGrid"]
+custom_minimum_size = Vector2(520, 170)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/SectorGrid/Sector5"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MainLayout/SectorGrid/Sector5/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9, 0.72, 0.47, 1)
+text = "ACT II // MISSION 05: NAMES WITHOUT NUMBERS"
+
+[node name="Desc" type="Label" parent="MainLayout/SectorGrid/Sector5/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.88, 0.75, 0.9)
+text = "Infiltrate the district registry, recover stolen identities, and restore civilian access."
+
+[node name="Level5" type="Button" parent="MainLayout/SectorGrid/Sector5/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "LAUNCH MISSION 05 [ACT II PREMIERE]"
+
+[node name="Sector6" type="PanelContainer" parent="MainLayout/SectorGrid"]
+custom_minimum_size = Vector2(520, 170)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/SectorGrid/Sector6"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MainLayout/SectorGrid/Sector6/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 1, 0.6, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+text = "ACT II // MISSION 06: CYBER-GRAVE LABS"
+
+[node name="Desc" type="Label" parent="MainLayout/SectorGrid/Sector6/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 1, 0.85, 0.9)
+text = "Infiltrate subterranean gene-warping labs, shatter stasis pods, and extract captives."
+
+[node name="Level6" type="Button" parent="MainLayout/SectorGrid/Sector6/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "LAUNCH MISSION 06"
+
+[node name="Sector7" type="PanelContainer" parent="MainLayout/SectorGrid"]
+custom_minimum_size = Vector2(520, 170)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/SectorGrid/Sector7"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MainLayout/SectorGrid/Sector7/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.45, 0.1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+text = "ACT II FINALE // MISSION 07: THE FOUNDRY FORGE"
+
+[node name="Desc" type="Label" parent="MainLayout/SectorGrid/Sector7/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.6, 0.9)
+text = "Overload the central geothermal core, defeat IGNIS-COLOSSUS, and shatter the sky-shields."
+
+[node name="Level7" type="Button" parent="MainLayout/SectorGrid/Sector7/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "LAUNCH MISSION 07 [ACT II FINALE]"
+
+[node name="Sector8" type="PanelContainer" parent="MainLayout/SectorGrid"]
+custom_minimum_size = Vector2(520, 170)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/SectorGrid/Sector8"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MainLayout/SectorGrid/Sector8/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.8, 1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+text = "ACT III // MISSION 08: STRATOS DOCKS"
+
+[node name="Desc" type="Label" parent="MainLayout/SectorGrid/Sector8/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.9, 1, 0.9)
+text = "Ascend the orbital freight gantry, eliminate colonial drop-skiffs, and breach the outer spire."
+
+[node name="Level8" type="Button" parent="MainLayout/SectorGrid/Sector8/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "LAUNCH MISSION 08 [ACT III PREMIERE]"
+
+[node name="Sector9" type="PanelContainer" parent="MainLayout/SectorGrid"]
+custom_minimum_size = Vector2(520, 170)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/SectorGrid/Sector9"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MainLayout/SectorGrid/Sector9/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+text = "ACT III // MISSION 09: SPIRE OUTER HULL"
+
+[node name="Desc" type="Label" parent="MainLayout/SectorGrid/Sector9/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.95, 1, 0.9)
+text = "Scale the high-altitude exterior pylons at 2,500m, defeat Spire Sentinel, and breach the core airlock."
+
+[node name="Level9" type="Button" parent="MainLayout/SectorGrid/Sector9/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "LAUNCH MISSION 09"
+
+[node name="Sector10" type="PanelContainer" parent="MainLayout/SectorGrid"]
+custom_minimum_size = Vector2(520, 170)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/SectorGrid/Sector10"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MainLayout/SectorGrid/Sector10/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+text = "ACT III // MISSION 10: THE CYBER-NEXUS"
+
+[node name="Desc" type="Label" parent="MainLayout/SectorGrid/Sector10/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.95, 1, 0.9)
+text = "Infiltrate the Citadel Spire mainframe core, neutralize Nexus Overseer, and override the quantum nodes."
+
+[node name="Level10" type="Button" parent="MainLayout/SectorGrid/Sector10/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "LAUNCH MISSION 10"
+
+[node name="Sector11" type="PanelContainer" parent="MainLayout/SectorGrid"]
+custom_minimum_size = Vector2(520, 170)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/SectorGrid/Sector11"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MainLayout/SectorGrid/Sector11/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+text = "ACT III // MISSION 11: THE APEX BASTION"
+
+[node name="Desc" type="Label" parent="MainLayout/SectorGrid/Sector11/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.95, 1, 0.9)
+text = "Storm the stratospheric summit fortress at 4,000m, bypass automated flak batteries, and breach the Grand Citadel core."
+
+[node name="Level11" type="Button" parent="MainLayout/SectorGrid/Sector11/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "LAUNCH MISSION 11"
+
+[node name="Sector12" type="PanelContainer" parent="MainLayout/SectorGrid"]
+custom_minimum_size = Vector2(520, 170)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/SectorGrid/Sector12"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MainLayout/SectorGrid/Sector12/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+text = "ACT III // MISSION 12: JUDGMENT DAY"
+
+[node name="Desc" type="Label" parent="MainLayout/SectorGrid/Sector12/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.95, 1, 0.9)
+text = "Confront the Void Commander at the Citadel Summit Void Singularity Chamber and strike down the machine empire."
+
+[node name="Level12" type="Button" parent="MainLayout/SectorGrid/Sector12/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "LAUNCH MISSION 12"
+
+[node name="CenterContainer" type="CenterContainer" parent="MainLayout"]
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="MainLayout/CenterContainer"]
+custom_minimum_size = Vector2(220, 54)
+layout_mode = 2
+text = "Return to Main Menu"
+
+[connection signal="pressed" from="MainLayout/SectorGrid/Sector1/VBox/Level1" to="." method="_on_level_1_pressed"]
+[connection signal="pressed" from="MainLayout/SectorGrid/Sector2/VBox/Level2" to="." method="_on_level_2_pressed"]
+[connection signal="pressed" from="MainLayout/SectorGrid/Sector3/VBox/Level3" to="." method="_on_level_3_pressed"]
+[connection signal="pressed" from="MainLayout/SectorGrid/Sector4/VBox/Level4" to="." method="_on_level_4_pressed"]
+[connection signal="pressed" from="MainLayout/CenterContainer/BackButton" to="." method="_on_back_button_pressed"]
+
+
+[connection signal="pressed" from="MainLayout/SectorGrid/Sector5/VBox/Level5" to="." method="_on_level_5_pressed"]
+[connection signal="pressed" from="MainLayout/SectorGrid/Sector6/VBox/Level6" to="." method="_on_level_6_pressed"]
+[connection signal="pressed" from="MainLayout/SectorGrid/Sector7/VBox/Level7" to="." method="_on_level_7_pressed"]
+[connection signal="pressed" from="MainLayout/SectorGrid/Sector8/VBox/Level8" to="." method="_on_level_8_pressed"]
+[connection signal="pressed" from="MainLayout/SectorGrid/Sector9/VBox/Level9" to="." method="_on_level_9_pressed"]
+[connection signal="pressed" from="MainLayout/SectorGrid/Sector10/VBox/Level10" to="." method="_on_level_10_pressed"]
+[connection signal="pressed" from="MainLayout/SectorGrid/Sector11/VBox/Level11" to="." method="_on_level_11_pressed"]
+[connection signal="pressed" from="MainLayout/SectorGrid/Sector12/VBox/Level12" to="." method="_on_level_12_pressed"]

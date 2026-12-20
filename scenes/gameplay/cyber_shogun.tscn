@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://cusnivs56uyv4"]
+
+[ext_resource type="Script" path="res://scripts/actors/CyberShogun.cs" id="1"]
+[ext_resource type="AudioStream" uid="uid://b1fqj13jg2ww1" path="res://assets/music/arcade-game-jump-epic-stock-media-1-00-00.mp3" id="2"]
+
+[sub_resource type="CanvasItemMaterial" id="Material_baked_character"]
+light_mode = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+size = Vector2(54, 67)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
+size = Vector2(44, 56)
+
+[node name="CyberShogun" type="CharacterBody2D" unique_id=1886471111]
+scale = Vector2(2, 2)
+script = ExtResource("1")
+
+[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=225125729]
+material = SubResource("Material_baked_character")
+texture_filter = 2
+scale = Vector2(0.37, 0.37)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=957903126]
+position = Vector2(-2, 0.5)
+shape = SubResource("RectangleShape2D_1")
+
+[node name="JumpSound" type="AudioStreamPlayer" parent="." unique_id=1272856993]
+stream = ExtResource("2")
+volume_db = 24.0
+
+[node name="AttackArea" type="Area2D" parent="." unique_id=1886471999]
+position = Vector2(26, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea"]
+shape = SubResource("RectangleShape2D_attack")

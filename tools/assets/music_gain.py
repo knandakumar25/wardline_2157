@@ -65,7 +65,7 @@ def main():
         if not isinstance(loudness, float) or not isinstance(peak, float) or not math.isfinite(peak):
             problems.append(f'cannot measure {rel}: {figures.get("error") or (loudness, peak)}')
             continue
-        files['app://' + rel] = {'gain_db': plan(loudness, peak, target), 'target_lufs': target, 'loudness_lufs': loudness,
+        files['res://' + rel] = {'gain_db': plan(loudness, peak, target), 'target_lufs': target, 'loudness_lufs': loudness,
                                  'true_peak_dbtp': peak,
                                  'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
     if problems or not files:

@@ -31,6 +31,7 @@ NarrativeManager="*res://scripts/managers/NarrativeManager.gd"
 AuthManager="*res://scripts/managers/auth_manager.gd"
 UISoundManager="*res://scripts/managers/ui_sound_manager.gd"
 CharacterProgressionManager="*res://scripts/managers/character_progression_manager.gd"
+Achievements="*res://scripts/managers/achievements.gd"
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 

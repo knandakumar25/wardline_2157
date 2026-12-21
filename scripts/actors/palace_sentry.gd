@@ -104,6 +104,7 @@ func take_damage(damage: float) -> void:
 	if current_health <= 0.0:
 		_dead = true
 		StandInAssets.play_detached(self, StandInAssets.EXPLOSION, -8.0)
+		Achievements.enemy_defeated()
 		defeated.emit()
 		queue_free()
 	queue_redraw()

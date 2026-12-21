@@ -21,7 +21,7 @@ The last tree of the earlier engine port is commit `d7a613ca` in the Git history
 
 ### C# to GDScript conversion (done 2026-12-20)
 
-The game scripts are GDScript. The C# was deleted (last C# tree: any commit before the conversion; recover a file with `git show <commit>:<path>`). Only the Epic Online Services code will stay C#, in `scripts/eos/` (not started). What happened to the NUnit tests: `docs/NUNIT_PORT_STATUS.md`. Progress record: `docs/CONVERSION_TRACKER.md`.
+The game scripts are GDScript. The C# was deleted (last C# tree: any commit before the conversion; recover a file with `git show <commit>:<path>`). Only the Epic Online Services code stays C#, in `scripts/eos/` (game side built; the Epic SDK adapter is not, see `docs/EOS_PLAN.md`). What happened to the NUnit tests: `docs/NUNIT_PORT_STATUS.md`. Progress record: `docs/CONVERSION_TRACKER.md`.
 
 ## Run
 
@@ -37,7 +37,7 @@ The game scripts are GDScript. The C# was deleted (last C# tree: any commit befo
 
 ## Test
 
-- Game rules and scenes: GdUnit4 suites in `tests/` and `tests/ported/` (command in `docs/agents/tech.md`). There are no NUnit tests until the EOS folder exists.
+- Game rules and scenes: GdUnit4 suites in `tests/` and `tests/ported/` (command in `docs/agents/tech.md`). NUnit covers only the EOS island: `dotnet test tests/AxiomForce.EosTests`.
 - Scene and GDScript tests: `& $G --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/<file>.gd --ignoreHeadlessMode` (`$G` is the Godot console executable). `run_tests.ps1` runs everything.
 
 ## Side missions

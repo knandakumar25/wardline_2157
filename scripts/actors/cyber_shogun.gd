@@ -94,6 +94,9 @@ static func _call_either(target: Object, snake: String, args: Array = []) -> boo
 ## Sets up combat, audio and the selected operative profile.
 func _ready() -> void:
 	super._ready()
+	# Achievements: a new run starts with no damage taken, and each parry counts toward Parry Master.
+	Achievements.run_started()
+	parry_deflected.connect(func(_source: Node2D) -> void: Achievements.parry_landed())
 	# Platformer wall sliding must not inherit the floor-block-on-wall latch.
 	floor_block_on_wall = false
 	_attack_area = get_node_or_null("AttackArea")
@@ -308,6 +311,7 @@ func _handle_special_actions() -> bool:
 			# In the air, suspend downward momentum at the start for a snappy horizontal dash.
 			velocity = Vector2(dir * dash_speed, velocity.y if is_on_floor() else 0.0)
 			_start_action("dash", 0.24)
+			Achievements.dashed(active_profile.display_name if active_profile != null else operative_name)
 			if is_inside_tree() and sprite2d != null:
 				sprite2d.play("blade_dash")
 			if is_inside_tree() and _dash_player != null:
@@ -581,6 +585,7 @@ func take_damage_from(damage: float, knockback: Vector2, source: Node) -> void:
 		_invulnerability_timer = 0.2
 		return
 	_shield_regen_cooldown = 3.0 # delay shield regeneration after damage
+	Achievements.player_damaged()
 	var mitigation: float = active_profile.damage_reduction if active_profile != null else 0.0
 	var net := damage * (1.0 - mitigation)
 	if current_shield > 0.0:

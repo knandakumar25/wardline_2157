@@ -48,6 +48,10 @@ After Mission 1, the mission select screen has a **Side missions** button. It li
 
 Opt-in and only on the owner's instruction. Windows is the only export target (the Linux, Android, macOS and iOS targets were removed on 2026-12-18): run `export.ps1 -Target windows` (Godot preset "Windows Desktop").
 
+## Website
+
+https://wardline-2157-web.vercel.app. Its code is in the sibling folder `../wardline_2157_web` (private repo), not in this one.
+
 ## Status
 
 The game has not been signed off. See [docs/OPEN_ITEMS.md](docs/OPEN_ITEMS.md).

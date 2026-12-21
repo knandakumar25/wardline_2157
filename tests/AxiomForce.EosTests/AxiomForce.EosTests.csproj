@@ -22,6 +22,7 @@
     <Compile Include="..\..\scripts\eos\IEosBackend.cs" Link="Eos\IEosBackend.cs" />
     <Compile Include="..\..\scripts\eos\OfflineEosBackend.cs" Link="Eos\OfflineEosBackend.cs" />
     <Compile Include="..\..\scripts\eos\EosQueue.cs" Link="Eos\EosQueue.cs" />
+    <Compile Include="..\..\scripts\eos\StatLedger.cs" Link="Eos\StatLedger.cs" />
     <Using Include="NUnit.Framework" />
   </ItemGroup>
 

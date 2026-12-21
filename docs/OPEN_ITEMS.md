@@ -15,6 +15,6 @@
 - Some older behaviour checks have not been rewritten as Godot tests.
 - The scripts in `tools/cutscene/` and `tools/localization/` have not been run against this folder layout.
 - The NUnit port is complete (`docs/NUNIT_PORT_STATUS.md`); the only case with no equivalent is a null USB id that GDScript strings cannot hold.
-- **Epic Online Services:** the achievements, stats, queue and C# service are built (`docs/EOS_PLAN.md`); the Epic SDK adapter (`EosSdkBackend.cs`), portal ids and a test against the real service are the owner's to supply, so nothing has reached Epic yet. First blood is "first enemy defeated" because Mission 1 has no encounters.
+- **Epic Online Services:** achievements, stats, queue, C# service and the Epic SDK adapter are written and compile (`docs/EOS_PLAN.md`). Still the owner's: portal setup (13 achievements, 6 SUM stats), `eos_config.json`, copying the DLL into exports, and a first test against the real service; nothing has reached Epic yet. First blood is "first enemy defeated" because Mission 1 has no encounters.
 - `tools/cutscene/validate_*.py` and `create_city_voice.py` still read the deleted C# overlay files and need rewriting for the GDScript ones.
 - Nothing was played after the C# to GDScript switch; the tests and scene loads are headless. Hot code (player, bosses, drawing) has not been profiled.

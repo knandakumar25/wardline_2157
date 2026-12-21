@@ -1,6 +1,6 @@
 # Technology and commands
 
-- Godot 4.8 (mono build). The game is GDScript; the only C# allowed in `scripts/` is the Epic Online Services island in `scripts/eos/` (Epic's SDK has no GDScript binding). The island builds without the SDK; its SDK adapter is not written yet (`docs/EOS_PLAN.md`). `project.godot` records the feature level (4.7); the editor in use is `C:\Users\karthiknk21\Desktop\Godot_v4.8-stable_mono_win64\`. Rendering is 2D.
+- Godot 4.8 (mono build). The game is GDScript; the only C# allowed in `scripts/` is the Epic Online Services island in `scripts/eos/` (Epic's SDK has no GDScript binding). The island builds with or without Epic's SDK (git-ignored in `scripts/eos/sdk/`); the SDK adapter is untested against Epic (`docs/EOS_PLAN.md`). `project.godot` records the feature level (4.7); the editor in use is `C:\Users\karthiknk21\Desktop\Godot_v4.8-stable_mono_win64\`. Rendering is 2D.
 - All game code in `scripts/` is GDScript (converted from C# on 2026-12-20; the last C# tree is in git history before that commit). `AxiomForce.csproj` and `AxiomForce.sln` stay for the EOS island and the C# addons.
 - Saves: one local, signed JSON file, `user://saves/local/saves.json` (`scripts/managers/local_save_store.gd`), with the previous write kept as `.bak`. No sign-in, no network.
 - The earlier engine port was dropped on 2026-12-19. Its last tree is commit `d7a613ca`; read a file from it with `git show d7a613ca:<path>`.

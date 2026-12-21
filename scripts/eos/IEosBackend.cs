@@ -21,4 +21,10 @@ public interface IEosBackend
 
     /// <summary>Sets a stat to a running total. Returns true when EOS accepted the request.</summary>
     Task<bool> IngestStatAsync(string statName, int amount);
+
+    /// <summary>Called every frame by <c>EosService</c>; the SDK needs it to deliver its callbacks. Default: nothing.</summary>
+    void Tick() { }
+
+    /// <summary>Called when the game quits so the SDK can release itself. Default: nothing.</summary>
+    void Shutdown() { }
 }

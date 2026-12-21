@@ -49,3 +49,7 @@ shared/**/obj/
 
 # GdUnit4 test reports (generated)
 reports/
+
+# Epic Online Services SDK (owner downloads it; its licence does not allow redistribution) and credentials
+scripts/eos/sdk/
+eos_config.json

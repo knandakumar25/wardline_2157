@@ -19,12 +19,22 @@ public partial class EosService : Node
     private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(30);
 
     private readonly EosQueue _queue = new();
-    private IEosBackend _backend = new OfflineEosBackend();
+    private IEosBackend _backend = CreateDefaultBackend();
     private bool _connected;
     private bool _connecting;
 
     /// <summary>Emitted after a connection attempt, with its result.</summary>
     [Signal] public delegate void ConnectionChangedEventHandler(bool connected);
+
+    /// <summary>The real Epic backend when the SDK is built in (see <c>AxiomForce.csproj</c>), otherwise the offline one.</summary>
+    private static IEosBackend CreateDefaultBackend()
+    {
+#if EOS_SDK
+        return new EosSdkBackend();
+#else
+        return new OfflineEosBackend();
+#endif
+    }
 
     /// <summary>Replaces the backend (the SDK adapter, or a test double). Call before <see cref="Start"/>.</summary>
     public void UseBackend(IEosBackend backend) => _backend = backend ?? new OfflineEosBackend();
@@ -56,6 +66,12 @@ public partial class EosService : Node
         EmitSignal(SignalName.ConnectionChanged, _connected);
         if (_connected) await FlushAsync();
     }
+
+    /// <summary>Gives the backend its per-frame tick (the SDK delivers callbacks from it).</summary>
+    public override void _Process(double delta) => _backend.Tick();
+
+    /// <summary>Releases the backend when the game quits.</summary>
+    public override void _ExitTree() => _backend.Shutdown();
 
     /// <summary>Queues an achievement and sends it now if connected.</summary>
     public async void Unlock(string achievementId)

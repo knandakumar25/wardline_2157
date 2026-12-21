@@ -145,7 +145,6 @@ func _apply_fortress_damage(damage: float, reflected: bool) -> void:
 	is_dying = true
 	_cancel_owned_missiles()
 	fortress_controller.cancel_attempt()
-	Achievements.boss_defeated(self)
 	boss_defeated.emit()
 	queue_free()
 
@@ -176,7 +175,6 @@ func _flash_hit_vfx() -> void:
 func _die() -> void:
 	is_dying = true
 	_cancel_owned_missiles()
-	Achievements.boss_defeated(self)
 	boss_defeated.emit()
 	var manager := get_tree().root.find_child("GameManager", true, false)
 	if manager != null and manager.has_method("add_point"):

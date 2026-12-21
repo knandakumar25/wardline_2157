@@ -105,7 +105,6 @@ func _member_defeated(index: int, generation: int) -> void:
 	if generation != _generation or not active or _dead.has(index):
 		return
 	_dead[index] = true
-	Achievements.enemy_defeated()
 	mission.reward_member("%s:%d" % [id, index])
 	if _dead.size() != members.size():
 		return

@@ -12,7 +12,7 @@ The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumenta
 | `scenes/` | Menus, the twelve missions and operation levels, cutscenes, UI and world scenes. |
 | `assets/` | Art, audio, fonts, translations and the Wardline score. |
 | `addons/` | Godot plugins (`godot_ai`, `gdUnit4`, `phantom_camera` and others). |
-| `tests/` | NUnit tests (`AxiomForce.Tests/`) and GdUnit4 tests (`test_*.gd`). |
+| `tests/` | GdUnit4 tests (`test_*.gd`, `ported/`). |
 | `tools/` | Art, audio, cutscene and screenshot scripts. |
 | `docs/` | Open items, draw order, art list, translation sources and `PORT_BACK_TO_GODOT.md`. |
 | `reference/screenshots/` | Pictures of how each screen should look. Local only, not in Git: keep a backup. |
@@ -21,11 +21,11 @@ The last tree of the earlier engine port is commit `d7a613ca` in the Git history
 
 ### C# to GDScript conversion (done 2026-12-20)
 
-The game scripts are GDScript. The C# was deleted (last C# tree: any commit before the conversion; recover a file with `git show <commit>:<path>`). Only the Epic Online Services code stays C#, in `scripts/eos/` (game side and Epic SDK adapter written; untested against Epic, see `docs/EOS_PLAN.md`). What happened to the NUnit tests: `docs/NUNIT_PORT_STATUS.md`. Progress record: `docs/CONVERSION_TRACKER.md`.
+The game scripts are GDScript. The C# was deleted (last C# tree: any commit before the conversion; recover a file with `git show <commit>:<path>`). Epic Online Services was removed on 2026-12-21; the game has no online services. What happened to the NUnit tests: `docs/NUNIT_PORT_STATUS.md`. Progress record: `docs/CONVERSION_TRACKER.md`.
 
 ## Run
 
-- Needs Godot 4.8 (mono build). Open the folder in Godot and run the project (main scene is the main menu). The .NET SDK is only needed for the C# addons and the future EOS folder.
+- Needs Godot 4.8 (mono build). Open the folder in Godot and run the project (main scene is the main menu). The .NET SDK is only needed for the C# addons (`AxiomForce.csproj`).
 - Use the D-pad or arrow keys to move through the main menu.
 
 ## Saves
@@ -37,7 +37,7 @@ The game scripts are GDScript. The C# was deleted (last C# tree: any commit befo
 
 ## Test
 
-- Game rules and scenes: GdUnit4 suites in `tests/` and `tests/ported/` (command in `docs/agents/tech.md`). NUnit covers only the EOS island: `dotnet test tests/AxiomForce.EosTests`.
+- Game rules and scenes: GdUnit4 suites in `tests/` and `tests/ported/` (command in `docs/agents/tech.md`).
 - Scene and GDScript tests: `& $G --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/<file>.gd --ignoreHeadlessMode` (`$G` is the Godot console executable). `run_tests.ps1` runs everything.
 
 ## Side missions
@@ -53,5 +53,3 @@ Opt-in and only on the owner's instruction. Windows is the only export target (t
 The game has not been signed off. See [docs/OPEN_ITEMS.md](docs/OPEN_ITEMS.md).
 
 The open world also has Rio de Janeiro, Reykjavik, Sydney and the Xelthara Mothership, reached from the Skyport once Mission 12 is cleared. They are untested by hand. See [docs/OPEN_WORLD_EXPANSION.md](docs/OPEN_WORLD_EXPANSION.md).
-
-Export note: `export.ps1` copies `EOSSDK-Win64-Shipping.dll` (from `scripts/eos/sdk/bin`, git-ignored) next to the exported game when present.

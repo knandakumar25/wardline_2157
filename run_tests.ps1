@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
-    Runs the unit test suites for Wardline 2157: NUnit (the EOS island only) and GdUnit4 (Godot 4, GDScript rules and scene tests).
+    Runs the unit test suites for Wardline 2157: GdUnit4 (Godot 4, GDScript rules and scene tests).
     Run the full set only when the owner asks; for a change, run the affected tests (see docs/agents/tech.md).
 
 .PARAMETER Suite
-    Which test suite to execute: 'all', 'nunit', or 'gdunit'. Default is 'all'.
+    Which test suite to execute: 'all' or 'gdunit'. Default is 'all'.
 #>
 param(
-    [ValidateSet("all", "nunit", "gdunit")]
+    [ValidateSet("all", "gdunit")]
     [string]$Suite = "all"
 )
 
@@ -20,16 +20,7 @@ Write-Host "======================================================" -ForegroundC
 
 $Results = @{}
 
-# 1. NUnit: only the Epic Online Services island has NUnit tests (tests/AxiomForce.EosTests).
-if ($Suite -eq "all" -or $Suite -eq "nunit") {
-    Write-Host "`n[1/2] Running NUnit tests for the EOS island..." -ForegroundColor Yellow
-    # The test project targets .NET 10; allow a newer installed runtime.
-    $env:DOTNET_ROLL_FORWARD = "Major"
-    & dotnet test (Join-Path $ProjectRoot "tests\AxiomForce.EosTests\AxiomForce.EosTests.csproj") --verbosity normal
-    $Results["NUnit"] = if ($LASTEXITCODE -eq 0) { "PASSED" } else { "FAILED" }
-}
-
-# 2. GdUnit4 Unit Tests
+# GdUnit4 Unit Tests
 if ($Suite -eq "all" -or $Suite -eq "gdunit") {
     $CandidateGodotPaths = @(
         "C:\Users\karthiknk21\Desktop\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe",

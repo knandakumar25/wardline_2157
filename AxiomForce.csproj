@@ -5,12 +5,6 @@
     <Nullable>enable</Nullable>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
-  <!-- Epic's C# SDK is downloaded by the owner into scripts/eos/sdk (git-ignored). When it is there, build it in
-       and turn on EosSdkBackend; when it is not, the game builds with the offline backend only. -->
-  <PropertyGroup Condition="Exists('scripts/eos/sdk/Source')">
-    <DefineConstants>$(DefineConstants);EOS_SDK;EOS_PLATFORM_WINDOWS_64</DefineConstants>
-    <NoWarn>$(NoWarn);CS8981;CS0108;CS0618;CS8618;CS8600;CS8601;CS8602;CS8603;CS8604;CS8625</NoWarn>
-  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="gdUnit4.api" Version="5.0.0" />
   </ItemGroup>

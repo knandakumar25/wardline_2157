@@ -35,8 +35,4 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet build failed." }
 & $GodotExe --headless --path $Root --import
 & $GodotExe --headless --path $Root --export-release "Windows Desktop" (Join-Path $Root "build\windows\AxiomForce.exe")
 if ($LASTEXITCODE -ne 0) { throw "Godot export failed." }
-# Epic's native library (downloaded SDK, git-ignored) must sit beside the game or the EOS adapter stays offline.
-$EosDll = Join-Path $Root "scripts\eos\sdk\bin\EOSSDK-Win64-Shipping.dll"
-if (Test-Path $EosDll) { Copy-Item $EosDll (Join-Path $Root "build\windows") -Force; Write-Host "Copied EOSSDK-Win64-Shipping.dll" }
-else { Write-Warning "EOSSDK-Win64-Shipping.dll not found in scripts\eos\sdk\bin; the export will run without Epic Online Services." }
 Write-Host "Exported to build\windows\AxiomForce.exe"

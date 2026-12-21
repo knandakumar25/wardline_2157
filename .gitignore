@@ -50,6 +50,7 @@ shared/**/obj/
 # GdUnit4 test reports (generated)
 reports/
 
-# Epic Online Services SDK (owner downloads it; its licence does not allow redistribution) and credentials
-scripts/eos/sdk/
-eos_config.json
+# Android build template (regenerate from Project > Install Android Build Template) and signing keys
+android/
+*.keystore
+*.jks

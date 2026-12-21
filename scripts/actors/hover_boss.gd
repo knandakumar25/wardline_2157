@@ -197,7 +197,6 @@ func _die() -> void:
 		for node in get_tree().get_nodes_in_group(_projectile_group):
 			if node is BossProjectile and node.owning_boss == self:
 				node.cancel()
-	Achievements.boss_defeated(self)
 	boss_defeated.emit()
 	if is_inside_tree():
 		var tween := create_tween()

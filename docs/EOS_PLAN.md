@@ -14,7 +14,7 @@ Status (2026-12-21): **wired up in GDScript; nothing has been tried against Epic
 
 ## Owner setup
 
-1. In the Epic Developer Portal create the achievements `first_blood`, `act_1_clear`, `act_2_clear`, `act_3_clear`, `vanguard_x_down`, `all_bosses`, `squad_complete`, `open_world`, `skyport_open`, `far_cities`, `flawless_mission`, `parry_master`, `mirage_blade_dash`, and the stats `missions_cleared`, `bosses_defeated`, `operatives_unlocked`, `cities_unlocked`, `parries_landed`, `total_playtime_seconds`. Every stat must use **SUM** aggregation (the game sends only increases). Use a client policy that allows only Connect, Achievements and Stats.
+1. In the Epic Developer Portal create the achievements `first_blood`, `act_1_clear`, `act_2_clear`, `act_3_clear`, `vanguard_x_down`, `all_bosses`, `squad_complete`, `open_world`, `skyport_open`, `far_cities`, `flawless_mission`, `parry_master`, `mirage_blade_dash`, and the stats `missions_cleared`, `bosses_defeated`, `operatives_unlocked`, `cities_unlocked`, `parries_landed`, `total_playtime_seconds`. Every stat must use **SUM** aggregation (the game sends only increases). Use a **Custom** client policy (the owner's is `GamePlayers`) with only these actions on: Achievements `findAchievementDefinitions`, `findAchievementsForLocalUser`, `readAchievementDefinition`, `unlockAchievementForLocalUser`; Stats `findStats`, `readStat`, `findStatsForLocalUser`, `ingestForLocalUser`. Leave every `...ForAnyUser` action and Connect off. The "GameClient w/ Unlock Achievements" preset lacks the stats ingest action (stat uploads failed with `ClientPolicyMissingAction`). Create achievements as "without stat".
 2. Create `eos_config.cfg` in the project root (git-ignored, and packed into Windows and Android exports by their `include_filter`):
 
    ```ini
@@ -26,7 +26,9 @@ Status (2026-12-21): **wired up in GDScript; nothing has been tried against Epic
    client_secret="..."
    ```
 
-   Do **not** type these into Project Settings > `eosg/credentials`: `project.godot` is committed to a public repository. The client secret ships inside the exported game, so the client policy above matters.
+   Do **not** type these into Project Settings > `eosg/credentials`: `project.godot` is committed to a public repository. The client secret ships inside the exported game, so the client policy above matters: anyone who extracts the secret can only act as a new device, on its own achievements and stats. If the secret leaks, create a new client in the portal and ship the new secret.
+
+Verified against Epic on 2026-12-21: login, stats upload, `first_blood` unlock, read-back of progress, and all 13 achievement ids match the portal. The other 12 unlocks have not been played through.
 3. Run the game in a window and watch the output for `EOS:` and `HAuth` lines.
 
 Achievement icons (locked and unlocked, 512x512) are in `store/eos_achievements/`, named by achievement ID; redraw with `python tools/art/make_eos_icons.py`.

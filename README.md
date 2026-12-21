@@ -25,7 +25,7 @@ The game scripts are GDScript. The C# was deleted (last C# tree: any commit befo
 
 ## Run
 
-- Needs Godot 4.8 (mono build). Open the folder in Godot and run the project (main scene is the main menu). The .NET SDK is only needed for the C# addons (`AxiomForce.csproj`).
+- Needs Godot 4.8 (mono build). Open the folder in Godot and run the project (main scene is the main menu). No .NET SDK is needed: the project has no C#.
 - Use the D-pad or arrow keys to move through the main menu.
 
 ## Saves

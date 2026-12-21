@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Windows is the only export target (the Linux, Android, macOS, iOS and web targets were dropped on 2026-12-18). The script
-    builds the C# solution, imports the project, then runs the "Windows Desktop" preset from export_presets.cfg and writes
+    imports the project, then runs the "Windows Desktop" preset from export_presets.cfg and writes
     build/windows/AxiomForce.exe. It never runs in GitHub Actions and does not sign or upload anything. Do not run it while an
     import or an edit batch is in progress.
 
@@ -29,9 +29,6 @@ if (-not $GodotExe) { throw "Godot console executable not found; edit the candid
 $Root = $PSScriptRoot
 New-Item -ItemType Directory -Force (Join-Path $Root "build\windows") | Out-Null
 
-# Build the C# solution first so the exported game contains current scripts, then import and export.
-& dotnet build (Join-Path $Root "AxiomForce.sln")
-if ($LASTEXITCODE -ne 0) { throw "dotnet build failed." }
 & $GodotExe --headless --path $Root --import
 & $GodotExe --headless --path $Root --export-release "Windows Desktop" (Join-Path $Root "build\windows\AxiomForce.exe")
 if ($LASTEXITCODE -ne 0) { throw "Godot export failed." }

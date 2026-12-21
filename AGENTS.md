@@ -14,6 +14,10 @@ Read and apply the relevant installed skills before editing anything, including 
 
 Skills are in your agent's user folder (`~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills`, `~/.gemini/antigravity-cli/skills`, `~/.kiro/skills`) or its plugins. If a required skill cannot be read, say so before continuing. Skills never authorize commits, pushes, exports or paid generation.
 
+## Android questions (always)
+
+Whenever a question or task is about Android (including advice and questions with no edit), first read the matching skills from [android/skills](https://github.com/android/skills) and their `references/`, then answer. They are installed by skill name in `~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills` and `~/.gemini/antigravity-cli/skills`; each has an `INSTALLED_FROM.txt`. If a needed skill cannot be read, say so. Some include scripts: running one that contacts an outside service (for example `play-policy-insights` reading Google Play) needs the owner's approval.
+
 ## Hard rules
 
 - **No Git commit or push** unless the owner asks for it for the current changes. Never force-push.

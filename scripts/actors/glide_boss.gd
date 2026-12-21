@@ -129,6 +129,7 @@ func _on_defeated() -> void:
 	# Accepted defeat removes the hurtbox now; the visual fade may outlive checkpoint recovery.
 	set_deferred("collision_layer", 0)
 	set_deferred("collision_mask", 0)
+	GameAchievements.boss_defeated(self)
 	boss_defeated.emit()
 	var tree := get_tree()
 	if tree != null:

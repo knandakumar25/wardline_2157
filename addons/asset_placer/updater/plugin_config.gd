@@ -1,10 +1,10 @@
 class_name PluginConfiguration
 extends RefCounted
 
-var version: Version
+var version: AssetPlacerVersion
 
 
 func _init(file_path: String):
 	var config = ConfigFile.new()
 	config.load(file_path)
-	self.version = Version.new(config.get_value("plugin", "version", "unknown"))
+	self.version = AssetPlacerVersion.new(config.get_value("plugin", "version", "unknown"))

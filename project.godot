@@ -31,6 +31,7 @@ NarrativeManager="*res://scripts/managers/NarrativeManager.gd"
 AuthManager="*res://scripts/managers/auth_manager.gd"
 UISoundManager="*res://scripts/managers/ui_sound_manager.gd"
 CharacterProgressionManager="*res://scripts/managers/character_progression_manager.gd"
+GameAchievements="*res://scripts/managers/achievements.gd"
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 EOSGRuntime="*res://addons/epic-online-services-godot/runtime.gd"
@@ -62,13 +63,13 @@ mouse_cursor/tooltip_position_offset=Vector2(1, 1)
 
 project/assembly_name="Wardline 2157"
 
-[eosg]
-
-editor/registered_autoloads=PackedStringArray("EOSGRuntime", "HPlatform", "HAuth", "HAchievements", "HFriends", "HStats", "HLeaderboards", "HLobbies", "HP2P", "HSessions", "HPresence", "HStorage", "HMultiplayer", "HEcom", "HUI")
-
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/animation_combiner/plugin.cfg", "res://addons/asset_placer/plugin.cfg", "res://addons/csg_blockout/plugin.cfg", "res://addons/epic-online-services-godot/plugin.cfg", "res://addons/gdUnit4/plugin.cfg", "res://addons/godot_ai/plugin.cfg", "res://addons/gohud/plugin.cfg", "res://addons/mesh_material_copy_move_repair/plugin.cfg", "res://addons/phantom_camera/plugin.cfg", "res://addons/proton_scatter/plugin.cfg", "res://addons/ragdoll_generator/plugin.cfg")
+
+[eosg]
+
+editor/registered_autoloads=PackedStringArray("EOSGRuntime", "HPlatform", "HAuth", "HAchievements", "HFriends", "HStats", "HLeaderboards", "HLobbies", "HP2P", "HSessions", "HPresence", "HStorage", "HMultiplayer", "HEcom", "HUI")
 
 [filesystem]
 

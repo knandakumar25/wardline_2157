@@ -56,6 +56,9 @@ static func save(session_id: int, mission: int, score: int, run_token: String, s
 		return CompletionSaveResult.new(CompletionSaveStatus.FAILED, 0, 0, failed_text)
 	match result.outcome:
 		SaveStore.CommitOutcome.COMMITTED, SaveStore.CommitOutcome.ALREADY_COMMITTED:
+			# Real play only (tests pass their own store): count the clear toward achievements and stats.
+			if store == null:
+				GameAchievements.mission_cleared(mission)
 			return CompletionSaveResult.new(CompletionSaveStatus.SAVED, result.snapshot.slot.current_level, mini(2147483647, result.snapshot.slot.total_score))
 		SaveStore.CommitOutcome.RECEIPT_MISMATCH:
 			return CompletionSaveResult.new(CompletionSaveStatus.FAILED, 0, 0, "Completion receipt does not match this run.")

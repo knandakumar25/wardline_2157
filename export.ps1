@@ -21,7 +21,7 @@ $ErrorActionPreference = "Stop"
 if ($env:GITHUB_ACTIONS -eq "true") { throw "Exports run only on the owner's computer, never in GitHub Actions." }
 
 $Candidates = @(
-    "C:\Users\karthiknk21\Desktop\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe"
+    "C:\Users\karthiknk21\Epic Games\GodotEngine\Godot_v4.8-stable_win64_console.exe"
 )
 $GodotExe = $Candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $GodotExe) { throw "Godot console executable not found; edit the candidate list in export.ps1." }

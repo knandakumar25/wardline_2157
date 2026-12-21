@@ -141,7 +141,7 @@ func _get_latest_update(
 		return null
 
 	var latest_release = null
-	var latest_version: Version = null
+	var latest_version: AssetPlacerVersion = null
 
 	for release in releases:
 		var release_dict = release as Dictionary
@@ -153,7 +153,7 @@ func _get_latest_update(
 			continue
 
 		# Parse version to check channel compatibility
-		var version = Version.new(tag_name)
+		var version = AssetPlacerVersion.new(tag_name)
 
 		# Filter releases based on channel using Version class
 		var matches_channel = false
@@ -162,7 +162,7 @@ func _get_latest_update(
 				matches_channel = version.identifier == null
 			AssetPlacerSettings.UpdateChannel.Beta:
 				matches_channel = (
-					version.identifier == null or version.identifier.track != Version.Track.Alpha
+					version.identifier == null or version.identifier.track != AssetPlacerVersion.Track.Alpha
 				)
 			AssetPlacerSettings.UpdateChannel.Alpha:
 				# For alpha channel, include all releases (no filtering)

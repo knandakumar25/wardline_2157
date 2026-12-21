@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://spireouterhullmission01"]
 
-[ext_resource type="Script" path="res://scripts/gameplay/SpireOuterHullMission.cs" id="1_spire"]
+[ext_resource type="Script" path="res://scripts/gameplay/spire_outer_hull_mission.gd" id="1_spire"]
 
 [node name="level9" type="Node2D"]
 script = ExtResource("1_spire")

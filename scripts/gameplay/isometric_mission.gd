@@ -82,11 +82,11 @@ func _ready() -> void:
 	player.name = "CyberShogun"
 	player.position = Vector2(520, 1160)
 	player.set("external_respawn", true)
-	player.set("ExternalRespawn", true)
+	player.set("external_respawn", true)
 	if player.has_signal("player_defeated"):
 		player.connect("player_defeated", _on_player_defeated)
-	elif player.has_signal("PlayerDefeated"):
-		player.connect("PlayerDefeated", _on_player_defeated)
+	elif player.has_signal("player_defeated"):
+		player.connect("player_defeated", _on_player_defeated)
 	_actors.add_child(player)
 	_score = _make_score_node()
 	add_child(_score)
@@ -98,8 +98,8 @@ func _ready() -> void:
 	_build_user_interface()
 	var prompts := get_node_or_null("/root/InputPromptService")
 	if prompts != null:
-		CyberShogun._call_either(prompts, "set_context", ["isometric", "iso_move_left", "iso_move_right", "iso_move_up",
-			"iso_move_down", "iso_primary_attack", "iso_special_ability", "iso_dash", "iso_interact", "iso_pause"])
+		CyberShogun._call_either(prompts, "set_context", ["isometric", ["iso_move_left", "iso_move_right", "iso_move_up",
+			"iso_move_down", "iso_primary_attack", "iso_special_ability", "iso_dash", "iso_interact", "iso_pause"]])
 	InputPromptBinding.track(self, _refresh_controls_hint)
 	_add_sweep_beam()
 	_add_memory_fragments()
@@ -160,7 +160,7 @@ func _refresh_controls_hint() -> void:
 	var prompts := get_node_or_null("/root/InputPromptService")
 	var gamepad := false
 	if prompts != null:
-		gamepad = bool(prompts.get("is_gamepad")) or bool(prompts.get("IsGamepad"))
+		gamepad = bool(prompts.get("is_gamepad")) or bool(prompts.get("is_gamepad"))
 	text += "  |  " + tr("Right stick: Aim" if gamepad else "Mouse: Aim")
 	InputGlyphText.set_label(_controls_label, text)
 
@@ -312,7 +312,7 @@ func _build_user_interface() -> void:
 	root.add_child(dialogue_panel)
 	var profile = player.get("active_profile")
 	if profile == null:
-		profile = player.get("ActiveProfile")
+		profile = player.get("active_profile")
 	_dialogue_label = _new_label(_dialogue_for(str(profile.display_name) if profile != null else ""), 14, Color("#ffe9c9"))
 	dialogue_panel.add_child(_dialogue_label)
 	_dialogue_remaining = 11.0

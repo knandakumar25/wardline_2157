@@ -118,9 +118,12 @@ def main() -> None:
             else:
                 import re
                 boss_class = ("", "AeroCenturion", "SpireSentinel", "NexusOverseer", "BastionPraetor", "VoidCommander")[cell]
-                code = (ROOT / "scripts/actors" / (boss_class + "Boss2D.cs")).read_text(encoding="utf-8")
-                body = code.split("var chassis", 1)[1].split("Color =", 1)[0]
-                points = [(ox+float(x), oy+float(y)) for x, y in re.findall(r'new Vector2\(([-\d.]+),\s*([-\d.]+)\)', body)]
+                # The boss scripts are GDScript now; the chassis outline, when a script still carries one,
+                # is the list of Vector2 points after `chassis`.
+                gd_name = re.sub(r"(?<!^)(?=[A-Z])", "_", boss_class).lower() + "_boss_2d.gd"
+                code = (ROOT / "scripts/actors" / gd_name).read_text(encoding="utf-8")
+                body = code.split("chassis", 1)[1].split("Color(", 1)[0] if "chassis" in code else ""
+                points = [(ox+float(x), oy+float(y)) for x, y in re.findall(r'Vector2\(([-\d.]+),\s*([-\d.]+)\)', body)]
                 if len(points) >= 3:
                     chassis.polygon(points, fill="#526172")
             boss_review.paste(preview, (slot[0] + 13, slot[1] + 6), preview)

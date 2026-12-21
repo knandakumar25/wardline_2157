@@ -253,8 +253,8 @@ func context_glyph(action: String) -> String:
 	var service := _prompts()
 	if service != null and service.has_method("marked_binding"):
 		return service.call("marked_binding", action, true)
-	if service != null and service.has_method("MarkedBinding"):
-		return service.call("MarkedBinding", action, true)
+	if service != null and service.has_method("marked_binding"):
+		return service.call("marked_binding", action, true)
 	return context_binding(action)
 
 
@@ -268,7 +268,7 @@ func _using_pad() -> bool:
 	var service := _prompts()
 	if service == null:
 		return false
-	return service.get("IsGamepad") == true or service.get("is_gamepad") == true
+	return service.get("is_gamepad") == true or service.get("is_gamepad") == true
 
 
 # ─── Lifecycle ──────────────────────────────────────────────────────────────
@@ -342,7 +342,7 @@ func _ready() -> void:
 	_build_user_interface()
 	var service := _prompts()
 	if service != null:
-		CyberShogun._call_either(service, "set_context", ["platformer", "left", "right", "jump", "attack", "karate", "dash", "escape"])
+		CyberShogun._call_either(service, "set_context", ["platformer", ["left", "right", "jump", "attack", "karate", "dash", "escape"]])
 	InputPromptBinding.track(self, _refresh_controls_hint)
 	_build_audio_and_pause()
 	speech = MissionSpeechQueue.new()
@@ -462,9 +462,11 @@ func _restore_arrival_state() -> void:
 			state["node"].process_mode = state["mode"]
 	# Audio pause flags are restored after the mode notifications have settled.
 	for state in _arrival_state:
-		var node: Node = state["node"]
-		if not is_instance_valid(node):
+		# Typed as Variant: a freed node cannot be assigned to a Node variable, so check it first.
+		var captured: Variant = state["node"]
+		if not is_instance_valid(captured):
 			continue
+		var node: Node = captured
 		if node is CanvasLayer and state["visible"] != null:
 			node.visible = state["visible"]
 		if (node is AudioStreamPlayer or node is AudioStreamPlayer2D) and state["paused"] != null:
@@ -473,23 +475,19 @@ func _restore_arrival_state() -> void:
 	show_speech_subtitle(intro_line(), 11.0)
 
 
-## Makes a cutscene overlay by class name: the GDScript twin when it exists, else the C# class.
+## Makes a cutscene overlay from its class name (the script is the snake_case file in scripts/ui).
 func _make_overlay(pascal_name: String) -> CanvasLayer:
 	var gd_path := "res://scripts/ui/%s.gd" % pascal_name.to_snake_case()
-	var cs_path := "res://scripts/ui/%s.cs" % pascal_name
-	var script: Script = load(gd_path) if ResourceLoader.exists(gd_path) else load(cs_path)
+	var script: Script = load(gd_path)
 	var layer: CanvasLayer = script.new()
 	layer.name = pascal_name
 	layer.layer = 40
 	return layer
 
 
-## Connects the overlay's finished signal, whichever spelling its script uses.
+## Connects the overlay's finished signal.
 func _connect_finished(overlay: Object, callback: Callable) -> void:
-	if overlay.has_signal("finished"):
-		overlay.connect("finished", callback)
-	else:
-		overlay.connect("Finished", callback)
+	overlay.connect("finished", callback)
 
 
 # ─── World construction helpers ─────────────────────────────────────────────
@@ -826,7 +824,7 @@ func _session_id() -> int:
 	if session != null:
 		var id: Variant = session.get("current_session_id")
 		if id == null:
-			id = session.get("CurrentSessionId")
+			id = session.get("current_session_id")
 		if id != null:
 			return int(id)
 	return -1

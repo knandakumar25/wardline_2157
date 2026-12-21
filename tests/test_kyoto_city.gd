@@ -11,10 +11,10 @@ func _open_world() -> Node:
 	## Opens the world with no campaign selected, so no player save can be touched.
 	var sessions: Node = get_node("/root/SessionManager")
 	var global: Node = get_node("/root/Global")
-	_previous_session = sessions.get("CurrentSessionId")
+	_previous_session = sessions.get("current_session_id")
 	_previous_progress = global.get("unlocked_levels")
 	_previous_operative = global.get("selected_character")
-	sessions.set("CurrentSessionId", -1)
+	sessions.set("current_session_id", -1)
 	global.set("unlocked_levels", 3)
 	var world: Node = load("res://scenes/world/neo_kyoto.tscn").instantiate()
 	add_child(world)
@@ -26,18 +26,18 @@ func _close_world(world: Node) -> void:
 	## Frees the scene and restores the global selection for the next suite.
 	world.free()
 	await get_tree().process_frame
-	get_node("/root/SessionManager").set("CurrentSessionId", _previous_session)
+	get_node("/root/SessionManager").set("current_session_id", _previous_session)
 	var global: Node = get_node("/root/Global")
 	global.set("unlocked_levels", _previous_progress)
 	global.set("selected_character", _previous_operative)
-	load("res://scripts/managers/LevelCatalogBridge.cs").new().call("PrepareMission", _previous_progress)
+	load("res://scripts/managers/level_catalog_bridge.gd").new().call("prepare_mission", _previous_progress)
 
 
 func _wait_ready(world: Node) -> void:
 	## Waits until all nine chunks around the player exist and movement is enabled.
 	for frame in 240:
 		await get_tree().process_frame
-		if int(world.get("ResidentChunks")) == 9 and world.get_node("ExplorationPlayer").get("MovementEnabled"):
+		if int(world.call("resident_chunks")) == 9 and world.get_node("ExplorationPlayer").get("movement_enabled"):
 			return
 
 
@@ -46,7 +46,7 @@ func _press_interact(world: Node) -> void:
 	var event := InputEventAction.new()
 	event.action = "world_interact"
 	event.pressed = true
-	world.call("_UnhandledInput", event)
+	world.call("_unhandled_input", event)
 	await get_tree().process_frame
 
 
@@ -60,7 +60,7 @@ func _read_conversation(world: Node) -> void:
 	## Clicks Continue until the current conversation ends.
 	for step in 12:
 		var next := _button(world, "ConversationContinue")
-		if next == null or not world.call("InspectionState")["conversation_open"]:
+		if next == null or not world.call("inspection_state")["conversation_open"]:
 			return
 		next.pressed.emit()
 		await get_tree().process_frame
@@ -68,43 +68,43 @@ func _read_conversation(world: Node) -> void:
 
 func test_skyport_flies_to_kyoto_and_back() -> void:
 	var world := await _open_world()
-	world.call("PreviewPlace", 44000.0, 44060.0)
+	world.call("preview_place", 44000.0, 44060.0)
 	await _wait_ready(world)
 	await _press_interact(world)
-	assert_bool(world.call("InspectionState")["conversation_open"]).is_true()
+	assert_bool(world.call("inspection_state")["conversation_open"]).is_true()
 	_button(world, "ConversationContinue").pressed.emit()
 	await get_tree().process_frame
 	var choice := _button(world, "Choice_kyoto")
 	assert_object(choice).is_not_null()
 	choice.pressed.emit()
 	await _wait_ready(world)
-	var state: Dictionary = world.call("InspectionState")
+	var state: Dictionary = world.call("inspection_state")
 	assert_str(state["city"]).is_equal("kyoto")
 	assert_float(state["x"]).is_equal_approx(20000.0, 1.0)
 	assert_float(state["y"]).is_equal_approx(20060.0, 1.0)
 	assert_int(int(state["resident"])).is_equal(9)
-	assert_bool(world.call("PreviewTravel", "los-angeles")).is_true()
+	assert_bool(world.call("preview_travel", "los-angeles")).is_true()
 	await _wait_ready(world)
-	assert_str(world.call("InspectionState")["city"]).is_equal("los-angeles")
+	assert_str(world.call("inspection_state")["city"]).is_equal("los-angeles")
 	await _close_world(world)
 
 
 func test_kyoto_quest_advances_and_progress_survives_a_round_trip() -> void:
 	var world := await _open_world()
-	world.call("PreviewTravel", "kyoto")
+	world.call("preview_travel", "kyoto")
 	await _wait_ready(world)
-	world.call("PreviewPlace", 20140.0, 20110.0)
+	world.call("preview_place", 20140.0, 20110.0)
 	await _wait_ready(world)
 	await _press_interact(world)
 	await _read_conversation(world)
 	await get_tree().process_frame
-	assert_int(world.call("ObjectiveIndex", "kq_gion_01")).is_equal(1)
-	world.call("PreviewTravel", "los-angeles")
+	assert_int(world.call("objective_index", "kq_gion_01")).is_equal(1)
+	world.call("preview_travel", "los-angeles")
 	await _wait_ready(world)
-	assert_int(world.call("ObjectiveIndex", "kq_gion_01")).is_equal(0)
-	world.call("PreviewTravel", "kyoto")
+	assert_int(world.call("objective_index", "kq_gion_01")).is_equal(0)
+	world.call("preview_travel", "kyoto")
 	await _wait_ready(world)
-	assert_int(world.call("ObjectiveIndex", "kq_gion_01")).is_equal(1)
+	assert_int(world.call("objective_index", "kq_gion_01")).is_equal(1)
 	await _close_world(world)
 
 
@@ -129,7 +129,7 @@ func test_kamo_locks_builds_without_touching_campaign_progress() -> void:
 	assert_object(mission.find_child("LockBeacon", true, false)).is_not_null()
 	assert_object(mission.find_child("ExtractionGate", true, false)).is_not_null()
 	assert_object(mission.find_child("SluiceGate", true, false)).is_not_null()
-	assert_bool(mission.get("BeaconDestroyed")).is_false()
+	assert_bool(mission.get("beacon_destroyed")).is_false()
 	assert_int(global.get("unlocked_levels")).is_equal(before)
 	mission.free()
 	await get_tree().process_frame

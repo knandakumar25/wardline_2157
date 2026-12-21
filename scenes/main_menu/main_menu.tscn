@@ -2,13 +2,13 @@
 
 [ext_resource type="Environment" path="res://assets/themes/cyber_glow.tres" id="11_cyber_glow"]
 [ext_resource type="Theme" path="res://assets/themes/cyber_shogun.tres" id="10_cyber_theme"]
-[ext_resource type="Script" uid="uid://s2aukf1vgcnf" path="res://scripts/main_menu/MainMenu.cs" id="1_hgd46"]
+[ext_resource type="Script" uid="uid://dwb0oa2hwjy3o" path="res://scripts/main_menu/main_menu.gd" id="1_hgd46"]
 [ext_resource type="Script" uid="uid://bgvgm3bikc78v" path="res://scripts/ui/audio_options.gd" id="3_audio_options"]
 [ext_resource type="FontFile" path="res://assets/fonts/Orbitron-VariableFont.ttf" id="3_orbitron"]
 [ext_resource type="FontFile" path="res://assets/fonts/Rajdhani-Bold.ttf" id="4_rajdhani_bold"]
 [ext_resource type="FontFile" path="res://assets/fonts/Rajdhani-Regular.ttf" id="6_rajdhani_regular"]
-[ext_resource type="Script" path="res://scripts/ui/CyberButton.cs" id="4_cyber_btn_script"]
-[ext_resource type="Script" path="res://scripts/ui/CyberDropdown.cs" id="4_cyber_dropdown"]
+[ext_resource type="Script" path="res://scripts/ui/cyber_button.gd" id="4_cyber_btn_script"]
+[ext_resource type="Script" path="res://scripts/ui/cyber_dropdown.gd" id="4_cyber_dropdown"]
 
 [ext_resource type="Script" path="res://scripts/ui/animated_menu_backdrop.gd" id="20_backdrop"]
 
@@ -69,50 +69,50 @@ theme_override_constants/separation = 16
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 script = ExtResource("4_cyber_btn_script")
-IndexText = "01"
-MainText = "PLAY"
-SubText = "// DEPLOY MISSION"
+index_text = "01"
+main_text = "PLAY"
+sub_text = "// DEPLOY MISSION"
 
 [node name="ContinueButton" type="Control" parent="ButtonContainer" unique_id=1219863040]
 visible = false
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 script = ExtResource("4_cyber_btn_script")
-IndexText = "02"
-MainText = "CONTINUE"
-SubText = "// RESUME OPERATION"
+index_text = "02"
+main_text = "CONTINUE"
+sub_text = "// RESUME OPERATION"
 
 [node name="Roster" type="Control" parent="ButtonContainer"]
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 script = ExtResource("4_cyber_btn_script")
-IndexText = "03"
-MainText = "SQUAD ROSTER"
-SubText = "// OPERATIVES & UPGRADES"
+index_text = "03"
+main_text = "SQUAD ROSTER"
+sub_text = "// OPERATIVES & UPGRADES"
 
 [node name="Instructions" type="Control" parent="ButtonContainer" unique_id=2063356946]
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 script = ExtResource("4_cyber_btn_script")
-IndexText = "04"
-MainText = "HOW TO PLAY"
-SubText = "// TACTICAL MANUAL"
+index_text = "04"
+main_text = "HOW TO PLAY"
+sub_text = "// TACTICAL MANUAL"
 
 [node name="Settings" type="Control" parent="ButtonContainer" unique_id=1423822794]
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 script = ExtResource("4_cyber_btn_script")
-IndexText = "05"
-MainText = "SETTINGS"
-SubText = "// SYSTEM CALIBRATION"
+index_text = "05"
+main_text = "SETTINGS"
+sub_text = "// SYSTEM CALIBRATION"
 
 [node name="QuitButton" type="Control" parent="ButtonContainer" unique_id=1176693379]
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 script = ExtResource("4_cyber_btn_script")
-IndexText = "06"
-MainText = "QUIT"
-SubText = "// EXIT TO SYSTEM"
+index_text = "06"
+main_text = "QUIT"
+sub_text = "// EXIT TO SYSTEM"
 
 [node name="ProfileContainer" type="Control" parent="."]
 layout_mode = 1

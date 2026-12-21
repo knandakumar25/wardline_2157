@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://c89a720194827"]
 
-[ext_resource type="Script" path="res://scripts/main_menu/GameHome.cs" id="1_game_home"]
+[ext_resource type="Script" path="res://scripts/main_menu/game_home.gd" id="1_game_home"]
 
 [node name="GameHome" type="Control"]
 layout_mode = 3

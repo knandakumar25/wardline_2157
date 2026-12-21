@@ -148,9 +148,12 @@ static func _format(template: String, args: Array) -> String:
 			i += 2
 		elif c == "{":
 			var close := template.find("}", i)
-			var digits := template.substr(i + 1, close - i - 1) if close > i else ""
+			var body := template.substr(i + 1, close - i - 1) if close > i else ""
+			# {n} or {n:Dk}/{n:Fk} (.NET zero-padded integer / fixed decimals).
+			var parts := body.split(":", true, 1)
+			var digits := parts[0]
 			if close > i and digits.is_valid_int() and int(digits) < args.size():
-				result += str(args[int(digits)])
+				result += _apply_spec(args[int(digits)], parts[1] if parts.size() > 1 else "")
 				i = close + 1
 			else:
 				result += c
@@ -161,16 +164,26 @@ static func _format(template: String, args: Array) -> String:
 	return result
 
 
+## Applies a .NET-style format spec: "Dk" zero-pads an integer to k digits, "Fk" prints k decimals;
+## anything else prints the value as is.
+static func _apply_spec(value: Variant, spec: String) -> String:
+	if spec.length() >= 2 and spec[0].to_upper() == "D" and spec.substr(1).is_valid_int():
+		return ("%d" % int(value)).pad_zeros(int(spec.substr(1)))
+	if spec.length() >= 2 and spec[0].to_upper() == "F" and spec.substr(1).is_valid_int():
+		return ("%." + spec.substr(1) + "f") % float(value)
+	return str(value)
+
+
 ## Translates schema-owned text first as a whole, then falls back to composite operative identity
 ## components.
 static func _translate_display_name(source: String) -> String:
 	var whole := TranslationServer.translate(source)
 	if whole != source:
 		return whole
-	var components := source.split(" // ")
-	for i in components.size():
-		components[i] = TranslationServer.translate(components[i])
-	return " // ".join(components)
+	var translated: PackedStringArray = []
+	for component in source.split(" // "):
+		translated.append(TranslationServer.translate(component))
+	return " // ".join(translated)
 
 
 ## Formats a translated sentence after lookup, inserting values literally rather than translating

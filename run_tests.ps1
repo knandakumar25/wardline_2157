@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Runs the unit test suites for Wardline 2157: NUnit (C#, engine-free rules) and GdUnit4 (Godot 4, GDScript scene tests).
+    Runs the unit test suites for Wardline 2157: GdUnit4 (Godot 4, GDScript rules and scene tests). NUnit returns with the EOS island.
     Run the full set only when the owner asks; for a change, run the affected tests (see docs/agents/tech.md).
 
 .PARAMETER Suite
@@ -20,19 +20,10 @@ Write-Host "======================================================" -ForegroundC
 
 $Results = @{}
 
-# 2. NUnit Unit Tests
-if ($Suite -eq "all" -or $Suite -eq "nunit") {
-    Write-Host "`n[1/2] Running NUnit (.NET 10 C#) Unit Tests..." -ForegroundColor Yellow
-    $TestCsproj = Join-Path $ProjectRoot "tests\AxiomForce.Tests\AxiomForce.Tests.csproj"
-
-    # The test project targets .NET 10; allow a newer installed runtime.
-    $env:DOTNET_ROLL_FORWARD = "Major"
-    & dotnet test $TestCsproj --verbosity normal
-    if ($LASTEXITCODE -eq 0) {
-        $Results["NUnit"] = "PASSED"
-    } else {
-        $Results["NUnit"] = "FAILED"
-    }
+# 1. NUnit: only the Epic Online Services island will have NUnit tests, and it does not exist yet.
+if ($Suite -eq "nunit") {
+    Write-Warning "No NUnit tests yet: the game rules are GdUnit4 suites (scripts/eos/ will get its own NUnit project)."
+    $Results["NUnit"] = "SKIPPED"
 }
 
 # 2. GdUnit4 Unit Tests

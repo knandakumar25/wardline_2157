@@ -65,7 +65,7 @@ func _boss_gone() -> bool:
 		return true
 	var dying: Variant = owning_boss.get("is_dying")
 	if dying == null:
-		dying = owning_boss.get("IsDying")
+		dying = owning_boss.get("is_dying")
 	return dying == true
 
 

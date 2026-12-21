@@ -37,10 +37,10 @@ func _ready() -> void:
 		global.call('set_control_prompt_visible', false)
 	$UI/Skip.pressed.connect(finish)
 	$UI/Skip.grab_focus()
-	_previous_prompt_context = InputPromptService.Context
-	_previous_prompt_actions.assign(InputPromptService.ContextActions)
-	InputPromptService.SetPromptContext("cinematic", ["deployment_skip"])
-	InputPromptService.PromptsChanged.connect(_refresh_skip_prompt)
+	_previous_prompt_context = InputPromptService.context
+	_previous_prompt_actions.assign(InputPromptService.context_actions)
+	InputPromptService.set_prompt_context("cinematic", ["deployment_skip"])
+	InputPromptService.prompts_changed.connect(_refresh_skip_prompt)
 	$UI/Skip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_refresh_skip_prompt()
 	# Skip straight to the briefing while the cutscene art awaits regeneration
@@ -59,7 +59,7 @@ func _ready() -> void:
 func _refresh_skip_prompt() -> void:
 	if is_instance_valid($UI/Skip):
 		# Controller bindings are drawn as button images on the button.
-		InputPromptService.SetActionButton($UI/Skip, tr("Skip"), "deployment_skip")
+		InputPromptService.set_action_button($UI/Skip, tr("Skip"), "deployment_skip")
 
 
 func _apply_voice_gain(path: String) -> void:
@@ -129,7 +129,7 @@ func subtitle_at(time: float) -> String:
 
 
 func _input(event: InputEvent) -> void:
-	InputPromptService.ObserveInput(event)
+	InputPromptService.observe_input(event)
 	## Catch the Skip region before a pointer event reaches another scene owner.
 	## Native touch is handled directly, independent of mouse-emulation settings.
 	if transitioning or not is_inside_tree():
@@ -178,10 +178,10 @@ func _exit_tree() -> void:
 	## Removing the scene terminates audio; all visuals are owned child nodes.
 	_stop_audio()
 	set_process(false)
-	if InputPromptService.PromptsChanged.is_connected(_refresh_skip_prompt):
-		InputPromptService.PromptsChanged.disconnect(_refresh_skip_prompt)
-	if InputPromptService.Context == "cinematic" and "deployment_skip" in InputPromptService.ContextActions:
-		InputPromptService.SetPromptContext(_previous_prompt_context, _previous_prompt_actions)
+	if InputPromptService.prompts_changed.is_connected(_refresh_skip_prompt):
+		InputPromptService.prompts_changed.disconnect(_refresh_skip_prompt)
+	if InputPromptService.context == "cinematic" and "deployment_skip" in InputPromptService.context_actions:
+		InputPromptService.set_prompt_context(_previous_prompt_context, _previous_prompt_actions)
 	var global := get_node_or_null('/root/Global')
 	if global and global.has_method('set_control_prompt_visible'):
 		global.call('set_control_prompt_visible', true)

@@ -19,14 +19,14 @@ func test_all_operatives_switch_preview_and_use_their_spritecook_frames_when_pre
 	var menu = runner.scene()
 	var preview = menu.get_node(STUDY + "/ArtPreview")
 	for operative in ROSTER:
-		menu.call("SelectOperative", operative)
+		menu.call("select_operative", operative)
 		var id = ROSTER[operative][0]
-		assert_str(preview.get("ActiveOperativeId")).is_equal(id)
+		assert_str(preview.get("active_operative_id")).is_equal(id)
 		assert_bool(menu.get_node(STUDY).visible).is_true()
 		assert_bool(menu.get_node("MainLayout/RightShowcasePanel/VBox/CardImage").visible).is_false()
 		var frames_path = "res://assets/characters/rendered/" + id + ".tres"
-		assert_bool(preview.get("HasArt")).is_equal(ResourceLoader.exists(frames_path))
-		assert_str(preview.get("CurrentAction")).is_equal("Idle")
+		assert_bool(preview.call("has_art")).is_equal(ResourceLoader.exists(frames_path))
+		assert_str(preview.get("current_action")).is_equal("Idle")
 	# The hand-drawn study folders must stay deleted.
 	assert_bool(DirAccess.dir_exists_absolute("res://assets/characters/hand_drawn")).is_false()
 	assert_bool(DirAccess.dir_exists_absolute("res://assets/characters/shogun_study")).is_false()
@@ -39,17 +39,17 @@ func test_every_loadout_button_drives_matching_ability_slot() -> void:
 	var buttons = menu.get_node("MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityButtonsGrid")
 	assert_int(menu.get_node(STUDY + "/Actions").get_child_count()).is_equal(7)
 	for operative in ROSTER:
-		menu.call("SelectOperative", operative)
+		menu.call("select_operative", operative)
 		for index in range(4):
 			var expected = ROSTER[operative][index + 1]
 			assert_str(buttons.get_child(index).text).contains(expected.to_upper())
 			buttons.get_child(index).emit_signal("pressed")
-			assert_str(preview.get("CurrentAction")).is_equal(expected)
-			assert_int(preview.get("CurrentAbilitySlot")).is_equal(index)
-			menu.call("PreviewStudyAction", "Idle")
-			menu.call("PreviewAbility", index)
-			assert_str(preview.get("CurrentAction")).is_equal(expected)
-			assert_int(preview.get("CurrentAbilitySlot")).is_equal(index)
+			assert_str(preview.get("current_action")).is_equal(expected)
+			assert_int(preview.get("current_ability_slot")).is_equal(index)
+			menu.call("preview_study_action", "Idle")
+			menu.call("preview_ability", index)
+			assert_str(preview.get("current_action")).is_equal(expected)
+			assert_int(preview.get("current_ability_slot")).is_equal(index)
 
 ## Movement cancels ability state; changing operatives cannot retain the previous action.
 func test_movement_and_selection_reset_preview_state() -> void:
@@ -57,14 +57,14 @@ func test_movement_and_selection_reset_preview_state() -> void:
 	var menu = runner.scene()
 	var preview = menu.get_node(STUDY + "/ArtPreview")
 	for operative in ROSTER:
-		menu.call("SelectOperative", operative)
+		menu.call("select_operative", operative)
 		for action in ["Idle", "Walk", "Run", "Jump", "Double jump"]:
-			menu.call("PreviewAbility", 0)
-			menu.call("PreviewStudyAction", action)
-			assert_str(preview.get("CurrentAction")).is_equal(action)
-			assert_int(preview.get("CurrentAbilitySlot")).is_equal(-1)
-		menu.call("SelectOperative", "Cyber Shogun")
-		assert_str(preview.get("CurrentAction")).is_equal("Idle")
+			menu.call("preview_ability", 0)
+			menu.call("preview_study_action", action)
+			assert_str(preview.get("current_action")).is_equal(action)
+			assert_int(preview.get("current_ability_slot")).is_equal(-1)
+		menu.call("select_operative", "Cyber Shogun")
+		assert_str(preview.get("current_action")).is_equal("Idle")
 
 ## The preview still accepts Cyber Shogun's additional melee actions.
 func test_shogun_melee_actions_remain_available() -> void:
@@ -72,8 +72,8 @@ func test_shogun_melee_actions_remain_available() -> void:
 	var menu = runner.scene()
 	var preview = menu.get_node(STUDY + "/ArtPreview")
 	for action in ["Katana", "Martial strike"]:
-		menu.call("PreviewStudyAction", action)
-		assert_str(preview.get("CurrentAction")).is_equal(action)
+		menu.call("preview_study_action", action)
+		assert_str(preview.get("current_action")).is_equal(action)
 
 ## The merged dossier replaces the old third column and keeps its primary actions inside the panel.
 func test_merged_dossier_has_two_panels_and_contains_preview_and_deploy() -> void:
@@ -97,7 +97,7 @@ func test_merged_navigation_returns_to_selected_operative_and_skips_hidden_actio
 	var dossier = menu.get_node("MainLayout/RightShowcasePanel")
 	var primary = menu.get_node("MainLayout/RightShowcasePanel/VBox/AbilitiesBox/AbilityButtonsGrid/PrimaryAbilityBtn")
 	for operative in ROSTER:
-		menu.call("SelectOperative", operative)
+		menu.call("select_operative", operative)
 		var roster_button = primary.get_node(primary.focus_neighbor_left)
 		assert_str(roster_button.text).contains(operative)
 		var idle = roster_button.get_node(roster_button.focus_neighbor_right)

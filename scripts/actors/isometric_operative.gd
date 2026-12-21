@@ -185,7 +185,7 @@ func _perform_strike(offset: Vector2, radius: float, damage: float) -> void:
 			target = target.get_parent()
 		if target == null or target == self:
 			continue
-		if not (target.has_method("take_damage") or target.has_method("TakeDamage")):
+		if not (target.has_method("take_damage")):
 			continue
 		if hit.has(target.get_instance_id()):
 			continue

@@ -20,12 +20,51 @@ static func track(owner_node: Node, refresh: Callable) -> void:
 ## Captures cinematic context when needed, subscribes, and fills the initial label.
 func _ready() -> void:
 	if not _cinematic_action.is_empty():
-		_previous_context = InputPromptService.context
-		_has_previous_context = true
-		_previous_actions = InputPromptService.context_actions.duplicate()
-		InputPromptService.set_context("cinematic", [_cinematic_action])
-	InputPromptService.prompts_changed.connect(_do_refresh)
+		var service := _service()
+		if service != null:
+			_previous_context = str(_service_property(service, "context"))
+			_has_previous_context = true
+			var actions: Variant = _service_property(service, "context_actions")
+			_previous_actions = Array(actions) if actions != null else []
+			_set_context(service, "cinematic", [_cinematic_action])
+	var changed := _changed_signal()
+	if not changed.is_null():
+		changed.connect(_do_refresh)
 	_do_refresh()
+
+
+## The input-prompt service node, or null. Looked up by path (not through the autoload identifier) so it also
+## works from a SceneTree script; it is still the C# autoload until the final switch.
+static func _service() -> Object:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.root.get_node_or_null("InputPromptService") if tree != null else null
+
+
+## Reads a service property by its GDScript name, or by the C# PascalCase name; null when neither exists.
+static func _service_property(service: Object, snake: String) -> Variant:
+	var value: Variant = service.get(snake)
+	return value if value != null else service.get(snake.to_pascal_case())
+
+
+## Sets the service's prompt context through whichever method name the live service has.
+static func _set_context(service: Object, context: String, actions: Array) -> void:
+	for method in ["set_prompt_context", "SetPromptContext", "set_context"]:
+		if service.has_method(method):
+			service.call(method, context, actions)
+			return
+
+
+## The service's prompts-changed signal, found under its GDScript or C# name (the live autoload is
+## still C# until the final switch); null when neither exists.
+func _changed_signal() -> Signal:
+	var service: Object = _service()
+	if service == null:
+		return Signal()
+	if service.has_signal("prompts_changed"):
+		return Signal(service, "prompts_changed")
+	if service.has_signal("prompts_changed"):
+		return Signal(service, "PromptsChanged")
+	return Signal()
 
 
 ## Refreshes retained presentation when translations change in place.
@@ -42,18 +81,37 @@ func _do_refresh() -> void:
 
 ## Disconnects before restoring a cinematic's previous prompt context.
 func _exit_tree() -> void:
-	if InputPromptService.prompts_changed.is_connected(_do_refresh):
-		InputPromptService.prompts_changed.disconnect(_do_refresh)
-	if _has_previous_context and InputPromptService.context == "cinematic" \
-			and InputPromptService.context_actions.has(_cinematic_action):
-		InputPromptService.set_context(_previous_context, _previous_actions)
+	var changed := _changed_signal()
+	if not changed.is_null() and changed.is_connected(_do_refresh):
+		changed.disconnect(_do_refresh)
+	var service := _service()
+	if _has_previous_context and service != null and str(_service_property(service, "context")) == "cinematic":
+		var current: Variant = _service_property(service, "context_actions")
+		if current != null and Array(current).has(_cinematic_action):
+			_set_context(service, _previous_context, _previous_actions)
 	_refresh = Callable()
 
 
 ## Returns the active presentation's bindings (with the localized "Unbound" text when none).
 static func binding_text(action: String) -> String:
-	var text: String = InputPromptService.binding(action)
+	var text := _service_text("binding", action)
 	return text if not text.is_empty() else TranslationServer.translate("Unbound")
+
+
+## Asks the service for a binding string by its GDScript or C# method name (the live autoload is
+## still C# until the final switch); "" when the service has neither.
+static func _service_text(snake: String, action: String) -> String:
+	# Looked up by path (not through the autoload identifier) so it also works from a SceneTree script.
+	var tree := Engine.get_main_loop() as SceneTree
+	var service: Object = tree.root.get_node_or_null("InputPromptService") if tree != null else null
+	if service == null:
+		return ""
+	if service.has_method(snake):
+		return str(service.call(snake, action))
+	var pascal := snake.to_pascal_case()
+	if service.has_method(pascal):
+		return str(service.call(pascal, action))
+	return ""
 
 
 ## Pairs a translated action title with current binding alternatives.
@@ -63,7 +121,7 @@ static func text(action: String, label: String) -> String:
 
 ## Like [method binding_text], with button-image markers for [method InputGlyphText.set_label].
 static func marked_binding(action: String) -> String:
-	var marked: String = InputPromptService.marked_binding(action)
+	var marked := _service_text("marked_binding", action)
 	return marked if not marked.is_empty() else TranslationServer.translate("Unbound")
 
 

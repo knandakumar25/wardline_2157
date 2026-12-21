@@ -8,7 +8,7 @@ const SCENE := "res://scenes/ui/act_ii_end_screen.tscn"
 func test_act_ii_end_screen_instantiation_and_nodes() -> void:
 	## Confirms all sector debrief cards and action buttons exist with zero missing references.
 	var scene: Node = load(SCENE).instantiate()
-	scene.set("AutoNavigate", false)
+	scene.set("auto_navigate", false)
 	add_child(scene)
 	await get_tree().process_frame
 
@@ -26,7 +26,7 @@ func test_act_ii_end_screen_instantiation_and_nodes() -> void:
 func test_act_ii_end_screen_button_signals() -> void:
 	## Confirms button presses emit expected signals without leaking orphan nodes.
 	var scene: Node = load(SCENE).instantiate()
-	scene.set("AutoNavigate", false)
+	scene.set("auto_navigate", false)
 	add_child(scene)
 	await get_tree().process_frame
 
@@ -34,9 +34,9 @@ func test_act_ii_end_screen_button_signals() -> void:
 	var level_select_emitted := [false]
 	var main_menu_emitted := [false]
 
-	scene.connect("ProceedToActIII", func() -> void: proceed_emitted[0] = true)
-	scene.connect("LevelSelectRequested", func() -> void: level_select_emitted[0] = true)
-	scene.connect("MainMenuRequested", func() -> void: main_menu_emitted[0] = true)
+	scene.connect("proceed_to_act_iii", func() -> void: proceed_emitted[0] = true)
+	scene.connect("level_select_requested", func() -> void: level_select_emitted[0] = true)
+	scene.connect("main_menu_requested", func() -> void: main_menu_emitted[0] = true)
 
 	var proceed_btn: Button = scene.get_node("RootControl/MainMargin/VBoxMain/ButtonRow/ProceedButton")
 	proceed_btn.emit_signal("pressed")

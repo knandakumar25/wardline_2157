@@ -120,7 +120,7 @@ static func load_scene(tree: SceneTree, scene_path: String) -> void:
 	var screen: Node = load("res://scenes/main_menu/loading_screen.tscn").instantiate()
 	# The C# script exports TargetScenePath, this one target_scene_path; set whichever exists.
 	if "TargetScenePath" in screen:
-		screen.set("TargetScenePath", scene_path)
+		screen.set("target_scene_path", scene_path)
 	else:
 		screen.set("target_scene_path", scene_path)
 	tree.root.add_child(screen)

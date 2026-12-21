@@ -16,7 +16,7 @@ Rules learned:
 
 Status values: `written` = the twin exists (compiled at least once, not yet switched); blank = not started. The three gain tables were converted first and their `.cs` deleted.
 
-164 of 247 C# files have a written GDScript twin.
+218 of 248 C# files have a written GDScript twin.
 
 | C# file | Lines | GDScript twin | Status |
 |---|---|---|---|
@@ -137,21 +137,22 @@ Status values: `written` = the twin exists (compiled at least once, not yet swit
 | `scripts/input/InputGlyphText.cs` | 199 | `scripts/input/input_glyph_text.gd` | written |
 | `scripts/input/InputPromptBinding.cs` | 87 | `scripts/input/input_prompt_binding.gd` | written |
 | `scripts/input/InputPromptService.cs` | 478 | `scripts/input/input_prompt_service.gd` | written |
-| `scripts/main_menu/CharacterSelection.cs` | 789 | `scripts/main_menu/character_selection.gd` |  |
+| `scripts/main_menu/CharacterSelection.cs` | 789 | `scripts/main_menu/character_selection.gd` | written |
 | `scripts/main_menu/GameHome.cs` | 167 | `scripts/main_menu/game_home.gd` | written |
-| `scripts/main_menu/MainMenu.cs` | 463 | `scripts/main_menu/main_menu.gd` |  |
+| `scripts/main_menu/MainMenu.cs` | 463 | `scripts/main_menu/main_menu.gd` | written |
 | `scripts/main_menu/MenuBackgroundManager.cs` | 19 | `scripts/main_menu/menu_background_manager.gd` | written |
-| `scripts/main_menu/MenuInputManager.cs` | 328 | `scripts/main_menu/menu_input_manager.gd` |  |
-| `scripts/main_menu/MenuSessionUI.cs` | 317 | `scripts/main_menu/menu_session_ui.gd` |  |
-| `scripts/main_menu/MenuSettingsManager.cs` | 496 | `scripts/main_menu/menu_settings_manager.gd` |  |
-| `scripts/main_menu/OperativeUpgradeScreen.cs` | 327 | `scripts/main_menu/operative_upgrade_screen.gd` |  |
+| `scripts/main_menu/MenuInputManager.cs` | 328 | `scripts/main_menu/menu_input_manager.gd` | written |
+| `scripts/main_menu/MenuSessionUI.cs` | 317 | `scripts/main_menu/menu_session_ui.gd` | written |
+| `scripts/main_menu/MenuSettingsManager.cs` | 496 | `scripts/main_menu/menu_settings_manager.gd` | written |
+| `scripts/main_menu/OperativeUpgradeScreen.cs` | 327 | `scripts/main_menu/operative_upgrade_screen.gd` | written |
 | `scripts/main_menu/SideMissionsPanel.cs` | 167 | `scripts/main_menu/side_missions_panel.gd` | written |
-| `scripts/main_menu/StoryIntro.cs` | 357 | `scripts/main_menu/story_intro.gd` |  |
+| `scripts/main_menu/StoryIntro.cs` | 357 | `scripts/main_menu/story_intro.gd` | written |
 | `scripts/managers/AuthManager.cs` | 53 | `scripts/managers/auth_manager.gd` | written |
 | `scripts/managers/CampaignProgress.cs` | 73 | `scripts/managers/campaign_progress.gd` | written |
 | `scripts/managers/CampaignSettlement.cs` | 58 | `scripts/managers/campaign_settlement.gd` | written |
 | `scripts/managers/CharacterProgressionManager.cs` | 616 | `scripts/managers/character_progression_manager.gd` | written |
 | `scripts/managers/CombatSoundManager.cs` | 99 | `scripts/managers/combat_sound_manager.gd` |  |
+| `scripts/managers/GdGain.cs` | 25 | `scripts/managers/gd_gain.gd` |  |
 | `scripts/managers/LevelCatalog.cs` | 74 | `scripts/managers/level_catalog.gd` | written |
 | `scripts/managers/LevelCatalogBridge.cs` | 41 | `scripts/managers/level_catalog_bridge.gd` |  |
 | `scripts/managers/LocalSaveStore.cs` | 166 | `scripts/managers/local_save_store.gd` | written |
@@ -165,70 +166,70 @@ Status values: `written` = the twin exists (compiled at least once, not yet swit
 | `scripts/managers/UISoundManager.cs` | 168 | `scripts/managers/ui_sound_manager.gd` | written |
 | `scripts/testing/AegisArrivalSnapshotProbe.cs` | 17 | `scripts/testing/aegis_arrival_snapshot_probe.gd` |  |
 | `scripts/testing/ArrivalSnapshotProbe.cs` | 17 | `scripts/testing/arrival_snapshot_probe.gd` |  |
-| `scripts/ui/ActIIEndScreen.cs` | 376 | `scripts/ui/act_ii_end_screen.gd` |  |
-| `scripts/ui/ActIIIStartScreen.cs` | 366 | `scripts/ui/act_iii_start_screen.gd` |  |
-| `scripts/ui/ActIIOpening.cs` | 232 | `scripts/ui/act_ii_opening.gd` |  |
-| `scripts/ui/ActIIStage.cs` | 275 | `scripts/ui/act_ii_stage.gd` |  |
-| `scripts/ui/ApexBastionAftermath.cs` | 303 | `scripts/ui/apex_bastion_aftermath.gd` |  |
-| `scripts/ui/ApexBastionAftermathStage.cs` | 348 | `scripts/ui/apex_bastion_aftermath_stage.gd` |  |
-| `scripts/ui/ApexBastionIntro.cs` | 320 | `scripts/ui/apex_bastion_intro.gd` |  |
-| `scripts/ui/ApexBastionStage.cs` | 382 | `scripts/ui/apex_bastion_stage.gd` |  |
+| `scripts/ui/ActIIEndScreen.cs` | 376 | `scripts/ui/act_ii_end_screen.gd` | written |
+| `scripts/ui/ActIIIStartScreen.cs` | 366 | `scripts/ui/act_iii_start_screen.gd` | written |
+| `scripts/ui/ActIIOpening.cs` | 232 | `scripts/ui/act_ii_opening.gd` | written |
+| `scripts/ui/ActIIStage.cs` | 275 | `scripts/ui/act_ii_stage.gd` | written |
+| `scripts/ui/ApexBastionAftermath.cs` | 303 | `scripts/ui/apex_bastion_aftermath.gd` | written |
+| `scripts/ui/ApexBastionAftermathStage.cs` | 348 | `scripts/ui/apex_bastion_aftermath_stage.gd` | written |
+| `scripts/ui/ApexBastionIntro.cs` | 320 | `scripts/ui/apex_bastion_intro.gd` | written |
+| `scripts/ui/ApexBastionStage.cs` | 382 | `scripts/ui/apex_bastion_stage.gd` | written |
 | `scripts/ui/CampaignArtwork.cs` | 187 | `scripts/ui/campaign_artwork.gd` | written |
 | `scripts/ui/CampaignCredits.cs` | 125 | `scripts/ui/campaign_credits.gd` | written |
 | `scripts/ui/CinematicOwnership.cs` | 50 | `scripts/ui/cinematic_ownership.gd` | written |
-| `scripts/ui/ConcreteWildfireIntro.cs` | 188 | `scripts/ui/concrete_wildfire_intro.gd` |  |
+| `scripts/ui/ConcreteWildfireIntro.cs` | 188 | `scripts/ui/concrete_wildfire_intro.gd` | written |
 | `scripts/ui/CyberButton.cs` | 426 | `scripts/ui/cyber_button.gd` | written |
 | `scripts/ui/CyberCircularSpinner.cs` | 60 | `scripts/ui/cyber_circular_spinner.gd` | written |
 | `scripts/ui/CyberCombatHud.cs` | 305 | `scripts/ui/cyber_combat_hud.gd` | written |
 | `scripts/ui/CyberDialogueBubble.cs` | 361 | `scripts/ui/cyber_dialogue_bubble.gd` | written |
 | `scripts/ui/CyberDropdown.cs` | 358 | `scripts/ui/cyber_dropdown.gd` | written |
-| `scripts/ui/CyberGraveAftermath.cs` | 302 | `scripts/ui/cyber_grave_aftermath.gd` |  |
-| `scripts/ui/CyberGraveAftermathStage.cs` | 366 | `scripts/ui/cyber_grave_aftermath_stage.gd` |  |
-| `scripts/ui/CyberGraveIntro.cs` | 299 | `scripts/ui/cyber_grave_intro.gd` |  |
-| `scripts/ui/CyberGraveStage.cs` | 394 | `scripts/ui/cyber_grave_stage.gd` |  |
-| `scripts/ui/CyberNexusAftermath.cs` | 333 | `scripts/ui/cyber_nexus_aftermath.gd` |  |
-| `scripts/ui/CyberNexusAftermathStage.cs` | 423 | `scripts/ui/cyber_nexus_aftermath_stage.gd` |  |
-| `scripts/ui/CyberNexusIntro.cs` | 322 | `scripts/ui/cyber_nexus_intro.gd` |  |
-| `scripts/ui/CyberNexusStage.cs` | 426 | `scripts/ui/cyber_nexus_stage.gd` |  |
+| `scripts/ui/CyberGraveAftermath.cs` | 302 | `scripts/ui/cyber_grave_aftermath.gd` | written |
+| `scripts/ui/CyberGraveAftermathStage.cs` | 366 | `scripts/ui/cyber_grave_aftermath_stage.gd` | written |
+| `scripts/ui/CyberGraveIntro.cs` | 299 | `scripts/ui/cyber_grave_intro.gd` | written |
+| `scripts/ui/CyberGraveStage.cs` | 394 | `scripts/ui/cyber_grave_stage.gd` | written |
+| `scripts/ui/CyberNexusAftermath.cs` | 333 | `scripts/ui/cyber_nexus_aftermath.gd` | written |
+| `scripts/ui/CyberNexusAftermathStage.cs` | 423 | `scripts/ui/cyber_nexus_aftermath_stage.gd` | written |
+| `scripts/ui/CyberNexusIntro.cs` | 322 | `scripts/ui/cyber_nexus_intro.gd` | written |
+| `scripts/ui/CyberNexusStage.cs` | 426 | `scripts/ui/cyber_nexus_stage.gd` | written |
 | `scripts/ui/CyberVictoryScorecard.cs` | 302 | `scripts/ui/cyber_victory_scorecard.gd` | written |
 | `scripts/ui/DialogueUI.cs` | 97 | `scripts/ui/dialogue_ui.gd` | written |
-| `scripts/ui/FoundryForgeAftermath.cs` | 306 | `scripts/ui/foundry_forge_aftermath.gd` |  |
-| `scripts/ui/FoundryForgeAftermathStage.cs` | 447 | `scripts/ui/foundry_forge_aftermath_stage.gd` |  |
-| `scripts/ui/FoundryForgeIntro.cs` | 311 | `scripts/ui/foundry_forge_intro.gd` |  |
-| `scripts/ui/FoundryForgeStage.cs` | 404 | `scripts/ui/foundry_forge_stage.gd` |  |
+| `scripts/ui/FoundryForgeAftermath.cs` | 306 | `scripts/ui/foundry_forge_aftermath.gd` | written |
+| `scripts/ui/FoundryForgeAftermathStage.cs` | 447 | `scripts/ui/foundry_forge_aftermath_stage.gd` | written |
+| `scripts/ui/FoundryForgeIntro.cs` | 311 | `scripts/ui/foundry_forge_intro.gd` | written |
+| `scripts/ui/FoundryForgeStage.cs` | 404 | `scripts/ui/foundry_forge_stage.gd` | written |
 | `scripts/ui/GameOverUI.cs` | 41 | `scripts/ui/game_over_ui.gd` |  |
 | `scripts/ui/InputBootstrap.cs` | 8 | `scripts/ui/input_bootstrap.gd` | written |
-| `scripts/ui/JudgmentDayAftermath.cs` | 329 | `scripts/ui/judgment_day_aftermath.gd` |  |
-| `scripts/ui/JudgmentDayAftermathStage.cs` | 314 | `scripts/ui/judgment_day_aftermath_stage.gd` |  |
-| `scripts/ui/JudgmentDayIntro.cs` | 328 | `scripts/ui/judgment_day_intro.gd` |  |
-| `scripts/ui/JudgmentDayStage.cs` | 333 | `scripts/ui/judgment_day_stage.gd` |  |
+| `scripts/ui/JudgmentDayAftermath.cs` | 329 | `scripts/ui/judgment_day_aftermath.gd` | written |
+| `scripts/ui/JudgmentDayAftermathStage.cs` | 314 | `scripts/ui/judgment_day_aftermath_stage.gd` | written |
+| `scripts/ui/JudgmentDayIntro.cs` | 328 | `scripts/ui/judgment_day_intro.gd` | written |
+| `scripts/ui/JudgmentDayStage.cs` | 333 | `scripts/ui/judgment_day_stage.gd` | written |
 | `scripts/ui/LoadingScreen.cs` | 210 | `scripts/ui/loading_screen.gd` | written |
 | `scripts/ui/MissionSummaryUI.cs` | 36 | `scripts/ui/mission_summary_ui.gd` |  |
-| `scripts/ui/NamesWithoutNumbersAftermath.cs` | 222 | `scripts/ui/names_without_numbers_aftermath.gd` |  |
-| `scripts/ui/NamesWithoutNumbersAftermathStage.cs` | 363 | `scripts/ui/names_without_numbers_aftermath_stage.gd` |  |
-| `scripts/ui/NeonRustAftermath.cs` | 207 | `scripts/ui/neon_rust_aftermath.gd` |  |
-| `scripts/ui/NeonRustAftermathStage.cs` | 131 | `scripts/ui/neon_rust_aftermath_stage.gd` |  |
-| `scripts/ui/NeonRustIntro.cs` | 205 | `scripts/ui/neon_rust_intro.gd` |  |
-| `scripts/ui/NeonRustStage.cs` | 146 | `scripts/ui/neon_rust_stage.gd` |  |
+| `scripts/ui/NamesWithoutNumbersAftermath.cs` | 222 | `scripts/ui/names_without_numbers_aftermath.gd` | written |
+| `scripts/ui/NamesWithoutNumbersAftermathStage.cs` | 363 | `scripts/ui/names_without_numbers_aftermath_stage.gd` | written |
+| `scripts/ui/NeonRustAftermath.cs` | 207 | `scripts/ui/neon_rust_aftermath.gd` | written |
+| `scripts/ui/NeonRustAftermathStage.cs` | 131 | `scripts/ui/neon_rust_aftermath_stage.gd` | written |
+| `scripts/ui/NeonRustIntro.cs` | 205 | `scripts/ui/neon_rust_intro.gd` | written |
+| `scripts/ui/NeonRustStage.cs` | 146 | `scripts/ui/neon_rust_stage.gd` | written |
 | `scripts/ui/SegmentedStatBar.cs` | 97 | `scripts/ui/segmented_stat_bar.gd` | written |
-| `scripts/ui/ShatteredAegisIntro.cs` | 209 | `scripts/ui/shattered_aegis_intro.gd` |  |
-| `scripts/ui/ShatteredAegisStage.cs` | 163 | `scripts/ui/shattered_aegis_stage.gd` |  |
-| `scripts/ui/ShogunArtPreview.cs` | 134 | `scripts/ui/shogun_art_preview.gd` |  |
-| `scripts/ui/SpireOuterHullAftermath.cs` | 313 | `scripts/ui/spire_outer_hull_aftermath.gd` |  |
-| `scripts/ui/SpireOuterHullAftermathStage.cs` | 445 | `scripts/ui/spire_outer_hull_aftermath_stage.gd` |  |
-| `scripts/ui/SpireOuterHullIntro.cs` | 334 | `scripts/ui/spire_outer_hull_intro.gd` |  |
-| `scripts/ui/SpireOuterHullStage.cs` | 331 | `scripts/ui/spire_outer_hull_stage.gd` |  |
+| `scripts/ui/ShatteredAegisIntro.cs` | 209 | `scripts/ui/shattered_aegis_intro.gd` | written |
+| `scripts/ui/ShatteredAegisStage.cs` | 163 | `scripts/ui/shattered_aegis_stage.gd` | written |
+| `scripts/ui/ShogunArtPreview.cs` | 134 | `scripts/ui/shogun_art_preview.gd` | written |
+| `scripts/ui/SpireOuterHullAftermath.cs` | 313 | `scripts/ui/spire_outer_hull_aftermath.gd` | written |
+| `scripts/ui/SpireOuterHullAftermathStage.cs` | 445 | `scripts/ui/spire_outer_hull_aftermath_stage.gd` | written |
+| `scripts/ui/SpireOuterHullIntro.cs` | 334 | `scripts/ui/spire_outer_hull_intro.gd` | written |
+| `scripts/ui/SpireOuterHullStage.cs` | 331 | `scripts/ui/spire_outer_hull_stage.gd` | written |
 | `scripts/ui/SquadStrip.cs` | 88 | `scripts/ui/squad_strip.gd` | written |
-| `scripts/ui/StratosDocksAftermath.cs` | 285 | `scripts/ui/stratos_docks_aftermath.gd` |  |
-| `scripts/ui/StratosDocksAftermathStage.cs` | 327 | `scripts/ui/stratos_docks_aftermath_stage.gd` |  |
-| `scripts/ui/StratosDocksIntro.cs` | 324 | `scripts/ui/stratos_docks_intro.gd` |  |
-| `scripts/ui/StratosDocksStage.cs` | 397 | `scripts/ui/stratos_docks_stage.gd` |  |
+| `scripts/ui/StratosDocksAftermath.cs` | 285 | `scripts/ui/stratos_docks_aftermath.gd` | written |
+| `scripts/ui/StratosDocksAftermathStage.cs` | 327 | `scripts/ui/stratos_docks_aftermath_stage.gd` | written |
+| `scripts/ui/StratosDocksIntro.cs` | 324 | `scripts/ui/stratos_docks_intro.gd` | written |
+| `scripts/ui/StratosDocksStage.cs` | 397 | `scripts/ui/stratos_docks_stage.gd` | written |
 | `scripts/ui/TitleLogo.cs` | 29 | `scripts/ui/title_logo.gd` | written |
-| `scripts/ui/TokyoRemembers.cs` | 181 | `scripts/ui/tokyo_remembers.gd` |  |
-| `scripts/ui/TokyoStage.cs` | 128 | `scripts/ui/tokyo_stage.gd` |  |
-| `scripts/ui/WildfireAftermath.cs` | 204 | `scripts/ui/wildfire_aftermath.gd` |  |
-| `scripts/ui/WildfireAftermathStage.cs` | 143 | `scripts/ui/wildfire_aftermath_stage.gd` |  |
-| `scripts/ui/WildfireStage.cs` | 127 | `scripts/ui/wildfire_stage.gd` |  |
+| `scripts/ui/TokyoRemembers.cs` | 181 | `scripts/ui/tokyo_remembers.gd` | written |
+| `scripts/ui/TokyoStage.cs` | 128 | `scripts/ui/tokyo_stage.gd` | written |
+| `scripts/ui/WildfireAftermath.cs` | 204 | `scripts/ui/wildfire_aftermath.gd` | written |
+| `scripts/ui/WildfireAftermathStage.cs` | 143 | `scripts/ui/wildfire_aftermath_stage.gd` | written |
+| `scripts/ui/WildfireStage.cs` | 127 | `scripts/ui/wildfire_stage.gd` | written |
 | `scripts/ui/touch/TouchActionButton.cs` | 138 | `scripts/ui/touch/touch_action_button.gd` | written |
 | `scripts/ui/touch/TouchControls.cs` | 310 | `scripts/ui/touch/touch_controls.gd` | written |
 | `scripts/ui/touch/TouchLayout.cs` | 124 | `scripts/ui/touch/touch_layout.gd` | written |

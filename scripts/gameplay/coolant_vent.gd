@@ -72,7 +72,7 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	if body is CyberShogun:
 		(body as CyberShogun).take_damage(damage)
-	elif body.has_method("take_damage") or body.has_method("TakeDamage"):
+	elif body.has_method("take_damage"):
 		CyberShogun._call_either(body, "take_damage", [damage])
 
 

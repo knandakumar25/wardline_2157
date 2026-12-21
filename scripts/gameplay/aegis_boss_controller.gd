@@ -93,7 +93,8 @@ func _mark_strike() -> void:
 ## Locks an aimed missile (phase three: a three-way spread) after the visible aim warning.
 func _volley() -> void:
 	var heading := _aim.normalized() if _aim.length_squared() > 0.0 else Vector2.LEFT
-	var angles: Array[float] = [-0.25, 0.0, 0.25] if phase == 3 else [0.0]
+	var angles: Array[float] = []
+	angles.assign([-0.25, 0.0, 0.25] if phase == 3 else [0.0])
 	for angle in angles:
 		var missile: CyberBossMissile2D = (load("res://scenes/gameplay/cyber_boss_missile_2d.tscn") as PackedScene).instantiate()
 		missile.owning_boss = boss

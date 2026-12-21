@@ -19,9 +19,13 @@ The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumenta
 
 The last tree of the earlier engine port is commit `d7a613ca` in the Git history.
 
+### C# to GDScript conversion (done 2026-12-20)
+
+The game scripts are GDScript. The C# was deleted (last C# tree: any commit before the conversion; recover a file with `git show <commit>:<path>`). Only the Epic Online Services code will stay C#, in `scripts/eos/` (not started). What happened to the NUnit tests: `docs/NUNIT_PORT_STATUS.md`. Progress record: `docs/CONVERSION_TRACKER.md`.
+
 ## Run
 
-- Needs Godot 4.8 (mono build) and the .NET SDK. Run `dotnet build AxiomForce.sln`, then open the folder in Godot and run the project (main scene is the main menu).
+- Needs Godot 4.8 (mono build). Open the folder in Godot and run the project (main scene is the main menu). The .NET SDK is only needed for the C# addons and the future EOS folder.
 - Use the D-pad or arrow keys to move through the main menu.
 
 ## Saves
@@ -33,7 +37,7 @@ The last tree of the earlier engine port is commit `d7a613ca` in the Git history
 
 ## Test
 
-- C# rules: `$env:DOTNET_ROLL_FORWARD = "Major"; dotnet test tests/AxiomForce.Tests --filter "FullyQualifiedName~<name>"`.
+- Game rules and scenes: GdUnit4 suites in `tests/` and `tests/ported/` (command in `docs/agents/tech.md`). There are no NUnit tests until the EOS folder exists.
 - Scene and GDScript tests: `& $G --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/<file>.gd --ignoreHeadlessMode` (`$G` is the Godot console executable). `run_tests.ps1` runs everything.
 
 ## Side missions

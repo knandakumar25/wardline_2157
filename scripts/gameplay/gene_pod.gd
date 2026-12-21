@@ -29,7 +29,7 @@ func _prompts() -> Node:
 ## True while the last input came from a controller.
 func _using_pad() -> bool:
 	var service := _prompts()
-	return service != null and service.get("IsGamepad") == true or (service != null and service.get("is_gamepad") == true)
+	return service != null and service.get("is_gamepad") == true or (service != null and service.get("is_gamepad") == true)
 
 
 ## Pixel art look.
@@ -107,8 +107,8 @@ func _draw() -> void:
 		var service := _prompts()
 		if pad and service != null:
 			for token in service.call("tokens", "attack", true) if service.has_method("tokens") else []:
-				if token != null and token.get("GlyphPath") != null:
-					glyph = str(token.get("GlyphPath"))
+				if token != null and token.get("glyph_path") != null:
+					glyph = str(token.get("glyph_path"))
 					break
 		var texture: Texture2D = ResourceLoader.load(glyph) as Texture2D if glyph != "" else null
 		if texture != null:

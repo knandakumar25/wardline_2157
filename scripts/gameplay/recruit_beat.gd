@@ -51,7 +51,7 @@ func _using_pad() -> bool:
 	var service := _prompts()
 	if service == null:
 		return false
-	return service.get("IsGamepad") == true or service.get("is_gamepad") == true
+	return service.get("is_gamepad") == true or service.get("is_gamepad") == true
 
 
 ## Tracks whether the last deliberate input was touch, so prompts name the right control.

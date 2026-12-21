@@ -39,7 +39,7 @@ func _ready() -> void:
 	# Connect Joypad detection signals for gamepad hardware (Logitech F310, Xbox, DualShock).
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_check_initial_gamepads()
-	InputPromptService.PromptsChanged.connect(_on_prompts_changed)
+	InputPromptService.prompts_changed.connect(_on_prompts_changed)
 	_setup_prompt_banner()
 
 # ─── Localization & Fonts ──────────────────────────────────────────────────────
@@ -56,10 +56,10 @@ func _register_all_translations() -> void:
 				if ResourceLoader.exists(full_path):
 					var trans = load(full_path)
 					if trans is Translation:
-						LocaleService.RegisterSourceAliases(trans)
+						LocaleService.register_source_aliases(trans)
 						TranslationServer.add_translation(trans)
 						var raw = trans.locale
-						var iso = LocaleService.Iso(raw)
+						var iso = LocaleService.iso(raw)
 						if iso != raw:
 							# Duplicate translation to register it under the ISO code as well.
 							var iso_trans = trans.duplicate()
@@ -175,12 +175,12 @@ func update_prompt_text() -> void:
 		return
 	if _prompt_label is RichTextLabel:
 		# BBCode with controller button images, 18 px tall to sit with the 13 px text.
-		_prompt_label.text = InputPromptService.GetRichContextText(18)
+		_prompt_label.text = InputPromptService.get_rich_context_text(18)
 	elif _prompt_label is Label:
-		_prompt_label.text = InputPromptService.GetContextText()
+		_prompt_label.text = InputPromptService.get_context_text()
 
 func _on_prompts_changed() -> void:
-	var current: bool = InputPromptService.IsGamepad
+	var current: bool = InputPromptService.is_gamepad
 	is_gamepad_mode = current
 	update_prompt_text()
 	# Legacy consumers also need a refresh for bindings, family, context and language.
@@ -200,17 +200,17 @@ func _on_joy_connection_changed(device: int, connected: bool) -> void:
 
 # Compatibility prompt methods use the shared binding formatter.
 func get_nav_prompt() -> String:
-	return tr("Navigate") + ": [ " + InputPromptService.GetBinding("ui_up") + " / " + InputPromptService.GetBinding("ui_down") + " ]   |   " + tr("Select") + ": [ " + InputPromptService.GetBinding("ui_accept") + " ]   |   " + tr("Back") + ": [ " + InputPromptService.GetBinding("ui_cancel") + " ]"
+	return tr("Navigate") + ": [ " + InputPromptService.get_binding("ui_up") + " / " + InputPromptService.get_binding("ui_down") + " ]   |   " + tr("Select") + ": [ " + InputPromptService.get_binding("ui_accept") + " ]   |   " + tr("Back") + ": [ " + InputPromptService.get_binding("ui_cancel") + " ]"
 
 func get_home_prompt() -> String:
-	return tr("Select") + ": [ " + InputPromptService.GetBinding("home_start") + " ]"
+	return tr("Select") + ": [ " + InputPromptService.get_binding("home_start") + " ]"
 
 ## BBCode versions for rich labels: controller bindings become button images `height` px tall.
 func get_nav_prompt_rich(height: int) -> String:
-	return _rich_text(tr("Navigate")) + ": [lb] " + InputPromptService.GetRichBinding("ui_up", height) + " / " + InputPromptService.GetRichBinding("ui_down", height) + " [rb]   |   " + _rich_text(tr("Select")) + ": [lb] " + InputPromptService.GetRichBinding("ui_accept", height) + " [rb]   |   " + _rich_text(tr("Back")) + ": [lb] " + InputPromptService.GetRichBinding("ui_cancel", height) + " [rb]"
+	return _rich_text(tr("Navigate")) + ": [lb] " + InputPromptService.get_rich_binding("ui_up", height) + " / " + InputPromptService.get_rich_binding("ui_down", height) + " [rb]   |   " + _rich_text(tr("Select")) + ": [lb] " + InputPromptService.get_rich_binding("ui_accept", height) + " [rb]   |   " + _rich_text(tr("Back")) + ": [lb] " + InputPromptService.get_rich_binding("ui_cancel", height) + " [rb]"
 
 func get_home_prompt_rich(height: int) -> String:
-	return _rich_text(tr("Select")) + ": [lb] " + InputPromptService.GetRichBinding("home_start", height) + " [rb]"
+	return _rich_text(tr("Select")) + ": [lb] " + InputPromptService.get_rich_binding("home_start", height) + " [rb]"
 
 ## Escapes translated text for BBCode so brackets are shown, not read as tags.
 func _rich_text(text: String) -> String:
@@ -220,7 +220,7 @@ func _rich_text(text: String) -> String:
 	return out
 
 func get_story_prompt() -> String:
-	return tr("Advance") + ": [ " + InputPromptService.GetBinding("story_advance") + " ]   |   " + tr("Skip") + ": [ " + InputPromptService.GetBinding("story_skip") + " ]"
+	return tr("Advance") + ": [ " + InputPromptService.get_binding("story_advance") + " ]   |   " + tr("Skip") + ": [ " + InputPromptService.get_binding("story_skip") + " ]"
 
 # Displays a temporary, animated notification toast when a gamepad is connected/disconnected.
 func show_gamepad_toast(message: String) -> void:
@@ -272,11 +272,11 @@ func show_gamepad_toast(message: String) -> void:
 # ─── System Settings & Rendering ────────────────────────────────────────────────
 ## Configures explicit script fonts and shared sci-fi font fallbacks after a locale change.
 func update_font_for_locale(locale_code: String) -> void:
-	var loc: String = LocaleService.Canonical(locale_code)
+	var loc: String = LocaleService.canonical(locale_code)
 	var is_arabic: bool = loc == "arabic"
 	var cairo_font = load("res://assets/fonts/Cairo.ttf")
 	var arabic_font = load("res://assets/fonts/NotoSansArabic.ttf")
-	var noto_font = load(LocaleService.FontPath(loc))
+	var noto_font = load(LocaleService.font_path(loc))
 
 	var fallbacks_list: Array[Font] = []
 	if noto_font != null: fallbacks_list.append(noto_font)
@@ -287,7 +287,7 @@ func update_font_for_locale(locale_code: String) -> void:
 		print("Global: Set ThemeDB.fallback_font to Cairo.ttf for Arabic")
 	elif noto_font != null:
 		ThemeDB.fallback_font = noto_font
-		print("Global: Locale font: ", LocaleService.FontPath(loc))
+		print("Global: Locale font: ", LocaleService.font_path(loc))
 
 	# Patch custom theme resource cyber_shogun.tres so Buttons and Labels in CharacterSelection switch fonts for Arabic.
 	if ResourceLoader.exists("res://assets/themes/cyber_shogun.tres"):
@@ -341,8 +341,8 @@ func apply_display_mode(mode_name: String) -> void:
 ## Follows account sign-in so the account's settings apply as soon as they load.
 func _connect_account_settings() -> void:
 	var sessions := get_node_or_null("/root/SessionManager")
-	if sessions != null and not sessions.is_connected("AccountLoaded", _on_account_loaded):
-		sessions.connect("AccountLoaded", _on_account_loaded)
+	if sessions != null and not sessions.is_connected("account_loaded", _on_account_loaded):
+		sessions.connect("account_loaded", _on_account_loaded)
 	load_saved_settings()
 
 ## Applies the loaded account's settings, or the defaults after sign-out.
@@ -352,7 +352,7 @@ func _on_account_loaded(_signed_in: bool) -> void:
 ## Restores display/input preferences from the signed-in account (defaults before sign-in).
 func load_saved_settings() -> void:
 	load_custom_keybindings()
-	var data: Dictionary = get_node("/root/SessionManager").ReadState("user_settings")
+	var data: Dictionary = get_node("/root/SessionManager").read_state("user_settings")
 	if data.get("display_mode") is String:
 		current_display_mode = data["display_mode"]
 		if DisplayServer.get_name() != "headless":
@@ -360,18 +360,18 @@ func load_saved_settings() -> void:
 
 ## Saves the selected display mode to the signed-in account (not saved before sign-in).
 func save_user_settings() -> void:
-	if not get_node("/root/SessionManager").WriteState("user_settings", {"display_mode": current_display_mode}):
+	if not get_node("/root/SessionManager").write_state("user_settings", {"display_mode": current_display_mode}):
 		push_warning("Display settings were not saved: sign in to keep settings on your account.")
 
 ## Restores supported keyboard mappings from the account document.
 func load_custom_keybindings() -> void:
-	InputPromptService.ApplyKeyboardBindings(get_node("/root/SessionManager").ReadState("user_keybindings"))
+	InputPromptService.apply_keyboard_bindings(get_node("/root/SessionManager").read_state("user_keybindings"))
 
 ## Commits keyboard bindings without altering controller bindings or creating a local save.
 func save_custom_keybindings() -> void:
-	if not get_node("/root/SessionManager").WriteState("user_keybindings", InputPromptService.CaptureKeyboardBindings()):
+	if not get_node("/root/SessionManager").write_state("user_keybindings", InputPromptService.capture_keyboard_bindings()):
 		push_warning("Keybindings were not saved: sign in to keep them on your account.")
-	InputPromptService.NotifyBindingsChanged()
+	InputPromptService.notify_bindings_changed()
 
 func load_mp3_stream(res_path: String) -> AudioStream:
 	if ResourceLoader.exists(res_path):
@@ -489,8 +489,7 @@ func stop_menu_music() -> void:
 # ─── Level Progression ──────────────────────────────────────────────────────────
 ## Advances runtime level selection through the complete catalog without lowering replay progress or exposing Mission 13.
 func unlock_next_level(current_level: int) -> void:
-	var catalog = load("res://scripts/managers/LevelCatalogBridge.cs").new()
-	var final_mission: int = catalog.Count()
+	var final_mission: int = LevelCatalog.count()
 	if current_level >= unlocked_levels and current_level < final_mission:
 		unlocked_levels = current_level + 1
 	elif current_level == final_mission:

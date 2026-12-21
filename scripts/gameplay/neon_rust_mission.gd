@@ -382,7 +382,8 @@ func compute_objective() -> String:
 	if key == "PHASE" or key == "ESCAPE":
 		instruction += " / " + context_glyph("karate")
 	return WildfireText.interpolate("UI_NEONRUSTMISSION_COMPUTEOBJECTIVE_DD0F3113",
-		"%d/3 CARGO  %d/2 UPLINKS\n%s" % [progress.shipments(), progress.uplinks(), instruction])
+		"{0}/3 CARGO  {1}/2 UPLINKS\n{2}",
+		[progress.shipments(), progress.uplinks(), instruction])
 
 
 ## Operative hint, local defender counts and ability prompt for target [param id].

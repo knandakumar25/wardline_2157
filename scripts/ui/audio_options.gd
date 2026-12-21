@@ -18,7 +18,7 @@ func _ready() -> void:
 	_load_languages()
 
 	# Set initial language display
-	var current_locale: String = LocaleService.Canonical(TranslationServer.get_locale())
+	var current_locale: String = LocaleService.canonical(TranslationServer.get_locale())
 	var lang_btn = get_node_or_null("VBoxContainer/LanguageButton")
 	for lang_name in languages.keys():
 		if languages[lang_name] == current_locale:
@@ -43,13 +43,13 @@ func _update_volume_label(val: float) -> void:
 
 ## Populates Settings from the shared game language catalog.
 func _load_languages() -> void:
-	languages = LocaleService.GetLanguages()
+	languages = LocaleService.get_languages()
 
 
 ## Applies presentation in place; never reloads missions or restarts audio.
 func apply_language_change() -> void:
 	if selected_language != "":
-		LocaleService.ApplyLocale(languages[selected_language])
+		LocaleService.apply_locale(languages[selected_language])
 		var slider = get_node_or_null("VBoxContainer/MasterSlider")
 		if slider != null:
 			_update_volume_label(slider.value)

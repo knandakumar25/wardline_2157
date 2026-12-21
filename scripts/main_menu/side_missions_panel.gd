@@ -36,7 +36,7 @@ static func _current_slot(tree: SceneTree) -> int:
 		return -1
 	var value = sessions.get("current_session_id")
 	if value == null:
-		value = sessions.get("CurrentSessionId")
+		value = sessions.get("current_session_id")
 	return int(value) if value != null else -1
 
 

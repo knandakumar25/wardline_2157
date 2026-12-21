@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scripts/gameplay/CyberBossMissile2D.cs" id="1_missile_script"]
+[ext_resource type="Script" path="res://scripts/gameplay/cyber_boss_missile_2d.gd" id="1_missile_script"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_missile"]
 radius = 8.0

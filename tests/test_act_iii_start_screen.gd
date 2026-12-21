@@ -8,7 +8,7 @@ const SCENE := "res://scenes/ui/act_iii_start_screen.tscn"
 func test_act_iii_start_screen_instantiation_and_nodes() -> void:
 	## Confirms Act III title, narrative briefing, squad badges, and action buttons.
 	var scene: Node = load(SCENE).instantiate()
-	scene.set("AutoNavigate", false)
+	scene.set("auto_navigate", false)
 	add_child(scene)
 	await get_tree().process_frame
 
@@ -29,15 +29,15 @@ func test_act_iii_start_screen_instantiation_and_nodes() -> void:
 func test_act_iii_start_screen_signals() -> void:
 	## Confirms button presses emit expected signals without orphans.
 	var scene: Node = load(SCENE).instantiate()
-	scene.set("AutoNavigate", false)
+	scene.set("auto_navigate", false)
 	add_child(scene)
 	await get_tree().process_frame
 
 	var started_emitted := [false]
 	var select_emitted := [false]
 
-	scene.connect("OperationStarted", func() -> void: started_emitted[0] = true)
-	scene.connect("MissionSelectRequested", func() -> void: select_emitted[0] = true)
+	scene.connect("operation_started", func() -> void: started_emitted[0] = true)
+	scene.connect("mission_select_requested", func() -> void: select_emitted[0] = true)
 
 	var start_btn: Button = scene.get_node("RootControl/ContentMargin/MainVBox/ButtonRow/StartButton")
 	start_btn.emit_signal("pressed")

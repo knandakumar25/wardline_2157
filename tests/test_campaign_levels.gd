@@ -24,19 +24,19 @@ const GATE := 4
 const MAX_UP := 160.0
 const MAX_GAP_LEVEL := 200.0
 const MAX_GAP_DROP := 260.0
-var catalog = load("res://scripts/managers/LevelCatalogBridge.cs").new()
+var catalog = load("res://scripts/managers/level_catalog_bridge.gd").new()
 
 func _mission(level: int) -> Node:
 	## Gameplay checks explicitly complete the independently tested arrival presentation.
-	catalog.PrepareMission(level)
+	catalog.prepare_mission(level)
 	var runner := scene_runner(LEVELS[level])
 	var mission := runner.scene()
 	if level == 2:
-		mission.get_node("ConcreteWildfireIntro").call("Finish")
+		mission.get_node("ConcreteWildfireIntro").call("finish")
 	if level == 3:
-		mission.get_node("NeonRustIntro").call("Finish")
+		mission.get_node("NeonRustIntro").call("finish")
 	if level == 4:
-		mission.get_node("ShatteredAegisIntro").call("Finish")
+		mission.get_node("ShatteredAegisIntro").call("finish")
 	return mission
 
 ## Builds standable rectangles from the geometry: [left, right, top] (movers span their whole travel).
@@ -46,16 +46,16 @@ func _surfaces(mission: Node) -> Array:
 		if node.name == "WorldCeiling":
 			continue
 		# Mission dressing shares the world transform but has no collision surface or platform dimensions.
-		if node.get("Size") == null:
+		if node.get("size") == null:
 			continue
-		var size: Vector2 = node.get("Size")
-		if node.get("Surface") != null:
-			var surface: int = node.get("Surface")
+		var size: Vector2 = node.get("size")
+		if node.get("surface") != null:
+			var surface: int = node.get("surface")
 			# Gates are doors, not floors. Wall tops ARE standable (the gorge's east wall is the rooftop entry);
 			# the tall ones simply never become reachable because their tops are too high.
 			if surface == GATE:
 				continue
-		var travel: Vector2 = node.get("Travel") if node.get("Travel") != null else Vector2.ZERO
+		var travel: Vector2 = node.get("travel") if node.get("travel") != null else Vector2.ZERO
 		surfaces.append([node.position.x, node.position.x + size.x + maxf(travel.x, 0.0), node.position.y, node.name])
 	return surfaces
 
@@ -109,7 +109,7 @@ func test_squad_at_each_level_start_follows_the_story() -> void:
 	var expected := {1: 1, 2: 1, 3: 3, 4: 5}
 	for level in expected:
 		var mission := _mission(level)
-		assert_int(catalog.UnlockedCount()).is_equal(expected[level])
+		assert_int(catalog.unlocked_count()).is_equal(expected[level])
 		mission.free()
 
 func test_every_objective_stands_on_a_reachable_platform() -> void:
@@ -136,9 +136,9 @@ func test_gate_walls_reach_the_floor_and_the_ceiling() -> void:
 		var mission := _mission(level)
 		var surfaces := _surfaces(mission)
 		for node in mission.get_node("PalaceGeometry").get_children():
-			if node.get("Surface") == null or node.get("Surface") != GATE:
+			if node.get("surface") == null or node.get("surface") != GATE:
 				continue
-			var size: Vector2 = node.get("Size")
+			var size: Vector2 = node.get("size")
 			var bottom: float = node.position.y + size.y
 			var gate_x: float = node.position.x + size.x * 0.5
 			var meets_floor := false
@@ -152,12 +152,12 @@ func test_level2_fire_needs_oceanus_and_rubble_needs_titan() -> void:
 	var mission := _mission(2)
 	var fire := mission.get_node("Actors/FireCorridor1")
 	var rubble := mission.get_node("Actors/MembraneRubble")
-	catalog.UnlockOperative("Oceanus")
-	catalog.UnlockOperative("Apex Titan")
-	assert_bool(fire.call("ReceiveAbility", "slam", fire.global_position + Vector2(-100, -50), 1.0)).is_false()
-	assert_bool(fire.call("ReceiveAbility", "douse", fire.global_position + Vector2(-100, -50), 1.0)).is_true()
-	assert_bool(rubble.call("ReceiveAbility", "douse", rubble.global_position + Vector2(-100, -50), 1.0)).is_false()
-	assert_bool(rubble.call("ReceiveAbility", "slam", rubble.global_position + Vector2(-100, -50), 1.0)).is_true()
+	catalog.unlock_operative("Oceanus")
+	catalog.unlock_operative("Apex Titan")
+	assert_bool(fire.call("receive_ability", "slam", fire.global_position + Vector2(-100, -50), 1.0)).is_false()
+	assert_bool(fire.call("receive_ability", "douse", fire.global_position + Vector2(-100, -50), 1.0)).is_true()
+	assert_bool(rubble.call("receive_ability", "douse", rubble.global_position + Vector2(-100, -50), 1.0)).is_false()
+	assert_bool(rubble.call("receive_ability", "slam", rubble.global_position + Vector2(-100, -50), 1.0)).is_true()
 	mission.free()
 
 func test_level2_membrane_opens_only_after_all_three_spires() -> void:
@@ -166,15 +166,15 @@ func test_level2_membrane_opens_only_after_all_three_spires() -> void:
 	var membrane := mission.get_node("PalaceGeometry/Membrane")
 	for id in ["street", "tower", "courtyard"]:
 		var encounter := mission.get_node("Actors/Encounter_spire-" + id)
-		encounter.call("Activate")
+		encounter.call("activate")
 		for enemy in encounter.get_children():
-			enemy.call("TakeDamage", 1000.0)
+			enemy.call("take_damage", 1000.0)
 	await get_tree().physics_frame
 	for index in range(1, 4):
-		assert_bool(membrane.get("IsOpen")).is_false()
-		mission.get_node("Actors/BiometricSpire%d" % index).call("TakeDamage", 1000.0)
-	assert_bool(membrane.get("IsOpen")).is_true()
-	assert_int(mission.get("SpiresDisabled")).is_equal(3)
+		assert_bool(membrane.get("is_open")).is_false()
+		mission.get_node("Actors/BiometricSpire%d" % index).call("take_damage", 1000.0)
+	assert_bool(membrane.get("is_open")).is_true()
+	assert_int(mission.call("spires_disabled")).is_equal(3)
 	mission.free()
 
 func test_level3_relay_blacks_out_comms_for_phoenicia_only() -> void:
@@ -182,18 +182,18 @@ func test_level3_relay_blacks_out_comms_for_phoenicia_only() -> void:
 	var mission := _mission(3)
 	await get_tree().process_frame
 	var relay := mission.get_node("Actors/CommRelay")
-	assert_bool(relay.call("ReceiveAbility", "slam", relay.global_position, 1.0)).is_false()
-	assert_bool(relay.call("ReceiveAbility", "resonate", relay.global_position, 1.0)).is_false()
-	assert_bool(mission.get("CommsBlackedOut")).is_false()
+	assert_bool(relay.call("receive_ability", "slam", relay.global_position, 1.0)).is_false()
+	assert_bool(relay.call("receive_ability", "resonate", relay.global_position, 1.0)).is_false()
+	assert_bool(mission.call("comms_blacked_out")).is_false()
 	for s in range(1, 8):
 		for g in range(1, [3,4,3,2,4,5,5][s-1]+1):
-			mission.call("CompleteCombatEvent", "encounter:s%d-%d" % [s,g])
+			mission.call("try_complete_combat_event", "encounter:s%d-%d" % [s,g])
 	for id in ["shipment:freight", "shipment:runoff", "recruit:aura", "lesson:aura", "shipment:harmonic", "uplink:west", "uplink:east", "coupler:west", "coupler:east"]:
-		mission.call("CompleteCombatEvent", id)
-	mission.call("CompleteCombatEvent", "encounter:s7-4")
-	mission.call("CompleteCombatEvent", "encounter:s7-5")
-	assert_bool(relay.call("ReceiveAbility", "resonate", relay.global_position + Vector2(-150, 0), 1.0)).is_true()
-	assert_bool(mission.get("CommsBlackedOut")).is_true()
+		mission.call("try_complete_combat_event", id)
+	mission.call("try_complete_combat_event", "encounter:s7-4")
+	mission.call("try_complete_combat_event", "encounter:s7-5")
+	assert_bool(relay.call("receive_ability", "resonate", relay.global_position + Vector2(-150, 0), 1.0)).is_true()
+	assert_bool(mission.call("comms_blacked_out")).is_true()
 	mission.free()
 
 func test_level3_and_4_laser_curtains_are_lethal_without_phase() -> void:
@@ -202,10 +202,10 @@ func test_level3_and_4_laser_curtains_are_lethal_without_phase() -> void:
 		var player := mission.get_node("Actors/CyberShogun")
 		var found := false
 		for node in mission.get_node("Actors").get_children():
-			if node.get_script() != null and "CyberLaserGrid2D" in str(node.get_script().resource_path) and node.get("AlwaysActive") and node.get("Damage") >= 999.0:
+			if node.get_script() != null and "cyber_laser_grid_2d" in str(node.get_script().resource_path) and node.get("always_active") and node.get("damage") >= 999.0:
 				found = true
 		assert_bool(found).override_failure_message("Level %d needs a lethal laser curtain" % level).is_true()
-		assert_bool(player.get("IsPhased")).is_false()
+		assert_bool(player.get("is_phased")).is_false()
 		mission.free()
 
 func test_level4_arena_requires_objectives_and_crossing_requires_release() -> void:
@@ -213,13 +213,13 @@ func test_level4_arena_requires_objectives_and_crossing_requires_release() -> vo
 	var mission := _mission(4)
 	var player := mission.get_node("Actors/CyberShogun")
 	player.position = Vector2(22000,554)
-	mission.call("_PhysicsProcess", 0.016)
-	assert_that(mission.get("Boss")).is_null()
-	assert_bool(mission.get_node("PalaceGeometry/BorderWall").get("IsOpen")).is_false()
-	assert_bool(mission.get("BossDefeated")).is_false()
+	mission.call("_physics_process", 0.016)
+	assert_that(mission.get("boss")).is_null()
+	assert_bool(mission.get_node("PalaceGeometry/BorderWall").get("is_open")).is_false()
+	assert_bool(mission.call("boss_defeated")).is_false()
 	mission.free()
 
 func test_each_level_names_the_next_scene_or_ends_the_act() -> void:
 	for level in range(1, 13):
-		assert_str(catalog.ScenePath(level)).is_equal(LEVELS[level])
-	assert_int(catalog.Count()).is_equal(12)
+		assert_str(catalog.scene_path(level)).is_equal(LEVELS[level])
+	assert_int(catalog.count()).is_equal(12)

@@ -35,7 +35,7 @@ func _ready() -> void:
 				_title_logo.texture = ImageTexture.create_from_image(img)
 	var prompts := get_node_or_null("/root/InputPromptService")
 	if prompts != null:
-		CyberShogun._call_either(prompts, "set_context", ["menu", "home_start"])
+		CyberShogun._call_either(prompts, "set_context", ["menu", ["home_start"]])
 	InputPromptBinding.track(self, _update_prompt_label)
 	_update_prompt_label()
 	if _version_label != null:

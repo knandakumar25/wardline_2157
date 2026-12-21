@@ -3,12 +3,12 @@ extends GdUnitTestSuite
 const ART := preload("res://tests/support/cutscene_art.gd")  # Cutscene art may await SpriteCook regeneration.
 ## Arrival freeze, deterministic timeline and input lifecycle tests. Every instantiated node is explicitly freed.
 
-const OVERLAY := "res://scripts/ui/NeonRustIntro.cs"
+const OVERLAY := "res://scripts/ui/neon_rust_intro.gd"
 const LEVEL := "res://scenes/gameplay/level3.tscn"
 
 
 func test_arrival_freezes_complete_mission_and_restores_once() -> void:
-	if not ART.available("res://scripts/ui/NeonRustStage.cs", self):
+	if not ART.available("res://scripts/ui/neon_rust_stage.gd", self):
 		return  # Playback needs art awaiting SpriteCook regeneration (docs/ART_REGENERATION.md).
 	## A fresh mission retains its spawn, score, obstacles and three earned operatives throughout playback.
 	var mission: Node = scene_runner(LEVEL).scene()
@@ -16,13 +16,13 @@ func test_arrival_freezes_complete_mission_and_restores_once() -> void:
 	overlay.set_process(false)
 	var player := mission.get_node("Actors/CyberShogun")
 	var position: Vector2 = player.position
-	var health: float = player.get("CurrentHealth")
-	var points: int = mission.get_node("GameManager").get("Points")
-	var catalog = load("res://scripts/managers/LevelCatalogBridge.cs").new()
-	assert_int(catalog.UnlockedCount()).is_equal(3)
+	var health: float = player.get("current_health")
+	var points: int = mission.get_node("GameManager").get("points")
+	var catalog = load("res://scripts/managers/level_catalog_bridge.gd").new()
+	assert_int(catalog.unlocked_count()).is_equal(3)
 	catalog = null
 	assert_vector(position).is_equal(Vector2(200, 554))
-	assert_bool(mission.get("ArrivalActive")).is_true()
+	assert_bool(mission.get("arrival_active")).is_true()
 	assert_bool(mission.get_node("MissionHUD").visible).is_false()
 	for node in mission.find_children("*", "", true, false):
 		if node == overlay or overlay.is_ancestor_of(node):
@@ -31,22 +31,22 @@ func test_arrival_freezes_complete_mission_and_restores_once() -> void:
 	for _frame in range(5):
 		await get_tree().physics_frame
 	assert_vector(player.position).is_equal(position)
-	assert_float(player.get("CurrentHealth")).is_equal(health)
-	assert_int(mission.get_node("GameManager").get("Points")).is_equal(points)
-	assert_int(mission.get("MemoryFragmentsFound")).is_equal(0)
-	assert_bool(mission.get("CommsBlackedOut")).is_false()
-	assert_bool(mission.get("MissionComplete")).is_false()
+	assert_float(player.get("current_health")).is_equal(health)
+	assert_int(mission.get_node("GameManager").get("points")).is_equal(points)
+	assert_int(mission.get("memory_fragments_found")).is_equal(0)
+	assert_bool(mission.call("comms_blacked_out")).is_false()
+	assert_bool(mission.get("mission_complete")).is_false()
 	var jump := InputEventKey.new()
 	jump.pressed = true
 	jump.keycode = KEY_SPACE
 	jump.physical_keycode = KEY_SPACE
 	Input.action_press("jump")
-	overlay.call("_Input", jump)
-	overlay.call("Finish")
-	assert_bool(mission.get("ArrivalActive")).is_true()
+	overlay.call("_input", jump)
+	overlay.call("finish")
+	assert_bool(mission.get("arrival_active")).is_true()
 	assert_bool(Input.is_action_pressed("jump")).is_false()
 	await get_tree().process_frame
-	assert_bool(mission.get("ArrivalActive")).is_false()
+	assert_bool(mission.get("arrival_active")).is_false()
 	assert_bool(player.can_process()).is_true()
 	assert_bool(mission.get_node("MissionHUD").visible).is_true()
 	assert_bool(mission.get_node("CyberCombatHud").visible).is_true()
@@ -59,9 +59,9 @@ func test_arrival_freezes_complete_mission_and_restores_once() -> void:
 		if label.text.begins_with("AXIOM-7: Comm towers"):
 			dialogue = label
 	assert_that(dialogue).is_not_null()
-	mission.call("_Process", 10.8)
+	mission.call("_process", 10.8)
 	assert_bool(dialogue.get_parent().visible).is_true()
-	mission.call("_Process", 0.3)
+	mission.call("_process", 0.3)
 	assert_bool(dialogue.get_parent().visible).is_false()
 	mission.free()
 
@@ -71,7 +71,7 @@ func test_teardown_restores_mission_and_recovery_does_not_replay() -> void:
 	var mission: Node = scene_runner(LEVEL).scene()
 	mission.get_node("NeonRustIntro").free()
 	await get_tree().process_frame
-	assert_bool(mission.get("ArrivalActive")).is_false()
+	assert_bool(mission.get("arrival_active")).is_false()
 	var player := mission.get_node("Actors/CyberShogun")
 	player.position.y = 3000
 	for _frame in range(3):
@@ -83,11 +83,11 @@ func test_teardown_restores_mission_and_recovery_does_not_replay() -> void:
 
 func test_snapshot_preserves_nondefault_hud_audio_and_process_modes() -> void:
 	## Exact restoration must preserve intentionally hidden, disabled and prepaused nodes rather than enable everything.
-	var mission: Node = load("res://scripts/testing/ArrivalSnapshotProbe.cs").new()
+	var mission: Node = load("res://scripts/testing/arrival_snapshot_probe.gd").new()
 	add_child(mission)
 	var overlay := mission.get_node("NeonRustIntro")
 	assert_bool(mission.get_node("ExplicitAlways").can_process()).is_false()
-	overlay.call("Finish")
+	overlay.call("finish")
 	await get_tree().process_frame
 	assert_bool(mission.get_node("MissionHUD").visible).is_false()
 	assert_bool(mission.get_node("CyberCombatHud").visible).is_true()
@@ -102,31 +102,31 @@ func test_early_middle_late_and_natural_finish_emit_once() -> void:
 	## Seeking is deterministic; missing speech still allows every completion path and stops ambience before gameplay.
 	for seconds in [0.1, 37.0, 74.8, 75.0]:
 		var overlay: Node = load(OVERLAY).new()
-		overlay.set("SpeechPath", "")
+		overlay.set("speech_path", "")
 		var count := [0]
-		overlay.connect("Finished", func() -> void: count[0] += 1)
+		overlay.connect("finished", func() -> void: count[0] += 1)
 		add_child(overlay)
 		overlay.set_process(false)
-		overlay.call("Seek", seconds)
+		overlay.call("seek", seconds)
 		var first: String = overlay.get_node("UI/SubtitlePanel/Subtitle").text
-		overlay.call("Seek", 5.0)
-		overlay.call("Seek", seconds)
+		overlay.call("seek", 5.0)
+		overlay.call("seek", seconds)
 		assert_str(overlay.get_node("UI/SubtitlePanel/Subtitle").text).is_equal(first)
 		if seconds == 75.0:
-			overlay.call("_Process", 0.1)
+			overlay.call("_process", 0.1)
 		elif seconds < 1:
 			var key := InputEventKey.new()
 			key.pressed = true
 			key.keycode = KEY_ESCAPE
-			overlay.call("_Input", key)
+			overlay.call("_input", key)
 		elif seconds < 50:
 			var start := InputEventJoypadButton.new()
 			start.pressed = true
 			start.button_index = JOY_BUTTON_START
-			overlay.call("_Input", start)
+			overlay.call("_input", start)
 		else:
 			overlay.get_node("UI/Skip").pressed.emit()
-		overlay.call("Finish")
+		overlay.call("finish")
 		assert_int(count[0]).is_equal(0)
 		assert_bool(overlay.get_node("Atmosphere").playing).is_false()
 		await get_tree().process_frame
@@ -138,10 +138,10 @@ func test_early_middle_late_and_natural_finish_emit_once() -> void:
 func test_missing_art_converges_on_gameplay() -> void:
 	## Missing essential artwork must not strand a mission arrival.
 	var overlay: Node = load(OVERLAY).new()
-	overlay.set("SpeechPath", "")
-	overlay.set("ArtPath", "res://missing-breach-art/")
+	overlay.set("speech_path", "")
+	overlay.set("art_path", "res://missing-breach-art/")
 	var count := [0]
-	overlay.connect("Finished", func() -> void: count[0] += 1)
+	overlay.connect("finished", func() -> void: count[0] += 1)
 	add_child(overlay)
 	await get_tree().process_frame
 	assert_int(count[0]).is_equal(1)
@@ -150,12 +150,12 @@ func test_missing_art_converges_on_gameplay() -> void:
 
 
 func test_pointer_and_touch_skip_only_inside_button() -> void:
-	if not ART.available("res://scripts/ui/NeonRustStage.cs", self):
+	if not ART.available("res://scripts/ui/neon_rust_stage.gd", self):
 		return  # Playback needs art awaiting SpriteCook regeneration (docs/ART_REGENERATION.md).
 	## Direct pointer/touch input bypasses Global's mouse suppression without making the full screen skippable.
 	for use_touch in [true, false]:
 		var overlay: Node = load(OVERLAY).new()
-		overlay.set("SpeechPath", "")
+		overlay.set("speech_path", "")
 		add_child(overlay)
 		overlay.set_process(false)
 		await get_tree().process_frame
@@ -167,11 +167,11 @@ func test_pointer_and_touch_skip_only_inside_button() -> void:
 			event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = true
 		event.position = Vector2(-20, -20)
-		overlay.call("_Input", event)
-		assert_bool(overlay.get("HasFinished")).is_false()
+		overlay.call("_input", event)
+		assert_bool(overlay.get("has_finished")).is_false()
 		event.position = overlay.get_node("UI/Skip").get_global_rect().get_center()
-		overlay.call("_Input", event)
-		assert_bool(overlay.get("HasFinished")).is_true()
+		overlay.call("_input", event)
+		assert_bool(overlay.get("has_finished")).is_true()
 		overlay.free()
 
 
@@ -179,11 +179,11 @@ func test_all_keyboard_and_controller_skips_consume_once() -> void:
 	## Every supported shortcut stops audio synchronously and emits gameplay once after input dispatch.
 	for spec in [[true, KEY_ESCAPE], [true, KEY_SPACE], [true, KEY_ENTER], [false, JOY_BUTTON_START], [false, JOY_BUTTON_A]]:
 		var overlay: Node = load(OVERLAY).new()
-		overlay.set("SpeechPath", "")
+		overlay.set("speech_path", "")
 		add_child(overlay)
 		overlay.set_process(false)
 		var count := [0]
-		overlay.connect("Finished", func() -> void: count[0] += 1)
+		overlay.connect("finished", func() -> void: count[0] += 1)
 		var event: InputEvent
 		if spec[0]:
 			event = InputEventKey.new()
@@ -192,8 +192,8 @@ func test_all_keyboard_and_controller_skips_consume_once() -> void:
 			event = InputEventJoypadButton.new()
 			event.button_index = spec[1]
 		event.pressed = true
-		overlay.call("_Input", event)
-		overlay.call("Finish")
+		overlay.call("_input", event)
+		overlay.call("finish")
 		assert_int(count[0]).is_equal(0)
 		assert_bool(overlay.get_node("Atmosphere").playing).is_false()
 		await get_tree().process_frame
@@ -206,7 +206,7 @@ func test_teardown_does_not_emit_gameplay() -> void:
 	## Removing an active overlay stops owned audio without delivering a late navigation callback.
 	var overlay: Node = load(OVERLAY).new()
 	var count := [0]
-	overlay.connect("Finished", func() -> void: count[0] += 1)
+	overlay.connect("finished", func() -> void: count[0] += 1)
 	add_child(overlay)
 	overlay.free()
 	await get_tree().process_frame

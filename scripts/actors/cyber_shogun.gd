@@ -4,8 +4,7 @@ extends BaseCharacter
 ## combos, melee hit checks, the signature abilities (parry, douse, slam, resonate, phase, bulwark),
 ## squad swapping, wall slide and wall jump. Port of CyberShogun.cs.
 ##
-## Damage and gate calls reach other nodes by snake_case name and fall back to the C# PascalCase name
-## ([method _call_either]) so this class works against actors that are not converted yet.
+## Damage and gate calls reach other nodes by snake_case name through [method _call_either].
 
 ## Reports an executed move; a hit signal is emitted separately after collision checks.
 signal action_executed(action: String)
@@ -82,14 +81,12 @@ var is_bulwarked: bool:
 	get: return _bulwark_remaining > 0.0
 
 
-## Calls [param snake] on a node, or its C# PascalCase twin; false when neither exists.
+## Calls [param snake] on a node when it has that method; false when it does not (a duck-typed call, so
+## damage and gate calls work against any actor). The name is kept from the C# period, when it also tried
+## the PascalCase method name.
 static func _call_either(target: Object, snake: String, args: Array = []) -> bool:
 	if target.has_method(snake):
 		target.callv(snake, args)
-		return true
-	var pascal := snake.to_pascal_case()
-	if target.has_method(pascal):
-		target.callv(pascal, args)
 		return true
 	return false
 
@@ -405,7 +402,7 @@ func _perform_melee_hit_check(damage: float, offset: Vector2) -> void:
 			target = target.get_parent()
 		if target == null or target == self:
 			continue
-		if not (target.has_method("take_damage") or target.has_method("TakeDamage")):
+		if not (target.has_method("take_damage")):
 			continue
 		var id := target.get_instance_id()
 		if seen.has(id):
@@ -572,13 +569,13 @@ func take_damage_from(damage: float, knockback: Vector2, source: Node) -> void:
 		return # Solar Bulwark absorbs hazards and ranged fire
 	if is_parrying and ranged:
 		# Kinetic Parry throws ranged attacks back.
-		if source.has_method("reflect") or source.has_method("Reflect"):
+		if source.has_method("reflect"):
 			# Reflect the owned projectile itself so counterfire returns to its launcher.
 			_call_either(source, "reflect")
 			if source is Node2D:
 				parry_deflected.emit(source)
 		elif source is Node2D:
-			if source.has_method("take_damage") or source.has_method("TakeDamage"):
+			if source.has_method("take_damage"):
 				_call_either(source, "take_damage", [35.0])
 			parry_deflected.emit(source)
 		_invulnerability_timer = 0.2

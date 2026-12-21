@@ -173,7 +173,8 @@ func load_progression() -> void:
 	if not is_inside_tree():
 		return
 	var sessions := get_node_or_null("/root/SessionManager")
-	if sessions == null or not sessions.account_ready:
+	# get() returns null on the C# autoload, which has no snake_case property until the final switch.
+	if sessions == null or sessions.get("account_ready") != true:
 		_reset()
 		_storage_loaded = false
 		return

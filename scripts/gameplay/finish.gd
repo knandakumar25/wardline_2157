@@ -29,10 +29,10 @@ func _on_body_entered(body):
 		
 		# Advance the saved mission if in a session. The score was already added by save_score
 		# above, so only the level moves here (adding it again counted it twice; fixed 2026-11-18).
-		if SessionManager.CurrentSessionId > 0:
+		if SessionManager.current_session_id > 0:
 			var next_level = current_level_number + 1
 			SessionManager.update_session(
-				SessionManager.CurrentSessionId,
+				SessionManager.current_session_id,
 				next_level,
 				0,  # score already saved
 				0  # collectables
@@ -41,7 +41,7 @@ func _on_body_entered(body):
 
 		# Check for CyberVictoryScorecard in current level
 		var scorecard = get_tree().current_scene.get_node_or_null("CyberVictoryScorecard")
-		if scorecard and scorecard.has_method("ShowScorecard"):
+		if scorecard and scorecard.has_method("show_scorecard"):
 			var total_points = 0
 			if game_manager:
 				total_points = game_manager.Points
@@ -53,7 +53,7 @@ func _on_body_entered(body):
 			var player = get_tree().current_scene.find_child("CyberShogun", true, false)
 			if player and "ActiveProfile" in player and player.ActiveProfile != null:
 				op_title = str(player.ActiveProfile.CivilianName).to_upper() + " // " + str(player.ActiveProfile.DisplayName).to_upper()
-			scorecard.ShowScorecard(total_points, max_combo, op_title)
+			scorecard.show_scorecard(total_points, max_combo, op_title)
 			return
 
 		# Create and start a timer

@@ -47,11 +47,11 @@ func test_present_operative_art_matches_the_old_contract() -> void:
 ## (which defines every animation actors play) when they do not.
 func test_deploying_an_operative_uses_its_frames_or_the_placeholder() -> void:
 	var player = load("res://scenes/gameplay/cyber_shogun.tscn").instantiate()
-	player.call("_Ready")
+	player.call("_ready")
 	var sprite: AnimatedSprite2D = player.get_node("Sprite2D")
 	assert_int(sprite.material.light_mode).is_equal(CanvasItemMaterial.LIGHT_MODE_UNSHADED)
 	for operative in OPERATIVES:
-		player.call("ApplyOperativeProfile", operative)
+		player.call("apply_operative_profile", operative)
 		var path: String = ROOT + OPERATIVES[operative] + ".tres"
 		if ResourceLoader.exists(path):
 			assert_str(sprite.sprite_frames.resource_path).is_equal(path)
@@ -67,7 +67,7 @@ func test_selection_uses_the_matching_portrait_when_present() -> void:
 	var menu = runner.scene()
 	var card: TextureRect = menu.get_node("MainLayout/RightShowcasePanel/VBox/CardImage")
 	for operative in OPERATIVES:
-		menu.call("SelectOperative", operative)
+		menu.call("select_operative", operative)
 		var path: String = ROOT + OPERATIVES[operative] + "_portrait.png"
 		if ResourceLoader.exists(path):
 			assert_str(card.texture.resource_path).is_equal(path)
@@ -112,7 +112,7 @@ func test_campaign_bosses_use_spritecook_bodies_without_legacy_chassis() -> void
 		"VoidCommanderBoss2D": "judgment_day",
 	}
 	for actor in families:
-		var boss: Node2D = load("res://scripts/actors/" + actor + ".cs").new()
+		var boss: Node2D = load("res://scripts/actors/" + actor.to_snake_case() + ".gd").new()
 		add_child(boss)
 		boss.set_physics_process(false)
 		var visual: Node2D = boss.get_node_or_null("VisualRoot")
@@ -130,7 +130,7 @@ func test_campaign_bosses_use_spritecook_bodies_without_legacy_chassis() -> void
 		assert_float(armor.global_transform.x.x).is_less(0.0)
 		assert_that(boss.get_node("CollisionShape2D").shape).is_not_null()
 		if actor == "BastionPraetorBoss2D":
-			boss.call("TakeDamage", 10000.0)
+			boss.call("take_damage", 10000.0)
 			assert_bool(visual.get_node("EnergyShield").visible).is_true()
 		elif actor == "NexusOverseerBoss2D":
 			assert_bool(visual.get_node("OrbitalRing").visible).is_true()

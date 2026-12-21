@@ -16,6 +16,8 @@ var _lasers: Array[CyberLaserGrid2D] = []
 ## Saved process modes during recovery: array of {"node": Node, "mode": int}.
 var _recovery_modes: Array = []
 var _terminal: PalaceObjective
+## True once the sector 6 terminal override has been accepted (it is hidden afterwards).
+var _breach_terminal_overridden := false
 var _exit_trigger: PalaceObjective
 var _dialogue: CyberDialogueBubble
 var _accepted_sound: AudioStreamPlayer
@@ -256,6 +258,15 @@ func update_mission() -> void:
 			commit_objective(id)
 	if not _boss_spawned and not progress.has("bastion_praetor_phase:3") and player.global_position.x >= 20400.0 and progress.has("elevator_shaft_scaled"):
 		spawn_bastion_praetor_boss()
+
+	# The sector 6 console accepts the override once the boss has fallen; success hides it for good.
+	if progress.has("bastion_praetor_phase:3") and not progress.has("citadel_blast_doors_breached"):
+		if not _breach_terminal_overridden and player.global_position.distance_to(_terminal.global_position) <= 90.0 \
+				and accept_terminal(_terminal, "citadel_blast_doors_breached", commit_objective):
+			_breach_terminal_overridden = true
+			_terminal.visible = false
+			if _accepted_sound != null:
+				_accepted_sound.play()
 	if not progress.has("extract") and can_extract() and _exit_trigger != null \
 			and player.global_position.distance_to(_exit_trigger.global_position) <= 120.0:
 		commit_objective("extract")

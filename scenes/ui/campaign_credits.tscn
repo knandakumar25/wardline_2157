@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/CampaignCredits.cs" id="1_credits"]
+[ext_resource type="Script" path="res://scripts/ui/campaign_credits.gd" id="1_credits"]
 
 [node name="CampaignCredits" type="Control"]
 layout_mode = 3

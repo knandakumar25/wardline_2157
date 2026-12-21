@@ -2,22 +2,13 @@
 
 The NUnit project `tests/AxiomForce.Tests` tested the C# game classes, so it was removed with them. The old files are in git history (any commit before the conversion commit). This page says what became of each test class, and what is **not** covered any more. Read the last section first.
 
-## Not ported (no equivalent test exists yet)
+## Not ported
 
-These NUnit cases were deleted without a GdUnit4 port. Where an older GdUnit4 suite covers the same area it is named, but it was **not** checked line by line.
+Nothing that tests game behaviour is left. Two differences remain:
 
-| NUnit class | What is missing | Why |
-|---|---|---|
-| `KyotoCityTests` (28 cases) | 17 of 28 cases: the per-city `TestCaseSource` rows were folded into loops, so the count differs; the "geography is compact and every district populated" test was dropped | record `with`, JSON of `WorldSave` |
-| `WorldTests` (9) | arrival positions, generation stability, streaming soak, save-version and finale-return tests (5 of 9) | record `with`, JSON, C# exceptions |
-| `SideMissionsTests` (9) | all 9 | local functions and dictionary initialisers the translator cannot read |
-| `SaveStoreTests` (5) | `OutagesAreReportedNotHidden` | needs C# exceptions |
-| `LocaleCatalogTests`, `ArtRegenerationSpecTests`, `ExpansionArtTests`, `LaterCampaignMediaTests` | art specs (7 cases) | file and image checks; `tools/assets/audit_images.py` covers sizes |
-| `ControllerGlyphCatalogTests` | the one `null` USB id case | GDScript has no null string |
-
-## Ported by hand or by `nunit2gd.py` in the second pass (2026-12-20)
-
-`ActTransition` (3), `CampaignSettlement` (4), `ControllerGlyphCatalog` (48), `InputPromptFamily` (15), `KyotoSave` (4), `LocaleCatalog` (14), `SideMissionsSave` (4), `WorldExpansion` phases 1 to 4 (12, 9, 16, 8), `SaveStore` (4), `KyotoCity` (11 functions), `World` (4). Some outcomes differ on purpose: GDScript has no null strings or nullable ints, so "null" became `""` or `0` in the assertions.
+- `ControllerGlyphCatalogTests` had one case that passed a `null` USB id. `parse_id` takes a `String` in GDScript, which cannot be null, so that case has no equivalent.
+- Tests that relied on C# exceptions (an offline store throwing, saving over a newer world version) now check the empty result, the error text or the failed outcome instead, because GDScript has no exceptions.
+- Concurrency tests (`Task.WhenAll`) now simulate the race by committing in the middle of a plan, because the stores are synchronous.
 
 ## Dropped on purpose
 
@@ -39,6 +30,10 @@ Made with `tools/convert/nunit2gd.py`, then fixed by hand where the translator c
 | the eleven `*IntroTests` and `*AftermathTests` classes (they checked duration, scene file, cue file and the catalog row) | `test_later_cutscene_contracts.gd`, one table-driven suite |
 | `MusicGainTests` (literal check only) | `test_music_gain_literals.gd` |
 
+## Third pass (2026-12-20)
+
+Hand-ported the remaining cases: `SideMissions` (9), the Kyoto-only tests of `KyotoCity` (17), the rest of `World` and `WorldStorage` (7), `SaveStore` outage test, and the art and media guards (`ArtRegenerationSpec` 3, `ExpansionArt` 2, `LaterCampaignMedia` 2) in `test_art_and_media_specs_ported.gd`. `tests/ported/` now holds 30 suites with 390 cases, all passing headless.
+
 ## Follow-up
 
-Port the "not ported" rows above. The translator (`nunit2gd.py`) needs the C# game sources to learn class names, so run it against a checkout of the last commit that still has them (`git worktree add <dir> 0b10447d`, copy `tools/convert/` and `tests/support/` in), then copy the generated file here and fix by hand. Added this pass: dictionary initialisers, LINQ helpers (`nu_first`, `nu_count_where`, `nu_select_many`, `nu_distinct`), enum and constant name maps.
+None for the NUnit port. A headless pass is not the same as playing the game.

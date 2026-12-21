@@ -1,7 +1,6 @@
 ## The game-side save layer: the in-memory store's commit rules match the server's, and a slot
 ## transaction recomputes on a revision conflict instead of losing a write. Ported by hand from the NUnit
 ## `SaveStoreTests` (its named constructor arguments and `Task.WhenAll` have no direct translation).
-## Not ported: `OutagesAreReportedNotHidden`, which relies on C# exceptions that GDScript does not have.
 extends "res://tests/support/nunit_suite.gd"
 
 const CO := SaveStore.CommitOutcome
@@ -86,3 +85,12 @@ func test_new_campaign_progression_starts_from_the_account() -> void:
 	_store.commit(_slot, commit)
 	nu_equal(CampaignProgressionState.from_snapshot(_store.get_slot(_slot)).global_sparks_bank, 10)
 	AccountDocs.clear()
+
+
+## An outage fails reads with a player-safe message and commits with a Failed outcome (GDScript has no
+## exceptions, so the store returns an empty result and records `last_error`).
+func test_outages_are_reported_not_hidden() -> void:
+	_store.offline = true
+	nu_empty(_store.list_slots())
+	nu_not_empty(_store.last_error)
+	nu_equal(SlotTransaction.run(_store, _slot, func(s): return _commit(s.slot.revision)).outcome, CO.FAILED)

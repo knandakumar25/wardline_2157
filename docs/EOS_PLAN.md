@@ -29,6 +29,8 @@ Status (2026-12-21): **wired up in GDScript; nothing has been tried against Epic
    Do **not** type these into Project Settings > `eosg/credentials`: `project.godot` is committed to a public repository. The client secret ships inside the exported game, so the client policy above matters.
 3. Run the game in a window and watch the output for `EOS:` and `HAuth` lines.
 
+Achievement icons (locked and unlocked, 512x512) are in `store/eos_achievements/`, named by achievement ID; redraw with `python tools/art/make_eos_icons.py`.
+
 ## Notes
 
 - Android: the plugin requires **Use Gradle Build** in the Android export preset and a minimum SDK it states in the export dialog. EOS sends a device identifier to Epic, so declare it in the Play Store data safety form.

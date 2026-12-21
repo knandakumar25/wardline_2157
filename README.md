@@ -53,3 +53,5 @@ Opt-in and only on the owner's instruction. Windows is the only export target (t
 The game has not been signed off. See [docs/OPEN_ITEMS.md](docs/OPEN_ITEMS.md).
 
 The open world also has Rio de Janeiro, Reykjavik, Sydney and the Xelthara Mothership, reached from the Skyport once Mission 12 is cleared. They are untested by hand. See [docs/OPEN_WORLD_EXPANSION.md](docs/OPEN_WORLD_EXPANSION.md).
+
+Achievement icons for the Epic portal: `store/eos_achievements/` (`python tools/art/make_eos_icons.py`).

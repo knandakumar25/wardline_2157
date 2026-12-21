@@ -4,22 +4,20 @@ The NUnit project `tests/AxiomForce.Tests` tested the C# game classes, so it was
 
 ## Not ported (no equivalent test exists yet)
 
-These NUnit classes were deleted without a GdUnit4 port. Where an older GdUnit4 suite covers the same area, it is named, but it was **not** checked line by line against the NUnit cases, so treat the count as the upper bound of what was lost.
+These NUnit cases were deleted without a GdUnit4 port. Where an older GdUnit4 suite covers the same area it is named, but it was **not** checked line by line.
 
-| NUnit class | Cases | Closest surviving GdUnit4 suite |
+| NUnit class | What is missing | Why |
 |---|---|---|
-| `ControllerGlyphCatalogTests` | 49 | `test_controller_glyphs.gd` (10) |
-| `KyotoCityTests` | 28 | `test_kyoto_city.gd` (4) |
-| `WorldExpansionTests` (phase 1) | 18 | `test_world_expansion_phase1.gd` (3) |
-| `WorldExpansionPhase2/3/4Tests` | 9 / 16 / 8 | `test_world_expansion_phase2/3/4.gd` (3 each) |
-| `LocaleCatalogTests` | 14 | `test_written_localization.gd` (different scope) |
-| `InputPromptFamilyTests` | 15 | `test_input_prompts.gd` (25) |
-| `WorldTests` | 9 | `test_neo_kyoto_world.gd` (2) |
-| `SideMissionsTests`, `SideMissionsSaveTests` | 9, 4 | none found |
-| `KyotoSaveTests`, `SaveStoreTests`, `CampaignSettlementTests` | 4, 5, 4 | `test_local_save_store.gd`, `test_campaign_results_save.gd`, `test_world_save.gd` |
-| `ActTransitionTests` | 3 | none found |
-| `ArtRegenerationSpecTests`, `ExpansionArtTests`, `LaterCampaignMediaTests` | 3, 2, 2 | none (image-size and file checks; `tools/assets/audit_images.py` does the size check) |
-| `MusicGainTests`, `VoiceGainTests` | 2, 2 | `test_gain_tables.gd`; the mission-music literal check is `tests/ported/test_music_gain_literals.gd` |
+| `KyotoCityTests` (28 cases) | 17 of 28 cases: the per-city `TestCaseSource` rows were folded into loops, so the count differs; the "geography is compact and every district populated" test was dropped | record `with`, JSON of `WorldSave` |
+| `WorldTests` (9) | arrival positions, generation stability, streaming soak, save-version and finale-return tests (5 of 9) | record `with`, JSON, C# exceptions |
+| `SideMissionsTests` (9) | all 9 | local functions and dictionary initialisers the translator cannot read |
+| `SaveStoreTests` (5) | `OutagesAreReportedNotHidden` | needs C# exceptions |
+| `LocaleCatalogTests`, `ArtRegenerationSpecTests`, `ExpansionArtTests`, `LaterCampaignMediaTests` | art specs (7 cases) | file and image checks; `tools/assets/audit_images.py` covers sizes |
+| `ControllerGlyphCatalogTests` | the one `null` USB id case | GDScript has no null string |
+
+## Ported by hand or by `nunit2gd.py` in the second pass (2026-12-20)
+
+`ActTransition` (3), `CampaignSettlement` (4), `ControllerGlyphCatalog` (48), `InputPromptFamily` (15), `KyotoSave` (4), `LocaleCatalog` (14), `SideMissionsSave` (4), `WorldExpansion` phases 1 to 4 (12, 9, 16, 8), `SaveStore` (4), `KyotoCity` (11 functions), `World` (4). Some outcomes differ on purpose: GDScript has no null strings or nullable ints, so "null" became `""` or `0` in the assertions.
 
 ## Dropped on purpose
 
@@ -43,4 +41,4 @@ Made with `tools/convert/nunit2gd.py`, then fixed by hand where the translator c
 
 ## Follow-up
 
-Port the "not ported" rows above, starting with the largest (`ControllerGlyphCatalogTests`, `KyotoCityTests`, the world-expansion phases). The translator (`nunit2gd.py`) needs the C# game sources to learn class names, so run it against a checkout of the last commit that still has them (`git worktree add` an older commit), then copy the generated file in.
+Port the "not ported" rows above. The translator (`nunit2gd.py`) needs the C# game sources to learn class names, so run it against a checkout of the last commit that still has them (`git worktree add <dir> 0b10447d`, copy `tools/convert/` and `tests/support/` in), then copy the generated file here and fix by hand. Added this pass: dictionary initialisers, LINQ helpers (`nu_first`, `nu_count_where`, `nu_select_many`, `nu_distinct`), enum and constant name maps.

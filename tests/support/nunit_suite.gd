@@ -92,7 +92,7 @@ func nu_not_null(actual: Variant, message: String = "") -> void:
 
 ## NUnit `Is.Empty` (empty string, array or dictionary).
 func nu_empty(actual: Variant, message: String = "") -> void:
-	if actual == null or actual.size() != 0:
+	if actual == null or _length(actual) != 0:
 		_fail("Expected empty but was %s" % str(actual), message)
 	else:
 		assert_bool(true).is_true()
@@ -100,7 +100,7 @@ func nu_empty(actual: Variant, message: String = "") -> void:
 
 ## NUnit `Is.Not.Empty`.
 func nu_not_empty(actual: Variant, message: String = "") -> void:
-	if actual == null or actual.size() == 0:
+	if actual == null or _length(actual) == 0:
 		_fail("Expected not empty", message)
 	else:
 		assert_bool(true).is_true()
@@ -255,3 +255,73 @@ func nu_all_equal(actual: Variant, expected: Variant, message: String = "") -> v
 			_fail("Expected every entry to equal %s but found %s" % [str(expected), str(entry)], message)
 			return
 	assert_bool(true).is_true()
+
+
+## Builds a Dictionary from alternating keys and values; stands in for a C# collection initializer
+## `new Dictionary<K, V> { ["a"] = 1 }`.
+func nu_dict(a: Variant = null, b: Variant = null, c: Variant = null, d: Variant = null, e: Variant = null,
+		f: Variant = null, g: Variant = null, h: Variant = null) -> Dictionary:
+	var items := [a, b, c, d, e, f, g, h]
+	var out := {}
+	var i := 0
+	while i + 1 < items.size() and items[i] != null:
+		out[items[i]] = items[i + 1]
+		i += 2
+	return out
+
+
+## LINQ `First(predicate)`: the first element matching [param pred], or null when none (a test then fails on use).
+func nu_first(items: Array, pred: Callable = Callable()) -> Variant:
+	for item in items:
+		if pred.is_null() or pred.call(item):
+			return item
+	return null
+
+
+## LINQ `FirstOrDefault(predicate)`.
+func nu_first_or_null(items: Array, pred: Callable = Callable()) -> Variant:
+	return nu_first(items, pred)
+
+
+## LINQ `Last()`.
+func nu_last(items: Array) -> Variant:
+	return items.back() if not items.is_empty() else null
+
+
+## LINQ `Count(predicate)`.
+func nu_count_where(items: Array, pred: Callable) -> int:
+	var n := 0
+	for item in items:
+		if pred.call(item):
+			n += 1
+	return n
+
+
+## LINQ `Distinct()`, keeping first-seen order.
+func nu_distinct(items: Array) -> Array:
+	var out := []
+	for item in items:
+		if not out.has(item):
+			out.append(item)
+	return out
+
+
+## Length of a String, Array or Dictionary (the three shapes NUnit's `Is.Empty` accepts here).
+func _length(value: Variant) -> int:
+	return value.length() if value is String else value.size()
+
+
+## A fresh random GUID string (8-4-4-4-12 hex digits); stands in for C# `Guid.NewGuid()`.
+func nu_guid() -> String:
+	var h := ""
+	for i in range(32):
+		h += "0123456789abcdef"[randi() % 16]
+	return "%s-%s-%s-%s-%s" % [h.substr(0, 8), h.substr(8, 4), h.substr(12, 4), h.substr(16, 4), h.substr(20, 12)]
+
+
+## LINQ `SelectMany`: concatenates the lists [param f] returns for each item.
+func nu_select_many(items: Array, f: Callable) -> Array:
+	var out := []
+	for item in items:
+		out.append_array(f.call(item))
+	return out

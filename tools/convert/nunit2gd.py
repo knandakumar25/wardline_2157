@@ -135,6 +135,50 @@ def convert_constraint(actual: str, constraint: str, message: str | None) -> str
     return None
 
 
+def find_close_brace(text: str, open_index: int) -> int:
+    """Index of the `}` closing the `{` at [param open_index]; strings are skipped."""
+    depth, i, n = 0, open_index, len(text)
+    while i < n:
+        c = text[i]
+        if c == '"':
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == '"':
+                    break
+                j += 1
+            i = j + 1
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    raise ValueError("unbalanced brace")
+
+
+def convert_dict_initializers(src: str) -> str:
+    """`new Dictionary<K,V> { ["a"] = 1 }` and `new() { ["a"] = 1 }` become `NuDict("a", 1)`."""
+    pattern = re.compile(r"new\s*(?:Dictionary<[^>{]*(?:<[^>]*>)?[^>{]*>)?\s*(?:\(\))?\s*\{\s*\[")
+    while True:
+        m = pattern.search(src)
+        if not m:
+            return src
+        open_index = src.index("{", m.start())
+        close = find_close_brace(src, open_index)
+        parts = []
+        for entry in split_args(src[open_index + 1 : close]):
+            km = re.match(r"^\[(.+?)\]\s*=\s*(.+)$", entry.strip(), re.S)
+            if not km:
+                raise ValueError("unsupported initializer entry: " + entry)
+            parts += [km.group(1), km.group(2)]
+        src = src[: m.start()] + "NuDict(" + ", ".join(parts) + ")" + src[close + 1 :]
+
+
 def convert_asserts(src: str) -> tuple[str, int]:
     """Rewrites every Assert.That statement; returns the new text and the number left unconverted."""
     out, pos, left = [], 0, 0
@@ -215,6 +259,98 @@ def case_literal(args: str) -> str:
     return m.group(1).strip() if m else "[]"
 
 
+ENUM_HOMES = {
+    "PromptControllerFamily": "PromptTypes.ControllerFamily", "DistrictEra": "DistrictState.DistrictEra",
+    "FactionTier": "DistrictState.FactionTier", "QuestCategory": "QuestModels.QuestCategory",
+    "TransactionStatus": "WorldTransactionService.TransactionStatus",
+}
+
+
+def fix_names(text: str) -> str:
+    """Rewrites C# enum and constant-class names to where the GDScript twins keep them."""
+    for old, new in ENUM_HOMES.items():
+        text = re.sub(rf"\b{old}\.([a-z0-9_]+)", lambda m, new=new: f"{new}.{m.group(1).upper().replace('PLAY_STATION', 'PLAYSTATION')}", text)
+        text = re.sub(rf"(?<![\w.]){old}\b(?!\.)", new, text)
+    text = re.sub(r"\bWorldStorage\.load\(", "WorldStorage.load_record(", text)
+    text = re.sub(r"\bWorldStorage\.save\(", "WorldStorage.save_record(", text)
+    text = re.sub(r"\b(\w+City|WorldCatalog)\.definition\b(?!\()", r"\1.definition()", text)
+    text = text.replace("str(Guid.new_guid())", "nu_guid()")
+    text = re.sub(r"\b(module|gadget)_slot(\d)", r"\1_slot_\2", text)
+    text = re.sub(r"\bWorldContentCatalog\.starter_bike(?!\()", "WorldContentCatalog.starter_bike()", text)
+    text = text.replace("InputPromptService.detect_family", "InputPromptLabels.detect_family").replace("InputPromptService.button_label", "InputPromptLabels.button_label")
+    text = re.sub(r"(complete_operation\([^()\n]*str\(randi\(\)\)), _store\)", r'\1, "", _store)', text)
+    text = re.sub(r"^(\s*)var\((\w+), (\w+)\) = (.+)$", r'\1var _pair = \4\n\1var \2 = _pair["home"]\n\1var \3 = _pair["records"]', text, flags=re.M)
+    text = re.sub(r"\bFactionId\.([A-Z_]+)", r"DistrictState.FACTION_\1", text)
+    text = re.sub(r"\bHqAmenities\.([A-Z_]+)", r"DistrictState.HQ_\1", text)
+    return text
+
+
+CATALOG_ACCESSORS = {
+    "WorldContentCatalog": ["vehicles", "interiors", "residents", "pockets", "quests", "challenges", "side_operations"],
+    "EndgameContentCatalog": ["modifiers", "reconstruction_tasks", "remnant_incidents", "archive_simulations"],
+}
+LINQ_HELPERS = {"first": "nu_first", "first_or_default": "nu_first_or_null", "count": "nu_count_where",
+                "distinct": "nu_distinct", "last": "nu_last", "single": "nu_first", "to_list": None, "to_array": None}
+
+
+def receiver_start(text: str, end: int) -> int:
+    """Index where the dotted receiver expression that ends at [param end] begins."""
+    i = end
+    while i > 0:
+        c = text[i - 1]
+        if c in ")]":
+            close, opener = c, "(" if c == ")" else "["
+            depth = 0
+            while i > 0:
+                i -= 1
+                if text[i] == close:
+                    depth += 1
+                elif text[i] == opener:
+                    depth -= 1
+                    if depth == 0:
+                        break
+        elif c.isalnum() or c in "_.":
+            i -= 1
+        else:
+            break
+    return i
+
+
+def fix_linq(text: str) -> str:
+    """Catalog accessors get `()`; `.first(f)`, `.count(f)`, `.distinct()` etc. become nu_* helper calls."""
+    for cls, names in CATALOG_ACCESSORS.items():
+        for n in names:
+            text = re.sub(rf"\b{cls}\.{n}\b(?!\()", f"{cls}.{n}()", text)
+    text = re.sub(r"\.(to_list|to_array)\(\)", "", text)
+    pattern = re.compile(r"\.(first_or_default|first|last|single|count|distinct)\(")
+    pos = 0
+    while True:
+        m = pattern.search(text, pos)
+        if not m:
+            return text
+        open_i = m.end() - 1
+        depth, j = 0, open_i
+        while j < len(text):
+            if text[j] == "(":
+                depth += 1
+            elif text[j] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        args = text[open_i + 1 : j].strip()
+        name = m.group(1)
+        if name == "count" and not args:
+            pos = m.end()
+            continue
+        start = receiver_start(text, m.start())
+        recv = text[start : m.start()]
+        helper = LINQ_HELPERS[name]
+        call = f"{helper}({recv}" + (f", {args}" if args else "") + ")"
+        text = text[:start] + call + text[j + 1 :]
+        pos = start + 1
+
+
 def gd_property_methods() -> set:
     """C# property names whose GDScript twin is a zero-argument method (and never a variable).
 
@@ -249,12 +385,17 @@ def translate(path: Path) -> tuple[str, int, int]:
     src = re.sub(r"(?<=[\w)\]])!(?=[.\[;,)\s])", "", src)
     src = re.sub(r"\b_\s*=>", "__x =>", src)
     src = re.sub(r"\b(\w+?)Async\(", r"\1(", src)
+    src = convert_dict_initializers(src)
     src, left = convert_asserts(src)
     src, cases, sources = preprocess(src)
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp) / path.name
         p.write_text(src, encoding="utf-8")
         text, todos = cs2gd.convert(p, gd_property_methods())
+    text = fix_linq(fix_names(text))
+    text = re.sub(r"\bChallengeType\.race\b", "WorldContentModels.ChallengeType.RACE", text)
+    text = re.sub(r"\bChallengeType\.operative_puzzle\b", "WorldContentModels.ChallengeType.OPERATIVE_PUZZLE", text)
+    text = re.sub(r"\bChallengeType\.discovery_trail\b", "WorldContentModels.ChallengeType.DISCOVERY_TRAIL", text)
     # Ledger tables are static in C# and instance members in GDScript.
     text = re.sub(r"\b(\w+Progress)\.(objectives|formations)\b", r"\1.new().\2", text)
     # LevelCatalog rows are dictionaries in GDScript; LINQ/List `Count` is `size()`.

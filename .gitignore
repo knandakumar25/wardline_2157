@@ -51,6 +51,9 @@ shared/**/obj/
 reports/
 
 # Android build template (regenerate from Project > Install Android Build Template) and signing keys
-android/
+/android/
 *.keystore
 *.jks
+
+# Epic Online Services ids and client secret (see docs/EOS_PLAN.md)
+eos_config.cfg

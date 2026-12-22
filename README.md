@@ -52,6 +52,8 @@ Opt-in and only on the owner's instruction. Windows is the only export target (t
 
 https://wardline-2157-web.vercel.app. Its code is in the sibling folder `../wardline_2157_web` (private repo), not in this one.
 
+The site also has an FAQ, a support form and a chatbot backed by AWS. The AWS stack is deployed; the support form works, and the chatbot is blocked until AWS enables its model for the account (see `aws/README.md` in the website repository).
+
 ## Status
 
 The game has not been signed off. See [docs/OPEN_ITEMS.md](docs/OPEN_ITEMS.md).

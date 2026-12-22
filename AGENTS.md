@@ -18,6 +18,10 @@ Skills are in your agent's user folder (`~/.claude/skills`, `~/.agents/skills`, 
 
 Whenever a question or task is about Android (including advice and questions with no edit), first read the matching skills from [android/skills](https://github.com/android/skills) and their `references/`, then answer. They are installed by skill name in `~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills` and `~/.gemini/antigravity-cli/skills`; each has an `INSTALLED_FROM.txt`. If a needed skill cannot be read, say so. Some include scripts: running one that contacts an outside service (for example `play-policy-insights` reading Google Play) needs the owner's approval.
 
+## AWS questions (always)
+
+Whenever a question or task is about AWS (including advice and questions with no edit), first read the matching skills and their `references/`, then answer. They come from [aws/agent-toolkit-for-aws](https://github.com/aws/agent-toolkit-for-aws) and [aws/tools-for-devops-agent](https://github.com/aws/tools-for-devops-agent), installed by skill name in `~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills` and `~/.gemini/antigravity-cli/skills`; each has an `INSTALLED_FROM.txt`. Start with core skills such as `aws-serverless`, `aws-iam` and `signing-in-to-aws` as they apply. If a needed skill cannot be read, say so. Skills never authorize creating, changing or deleting cloud resources, spending money, installing hooks or MCP servers, or running downloaded scripts without the owner's approval.
+
 ## Hard rules
 
 - **No Git commit or push** unless the owner asks for it for the current changes. Never force-push.

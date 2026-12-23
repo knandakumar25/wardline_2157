@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Covers the Voice bus that level-matched speech plays on (see scripts/managers/VoiceGain.cs).
+## Covers the Voice bus that level-matched speech plays on (see scripts/managers/voice_gain.gd).
 
 
 func test_voice_bus_exists_and_sends_into_sfx() -> void:

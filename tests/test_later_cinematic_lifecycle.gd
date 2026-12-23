@@ -8,12 +8,12 @@ const PREFIXES := ["CyberGrave", "FoundryForge", "StratosDocks", "SpireOuterHull
 
 func _overlay(name: String, missing_art := false) -> Node:
 	## Disable automatic navigation and speech to test lifecycle without changing campaigns or waiting for recordings.
-	var overlay: Node = load("res://scripts/ui/%s.cs" % name).new()
-	overlay.set("SpeechPath", "")
+	var overlay: Node = load("res://scripts/ui/%s.gd" % name.to_snake_case()).new()
+	overlay.set("speech_path", "")
 	if name.ends_with("Intro"):
-		overlay.set("EnterMissionOnFinish", false)
+		overlay.set("enter_mission_on_finish", false)
 	if missing_art:
-		overlay.set("ArtPath", "res://missing-essential-art/")
+		overlay.set("art_path", "res://missing-essential-art/")
 	return overlay
 
 
@@ -22,13 +22,13 @@ func test_every_later_overlay_consumes_keyboard_pad_pointer_and_touch_skip() -> 
 	for prefix in PREFIXES:
 		for suffix in ["Intro", "Aftermath"]:
 			# Without art the overlay skips itself; that path is covered by the missing-art tests.
-			var stage: String = "res://scripts/ui/%s%s.cs" % [prefix, "Stage" if suffix == "Intro" else "AftermathStage"]
+			var stage: String = "res://scripts/ui/%s.gd" % ("%s%s" % [prefix, "Stage" if suffix == "Intro" else "AftermathStage"]).to_snake_case()
 			if not ART.available(stage, self):
 				continue
 			for route in ["escape", "space", "enter", "start", "a", "b", "mouse", "touch"]:
 				var overlay := _overlay(prefix + suffix)
 				var count := [0]
-				overlay.connect("Finished", func(): count[0] += 1)
+				overlay.connect("finished", func(): count[0] += 1)
 				add_child(overlay)
 				overlay.set_process(false)
 				var event: InputEvent
@@ -60,10 +60,10 @@ func test_every_later_overlay_consumes_keyboard_pad_pointer_and_touch_skip() -> 
 						touch.position = button.get_global_rect().get_center()
 						event = touch
 				Input.action_press("attack")
-				overlay.call("_Input", event)
-				assert_bool(overlay.get("HasFinished")).is_true()
+				overlay.call("_input", event)
+				assert_bool(overlay.get("has_finished")).is_true()
 				assert_bool(Input.is_action_pressed("attack")).is_false()
-				overlay.call("Finish")
+				overlay.call("finish")
 				await get_tree().process_frame
 				await get_tree().process_frame
 				assert_int(count[0]).is_equal(1)
@@ -77,7 +77,7 @@ func test_missing_essential_art_falls_back_and_independent_removal_delivers_once
 			for missing_art in [false, true]:
 				var overlay := _overlay(prefix + suffix, missing_art)
 				var count := [0]
-				overlay.connect("Finished", func(): count[0] += 1)
+				overlay.connect("finished", func(): count[0] += 1)
 				add_child(overlay)
 				if not missing_art:
 					overlay.queue_free()
@@ -91,12 +91,12 @@ func test_visual_sampling_does_not_restart_natural_speech_playback() -> void:
 	## Real mounted audio remains at its current time when visuals sample; explicit playback scrubbing moves it.
 	for name in ["SpireOuterHullIntro", "CyberNexusAftermath"]:
 		# Without art the overlay skips itself; that path is covered by the missing-art tests.
-		var stage: String = "res://scripts/ui/%s.cs" % name.replace("Intro", "Stage").replace("Aftermath", "AftermathStage")
+		var stage: String = "res://scripts/ui/%s.gd" % name.replace("Intro", "Stage").replace("Aftermath", "AftermathStage").to_snake_case()
 		if not ART.available(stage, self):
 			continue
-		var overlay: Node = load("res://scripts/ui/%s.cs" % name).new()
+		var overlay: Node = load("res://scripts/ui/%s.gd" % name.to_snake_case()).new()
 		if name.ends_with("Intro"):
-			overlay.set("EnterMissionOnFinish", false)
+			overlay.set("enter_mission_on_finish", false)
 		add_child(overlay)
 		overlay.set_process(false)
 		var speech: AudioStreamPlayer
@@ -105,10 +105,10 @@ func test_visual_sampling_does_not_restart_natural_speech_playback() -> void:
 				speech = child
 		assert_that(speech).is_not_null()
 		assert_bool(speech.playing).is_true()
-		overlay.call("Seek", 40.0)
+		overlay.call("seek", 40.0)
 		await get_tree().create_timer(0.05).timeout
 		assert_float(speech.get_playback_position()).is_less(2.0)
-		overlay.call("SeekPlayback", 40.0)
+		overlay.call("seek_playback", 40.0)
 		await get_tree().create_timer(0.05).timeout
 		assert_float(speech.get_playback_position()).is_greater(39.0)
 		overlay.free()

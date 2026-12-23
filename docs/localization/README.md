@@ -33,14 +33,7 @@ importer, tests or normal build. No runtime model, credentials or translation
 service are required. Shared word/proper-name/control exceptions are explicit in
 exemptions.json; meaningful English prose is not blanket-exempted.
 
-To rescan C# display syntax without rewriting code:
-
-```powershell
-dotnet run --project tests/LocalizationSyntax -- . docs/localization/reachable_sources.json docs/localization/syntax_inventory.json
-```
-
-Run build_assets and the gate after scanning. The --apply scanner option mutates
-bindings and requires deliberate diff review and full project verification.
+The C# syntax inventory tool was removed on 2026-12-21; the inventory JSON is kept as a record.
 
 Bindings retain canonical display names, semantic category keys and nested damage
 templates; arbitrary user/API data remains literal. Locale changes retain active

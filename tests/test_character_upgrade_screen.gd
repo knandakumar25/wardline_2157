@@ -95,7 +95,7 @@ func test_upgrade_screen_bind_all_operatives() -> void:
 	]
 
 	for op in operatives:
-		instance.call("OpenForOperative", op)
+		instance.call("open_for_operative", op)
 		var op_lbl = instance.get_node_or_null("MainVBox/TopCard/VBox/OperativeName") as Label
 		assert_that(op_lbl.text).contains(op.to_upper())
 

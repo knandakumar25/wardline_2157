@@ -7,28 +7,28 @@ const ATLAS := "res://assets/characters/rendered/vanguard_atlas.png"
 
 
 func test_campaign_sentry_uses_spritecook_without_changing_hurtbox() -> void:
-	var sentry = auto_free(load("res://scripts/actors/PalaceSentry.cs").new())
-	sentry.call("_Ready")
+	var sentry = auto_free(load("res://scripts/actors/palace_sentry.gd").new())
+	sentry.call("_ready")
 	_assert_spritecook_body(sentry)
 	assert_int(sentry.collision_layer).is_equal(2)
 	assert_int(sentry.collision_mask).is_equal(0)
 	var collisions: Array = sentry.get_children().filter(func(node: Node) -> bool: return node is CollisionShape2D)
 	assert_int(collisions.size()).is_equal(1)
 	assert_float(collisions[0].shape.radius).is_equal(34.0)
-	assert_float(sentry.get("CurrentHealth")).is_equal(70.0)
+	assert_float(sentry.get("current_health")).is_equal(70.0)
 
 
 func test_open_world_hostile_uses_spritecook_with_feet_on_ground_ring() -> void:
-	var hostile = auto_free(load("res://scripts/world/WorldHostile.cs").new())
-	hostile.call("_Ready")
+	var hostile = auto_free(load("res://scripts/world/world_hostile.gd").new())
+	hostile.call("_ready")
 	_assert_spritecook_body(hostile)
 	var body: AnimatedSprite2D = hostile.get_node("SpriteCookBody")
 	# The existing cell baseline is y=224, relative to a centred 256-pixel cell.
 	var feet_y := (224.0 - 128.0 + body.offset.y) * body.scale.y + body.position.y
 	assert_float(feet_y).is_equal_approx(0.0, 0.001)
-	assert_float(hostile.get("Health")).is_equal(60.0)
-	assert_int(hostile.call("RobotDirection", 0.0, 1.0)).is_equal(8)
-	assert_int(hostile.call("RobotDirection", 1.0, 0.0)).is_equal(6)
+	assert_float(hostile.get("health")).is_equal(60.0)
+	assert_int(hostile.call("robot_direction", 0.0, 1.0)).is_equal(8)
+	assert_int(hostile.call("robot_direction", 1.0, 0.0)).is_equal(6)
 
 
 func _assert_spritecook_body(actor: Node) -> void:

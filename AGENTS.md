@@ -1,6 +1,6 @@
 # Wardline 2157 (game)
 
-A 2D cyber-action platformer in Godot (C# and GDScript). Project facts are in `docs/agents/`; open work is in `docs/OPEN_ITEMS.md`.
+A 2D cyber-action platformer in Godot (GDScript only). Project facts are in `docs/agents/`; open work is in `docs/OPEN_ITEMS.md`.
 
 ## Skills (mandatory before every edit)
 
@@ -13,6 +13,18 @@ Read and apply the relevant installed skills before editing anything, including 
 5. Also apply the relevant `ECC` (`affaan-m/ECC`) skills on every task, for example `blueprint`, `tdd-workflow`, `verification-loop`, `coding-standards`. These skills do not override this file or authorize commits, pushes or exports. Details are in `docs/agents/workspace.md`.
 
 Skills are in your agent's user folder (`~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills`, `~/.gemini/antigravity-cli/skills`, `~/.kiro/skills`) or its plugins. If a required skill cannot be read, say so before continuing. Skills never authorize commits, pushes, exports or paid generation.
+
+## Android questions (always)
+
+Whenever a question or task is about Android (including advice and questions with no edit), first read the matching skills from [android/skills](https://github.com/android/skills) and their `references/`, then answer. They are installed by skill name in `~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills` and `~/.gemini/antigravity-cli/skills`; each has an `INSTALLED_FROM.txt`. If a needed skill cannot be read, say so. Some include scripts: running one that contacts an outside service (for example `play-policy-insights` reading Google Play) needs the owner's approval.
+
+## AWS questions (always)
+
+Whenever a question or task is about AWS (including advice and questions with no edit), first read the matching skills and their `references/`, then answer. They come from [aws/agent-toolkit-for-aws](https://github.com/aws/agent-toolkit-for-aws) and [aws/tools-for-devops-agent](https://github.com/aws/tools-for-devops-agent), installed by skill name in `~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills` and `~/.gemini/antigravity-cli/skills`; each has an `INSTALLED_FROM.txt`. Start with core skills such as `aws-serverless`, `aws-iam` and `signing-in-to-aws` as they apply. If a needed skill cannot be read, say so. Skills never authorize creating, changing or deleting cloud resources, spending money, installing hooks or MCP servers, or running downloaded scripts without the owner's approval.
+
+## Google questions (always)
+
+Whenever a question or task is about Google (Google Cloud, Gemini, Firebase, Google Ads, Analytics, Sign in with Google and other Google developer products), including advice and questions with no edit, first read the matching skills and their `references/`, then answer. Read them before making any change related to Google. They come from [google/skills](https://github.com/google/skills), installed by skill name in `~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills` and `~/.gemini/antigravity-cli/skills`; each has an `INSTALLED_FROM.txt`. Use `finding-google-skills` when unsure which applies. If a needed skill cannot be read, say so. Skills never authorize creating, changing or deleting cloud resources, spending money, installing hooks or MCP servers, or running downloaded scripts without the owner's approval.
 
 ## Hard rules
 

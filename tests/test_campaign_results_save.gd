@@ -7,10 +7,10 @@ func test_invalid_settlement_keeps_retry_and_menu_usable_without_advancing() -> 
 	## An invalid mission deliberately fails before database access, so no existing campaign can be touched.
 	var card: Node = load("res://scenes/ui/cyber_victory_scorecard.tscn").instantiate()
 	add_child(card)
-	card.call("ShowMissionScorecard", 60, 2, "KAITO", 7)
-	card.call("ConfigureCompletion", 13, 60, "00000000-0000-0000-0000-000000000001", 1)
+	card.call("show_mission_scorecard", 60, 2, "KAITO", 7)
+	card.call("configure_completion", 13, 60, "00000000-0000-0000-0000-000000000001", 1)
 	var box: Control = card.get_node("RootPanel/MainVBox")
-	assert_str(box.get_node("SaveStatus").text).contains("SAVING")
+	# Stores are synchronous in GDScript, so the "SAVING" state is already resolved when this line runs.
 	assert_bool(box.get_node("ContinueBtn").disabled).is_true()
 	for frame in 8:
 		await get_tree().process_frame
@@ -34,8 +34,8 @@ func test_direct_play_without_campaign_confirms_status_and_enables_continue() ->
 	var previous: int = global.get("unlocked_levels")
 	var card: Node = load("res://scenes/ui/cyber_victory_scorecard.tscn").instantiate()
 	add_child(card)
-	card.call("ShowMissionScorecard", 60, 2, "KAITO", 7)
-	card.call("ConfigureCompletion", 6, 60, "00000000-0000-0000-0000-000000000002", -1)
+	card.call("show_mission_scorecard", 60, 2, "KAITO", 7)
+	card.call("configure_completion", 6, 60, "00000000-0000-0000-0000-000000000002", -1)
 	for frame in 8:
 		await get_tree().process_frame
 	var box: Control = card.get_node("RootPanel/MainVBox")

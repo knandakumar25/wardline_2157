@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://spireouterhullintro01"]
 
-[ext_resource type="Script" path="res://scripts/ui/SpireOuterHullIntro.cs" id="1_spireintro"]
+[ext_resource type="Script" path="res://scripts/ui/spire_outer_hull_intro.gd" id="1_spireintro"]
 
 [node name="SpireOuterHullIntro" type="CanvasLayer"]
 layer = 40

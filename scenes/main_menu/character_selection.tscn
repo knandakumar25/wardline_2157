@@ -2,9 +2,9 @@
 
 [ext_resource type="Theme" path="res://assets/themes/cyber_shogun.tres" id="10_cyber_theme"]
 [ext_resource type="Environment" path="res://assets/themes/cyber_glow.tres" id="11_cyber_glow"]
-[ext_resource type="Script" path="res://scripts/main_menu/CharacterSelection.cs" id="1_char_select_script"]
+[ext_resource type="Script" path="res://scripts/main_menu/character_selection.gd" id="1_char_select_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/Orbitron-VariableFont.ttf" id="3_orbitron"]
-[ext_resource type="Script" path="res://scripts/ui/SegmentedStatBar.cs" id="4_segmented_stat_script"]
+[ext_resource type="Script" path="res://scripts/ui/segmented_stat_bar.gd" id="4_segmented_stat_script"]
 [ext_resource type="PackedScene" path="res://scenes/main_menu/operative_upgrade_screen.tscn" id="12_upgrade_screen"]
 
 [ext_resource type="Script" path="res://scripts/ui/animated_menu_backdrop.gd" id="20_backdrop"]
@@ -173,16 +173,16 @@ custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("4_segmented_stat_script")
-StatName = "SPEED"
-Value = 98.0
+stat_name = "SPEED"
+value = 98.0
 
 [node name="AgilityMeter" type="Control" parent="MainLayout/RightShowcasePanel/VBox/StatsBox"]
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("4_segmented_stat_script")
-StatName = "AGILITY"
-Value = 96.0
+stat_name = "AGILITY"
+value = 96.0
 
 [node name="CardImage" type="TextureRect" parent="MainLayout/RightShowcasePanel/VBox"]
 visible = false

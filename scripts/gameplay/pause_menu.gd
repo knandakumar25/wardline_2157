@@ -50,7 +50,7 @@ func _translate_ui() -> void:
 
 # Unfreezes the game world and hides the pause UI.
 func resume() -> void:
-	InputPromptService.SetPromptContext(_previous_prompt_context, _previous_prompt_actions)
+	InputPromptService.set_prompt_context(_previous_prompt_context, _previous_prompt_actions)
 	GameManager.set_game_state(GameManager.State.GAMEPLAY)
 	Global.clear_score_duck("pause")
 	get_tree().paused = false
@@ -65,9 +65,9 @@ func resume() -> void:
 
 # Freezes the game world and displays the pause UI.
 func pause() -> void:
-	_previous_prompt_context = InputPromptService.Context
-	_previous_prompt_actions.assign(InputPromptService.ContextActions)
-	InputPromptService.SetPromptContext("menu", ["ui_up", "ui_down", "ui_accept", "escape"])
+	_previous_prompt_context = InputPromptService.context
+	_previous_prompt_actions.assign(InputPromptService.context_actions)
+	InputPromptService.set_prompt_context("menu", ["ui_up", "ui_down", "ui_accept", "escape"])
 	GameManager.set_game_state(GameManager.State.PAUSED)
 	Global.set_score_duck("pause", -9.0)  # the score sits 9 dB lower behind the pause menu
 	get_tree().paused = true

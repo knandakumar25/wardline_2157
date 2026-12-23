@@ -1,4 +1,4 @@
-class_name Version
+class_name AssetPlacerVersion
 extends RefCounted
 
 enum Track {
@@ -59,7 +59,7 @@ func changelog_version() -> String:
 	return main if identifier == null else main + "---%s" % identifier._to_string()
 
 
-func compare_to(other: Version) -> int:
+func compare_to(other: AssetPlacerVersion) -> int:
 	var comparisons = [
 		[major, other.major],
 		[minor, other.minor],

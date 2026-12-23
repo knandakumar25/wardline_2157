@@ -3,7 +3,7 @@
 [ext_resource type="Theme" uid="uid://du8mv3aqsa841" path="res://assets/themes/cyber_shogun.tres" id="1_cyber_theme"]
 [ext_resource type="FontFile" uid="uid://urvk0l0ju5iy" path="res://assets/fonts/Rajdhani-Bold.ttf" id="2_rajdhani_bold"]
 [ext_resource type="FontFile" path="res://assets/fonts/Orbitron-VariableFont.ttf" id="3_orbitron"]
-[ext_resource type="Script" path="res://scripts/main_menu/OperativeUpgradeScreen.cs" id="4_script"]
+[ext_resource type="Script" path="res://scripts/main_menu/operative_upgrade_screen.gd" id="4_script"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_card"]
 content_margin_left = 16.0

@@ -2,7 +2,7 @@
 
 [ext_resource type="Theme" path="res://assets/themes/cyber_shogun.tres" id="10_cyber_theme"]
 [ext_resource type="Environment" path="res://assets/themes/cyber_glow.tres" id="11_cyber_glow"]
-[ext_resource type="Script" path="res://scripts/main_menu/StoryIntro.cs" id="1_story_intro_script"]
+[ext_resource type="Script" path="res://scripts/main_menu/story_intro.gd" id="1_story_intro_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/Orbitron-VariableFont.ttf" id="4_orbitron"]
 [ext_resource type="FontFile" path="res://assets/fonts/Rajdhani-Medium.ttf" id="5_rajdhani_med"]
 [ext_resource type="FontFile" path="res://assets/fonts/Rajdhani-Bold.ttf" id="6_rajdhani_bold"]

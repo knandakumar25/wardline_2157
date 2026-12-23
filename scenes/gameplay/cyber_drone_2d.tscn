@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b8dron2dcpt6k"]
 
-[ext_resource type="Script" path="res://scripts/actors/CyberDrone2D.cs" id="1_drone_script"]
+[ext_resource type="Script" path="res://scripts/actors/cyber_drone_2d.gd" id="1_drone_script"]
 
 [sub_resource type="CanvasItemMaterial" id="Material_baked_character"]
 light_mode = 1

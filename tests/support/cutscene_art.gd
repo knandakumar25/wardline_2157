@@ -9,13 +9,13 @@ extends RefCounted
 
 
 ## Creates the stage briefly under `parent` so its _Ready loads textures, reads its
-## ResourcesAvailable property, then frees it. Returns false if the stage cannot be created.
+## resources_available() method, then frees it. Returns false if the stage cannot be created.
 static func available(stage_script: String, parent: Node) -> bool:
 	var script: Script = load(stage_script)
 	if script == null:
 		return false
 	var stage: Node = script.new()
 	parent.add_child(stage)
-	var ready: bool = stage.get("ResourcesAvailable")
+	var ready: bool = stage.call("resources_available")
 	stage.free()
 	return ready

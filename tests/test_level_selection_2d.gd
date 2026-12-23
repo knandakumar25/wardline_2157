@@ -5,10 +5,10 @@ const MENU = preload("res://scenes/main_menu/level_selection.tscn")
 
 func test_campaign_maps_to_five_2d_missions() -> void:
 	var menu = MENU.instantiate()
-	assert_int(menu.catalog.Count()).is_equal(12)
+	assert_int(menu.catalog.count()).is_equal(12)
 	for index in range(1, 13):
 		var path = "res://scenes/gameplay/level%d.tscn" % index
-		assert_str(menu.catalog.ScenePath(index)).is_equal(path)
+		assert_str(menu.catalog.scene_path(index)).is_equal(path)
 		var mission = load(path).instantiate()
 		add_child(mission)
 		await get_tree().process_frame
@@ -53,11 +53,11 @@ func test_prepare_mission_sets_squad_for_that_level() -> void:
 	var menu = MENU.instantiate()
 	var previous_unlocked = Global.unlocked_levels
 	var previous_character = Global.selected_character
-	menu.catalog.PrepareMission(1)
+	menu.catalog.prepare_mission(1)
 	assert_str(Global.selected_character).is_equal("Cyber Shogun")
-	menu.catalog.PrepareMission(3)
+	menu.catalog.prepare_mission(3)
 	assert_int(Global.unlocked_levels).is_greater_equal(3)
-	menu.catalog.PrepareMission(7)
+	menu.catalog.prepare_mission(7)
 	assert_int(Global.unlocked_levels).is_greater_equal(7)
 	Global.unlocked_levels = previous_unlocked
 	Global.selected_character = previous_character

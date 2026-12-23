@@ -4,4 +4,5 @@
 - Generation spends paid credits (SpriteCook credits): get the owner's approval for each batch, with the asset list and cost. SpriteCook: 2K or 4K only.
 - Read the SpriteCook skills first (`spritecook-workflow-essentials` before the others).
 - Save at the exact path and size listed in `docs/ART_REGENERATION.md` and record the asset id in `spritecook-assets.json`.
+- **Exception: EOS achievement icons (owner, 2026-12-21).** `store/eos_achievements/` is drawn by `tools/art/make_eos_icons.py`, not SpriteCook. Portal uploads only; not used in the game.
 - `assets/ui/input_prompts/` is a CC0 pack the owner chose; keep it.

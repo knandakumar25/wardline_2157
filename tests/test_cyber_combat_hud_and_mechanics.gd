@@ -32,26 +32,26 @@ func test_cyber_shogun_damage_and_shield_mechanics() -> void:
 	assert_that(player).is_not_null()
 
 	# Initial values
-	assert_float(player.get("CurrentHealth")).is_equal(100.0)
-	assert_float(player.get("CurrentShield")).is_equal(50.0)
+	assert_float(player.get("current_health")).is_equal(100.0)
+	assert_float(player.get("current_shield")).is_equal(50.0)
 
 	# Take 30 damage: absorbed entirely by shield (Shield: 50 -> 20, Health: 100)
-	player.call("TakeDamage", 30.0, Vector2.ZERO)
-	assert_float(player.get("CurrentShield")).is_equal(20.0)
-	assert_float(player.get("CurrentHealth")).is_equal(100.0)
+	player.call("take_damage", 30.0, Vector2.ZERO)
+	assert_float(player.get("current_shield")).is_equal(20.0)
+	assert_float(player.get("current_health")).is_equal(100.0)
 
 	# Clear invulnerability for unit testing next hit
-	player.set("_invulnerabilityTimer", 0.0)
+	player.set("_invulnerability_timer", 0.0)
 
 	# Take 30 damage: shield absorbs 20 (Shield -> 0), remaining 10 hits health (Health: 100 -> 90)
-	player.call("TakeDamage", 30.0, Vector2.ZERO)
-	assert_float(player.get("CurrentShield")).is_equal(0.0)
-	assert_float(player.get("CurrentHealth")).is_equal(90.0)
+	player.call("take_damage", 30.0, Vector2.ZERO)
+	assert_float(player.get("current_shield")).is_equal(0.0)
+	assert_float(player.get("current_health")).is_equal(90.0)
 
 	# Heal 10 health, 30 shield (Health: 90 -> 100, Shield: 0 -> 30)
-	player.call("Heal", 10.0, 30.0)
-	assert_float(player.get("CurrentHealth")).is_equal(100.0)
-	assert_float(player.get("CurrentShield")).is_equal(30.0)
+	player.call("heal", 10.0, 30.0)
+	assert_float(player.get("current_health")).is_equal(100.0)
+	assert_float(player.get("current_shield")).is_equal(30.0)
 
 	player.free()
 
@@ -60,17 +60,17 @@ func test_cyber_shogun_combo_system() -> void:
 	var player: Node = scene.instantiate()
 	assert_that(player).is_not_null()
 
-	assert_int(player.get("ComboCount")).is_equal(0)
+	assert_int(player.get("combo_count")).is_equal(0)
 
-	player.call("RegisterHit")
-	assert_int(player.get("ComboCount")).is_equal(1)
+	player.call("register_hit")
+	assert_int(player.get("combo_count")).is_equal(1)
 
-	player.call("RegisterHit")
-	assert_int(player.get("ComboCount")).is_equal(2)
+	player.call("register_hit")
+	assert_int(player.get("combo_count")).is_equal(2)
 
-	player.call("RegisterHit")
+	player.call("register_hit")
 
-	assert_int(player.get("ComboCount")).is_equal(3)
+	assert_int(player.get("combo_count")).is_equal(3)
 
 
 
@@ -91,24 +91,24 @@ func test_cyber_shogun_airborne_attacks_and_dashes() -> void:
 	assert_bool(player.is_on_floor()).is_false()
 
 	# 1. Test Airborne Sword Attack
-	player.call("PerformPrimaryAttack")
-	assert_str(player.get("ActiveAction")).is_equal("primary")
+	player.call("perform_primary_attack")
+	assert_str(player.get("active_action")).is_equal("primary")
 
 	# Settle out attack duration to return to idle
 	player._physics_process(0.4)
-	assert_str(player.get("ActiveAction")).is_equal("idle")
+	assert_str(player.get("active_action")).is_equal("idle")
 
 	# 2. Test Airborne Blade Dash
-	player.call("PerformBladeDash")
-	assert_str(player.get("ActiveAction")).is_equal("dash")
+	player.call("perform_blade_dash")
+	assert_str(player.get("active_action")).is_equal("dash")
 
 	# Settle out dash duration
 	player._physics_process(0.4)
-	assert_str(player.get("ActiveAction")).is_equal("idle")
+	assert_str(player.get("active_action")).is_equal("idle")
 
 	# 3. Test Airborne Karate / Signature Ability
-	player.call("PerformSecondaryAttack")
-	assert_str(player.get("ActiveAction")).is_equal("secondary")
+	player.call("perform_secondary_attack")
+	assert_str(player.get("active_action")).is_equal("secondary")
 
 	player.free()
 
@@ -125,24 +125,24 @@ func test_all_gameplay_levels_have_cyber_combat_hud_and_enemies() -> void:
 		add_child(level)
 		# Gameplay structure checks finish the separately covered arrival overlay.
 		if path == LEVEL2_PATH:
-			level.get_node("ConcreteWildfireIntro").call("Finish")
+			level.get_node("ConcreteWildfireIntro").call("finish")
 			var encounter := level.get_node("Actors/Encounter_road-parry")
 			assert_int(encounter.get_child_count()).is_equal(0)
-			encounter.call("Activate")
+			encounter.call("activate")
 		if path == LEVEL3_PATH:
-			level.get_node("NeonRustIntro").call("Finish")
+			level.get_node("NeonRustIntro").call("finish")
 		if path == LEVEL4_PATH:
-			level.get_node("ShatteredAegisIntro").call("Finish")
+			level.get_node("ShatteredAegisIntro").call("finish")
 		await get_tree().process_frame
 		if path == LEVEL3_PATH:
 			var encounter := level.get_node("Actors/Encounter_s1-1")
 			assert_int(encounter.get_child_count()).is_equal(0)
-			encounter.call("Activate")
+			encounter.call("activate")
 		if path == LEVEL4_PATH:
 			# Level 4 also uses finite proximity activation; inspect real bodies after explicitly activating one group.
 			var encounter := level.get_node("Actors/Encounter_s1_1")
 			assert_int(encounter.get_child_count()).is_equal(0)
-			encounter.call("Activate")
+			encounter.call("activate")
 
 		# Verify CyberCombatHud exists
 		var hud = level.get_node_or_null("CyberCombatHud")

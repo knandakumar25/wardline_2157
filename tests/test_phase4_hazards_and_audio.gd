@@ -26,9 +26,9 @@ func test_laser_grid_scene_structure_and_properties() -> void:
 	assert_that(laser.get_node_or_null("HumPlayer")).is_not_null()
 
 	# Verify default properties
-	assert_float(laser.get("BeamLength")).is_equal(240.0)
-	assert_float(laser.get("Damage")).is_equal(25.0)
-	assert_bool(laser.get("IsLaserActive")).is_true()
+	assert_float(laser.get("beam_length")).is_equal(240.0)
+	assert_float(laser.get("damage")).is_equal(25.0)
+	assert_bool(laser.get("is_laser_active")).is_true()
 
 	laser.free()
 
@@ -47,9 +47,9 @@ func test_hazard_floor_scene_structure_and_properties() -> void:
 	assert_that(floor_node.get_node_or_null("Sparks")).is_not_null()
 
 	# Verify default properties
-	assert_float(floor_node.get("FloorWidth")).is_equal(200.0)
-	assert_float(floor_node.get("Damage")).is_equal(20.0)
-	assert_bool(floor_node.get("IsSurging")).is_true()
+	assert_float(floor_node.get("floor_width")).is_equal(200.0)
+	assert_float(floor_node.get("damage")).is_equal(20.0)
+	assert_bool(floor_node.get("is_surging")).is_true()
 
 	floor_node.free()
 
@@ -59,7 +59,7 @@ func test_cyber_shogun_has_audio_and_combat_setup() -> void:
 
 	var shogun: Node = scene.instantiate()
 	assert_that(shogun).is_not_null()
-	shogun.call("_Ready")
+	shogun.call("_ready")
 
 	# Verify audio streams are loaded and assigned to child players
 	var audio_players := shogun.find_children("", "AudioStreamPlayer2D", false, false)
@@ -103,20 +103,20 @@ func test_levels_contain_hazards_container() -> void:
 		add_child(level)
 		# Gameplay structure checks finish the separately covered arrival overlay.
 		if path == LEVEL2_PATH:
-			level.get_node("ConcreteWildfireIntro").call("Finish")
+			level.get_node("ConcreteWildfireIntro").call("finish")
 		if path == LEVEL3_PATH:
-			level.get_node("NeonRustIntro").call("Finish")
+			level.get_node("NeonRustIntro").call("finish")
 		if path == LEVEL4_PATH:
-			level.get_node("ShatteredAegisIntro").call("Finish")
+			level.get_node("ShatteredAegisIntro").call("finish")
 		await get_tree().process_frame
 		var actors := level.get_node_or_null("Actors")
 		assert_that(actors).is_not_null()
 		var hazard_count := 0
 		for node in actors.get_children():
 			if node.get_script() != null and (
-					"CyberLaserGrid2D" in str(node.get_script().resource_path)
-					or "CyberHazardFloor2D" in str(node.get_script().resource_path)
-					or "AbilityGate" in str(node.get_script().resource_path)):
+					"cyber_laser_grid_2d" in str(node.get_script().resource_path)
+					or "cyber_hazard_floor_2d" in str(node.get_script().resource_path)
+					or "ability_gate" in str(node.get_script().resource_path)):
 				hazard_count += 1
 		assert_int(hazard_count).is_greater_equal(2)
 

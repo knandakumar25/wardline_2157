@@ -5,14 +5,14 @@ const LoadingScreen = preload("res://scripts/ui/loading_screen.gd")
 
 ## Mission list lives in the C# LevelCatalog; this bridge exposes it to GDScript so scenes, saves and
 ## menus all agree on mission numbers and paths. There is no training level: abilities are taught in-mission.
-var catalog = load("res://scripts/managers/LevelCatalogBridge.cs").new()
+var catalog = load("res://scripts/managers/level_catalog_bridge.gd").new()
 
 ## Initializes catalog-backed mission locking and keyboard/controller focus.
 func _ready() -> void:
 	Global.stop_menu_music()
 	_update_level_buttons()
 	# Optional operations: a "Side missions" button and list, built in code (SideMissionsPanel.cs).
-	add_child(load("res://scripts/main_menu/SideMissionsPanel.cs").new())
+	add_child(load("res://scripts/main_menu/side_missions_panel.gd").new())
 
 	# Focus the first available level.
 	var first_btn = get_node_or_null("MainLayout/SectorGrid/Sector1/VBox/Level1")
@@ -24,7 +24,7 @@ func _update_level_buttons() -> void:
 	var unlocked = Global.unlocked_levels
 
 	# Dynamically update buttons if they exist in the UI.
-	for lvl_idx in range(1, catalog.Count() + 1):
+	for lvl_idx in range(1, catalog.count() + 1):
 		var btn = find_level_button("Level" + str(lvl_idx))
 		if btn is Button:
 			btn.disabled = (lvl_idx > unlocked)
@@ -50,11 +50,11 @@ func _find_node_recursive(node: Node, target_name: String) -> Node:
 
 ## Selects a world entrance waypoint; mission launch happens at its story-gated terminal.
 func _start_level(level_idx: int) -> void:
-	if level_idx < 1 or level_idx > catalog.Count():
+	if level_idx < 1 or level_idx > catalog.count():
 		printerr("Level " + str(level_idx) + " not defined in catalog!")
 		return
 
-	catalog.SelectEntrance(self, level_idx)
+	catalog.select_entrance(self, level_idx)
 
 # Button callbacks mapped to mission numbers.
 ## Launches campaign mission 1.

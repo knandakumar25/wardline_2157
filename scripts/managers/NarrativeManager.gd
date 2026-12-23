@@ -137,7 +137,7 @@ func reload_for_locale(locale: String) -> void:
 # Internal method to load and parse the JSON narrative file for a given locale.
 # Includes a fallback mechanism to the English version if the target file is missing.
 func _load_for_locale(locale: String) -> void:
-	locale = LocaleService.Canonical(locale)
+	locale = LocaleService.canonical(locale)
 	var path := NARRATIVE_DIR + locale + ".json"
 
 	# Fallback Logic: If the locale-specific file is missing, try the fallback.

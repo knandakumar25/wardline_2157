@@ -63,7 +63,8 @@ static func resolve(locale: String) -> Language:
 		return languages[3]
 	var code := value.split("_")[0]
 	if code == "zh":
-		var traditional: bool = "hant" in value or "tw" in value or "hk" in value or "mo" in value
+		# A stated script wins over the region: zh_Hans_HK is Simplified.
+		var traditional: bool = "hant" in value or (not "hans" in value and ("tw" in value or "hk" in value or "mo" in value))
 		return languages[13] if traditional else languages[11]
 	if code == "iw":
 		return languages[12]

@@ -106,6 +106,9 @@ func _notification(what: int) -> void:
 		_update_child_layout()
 	elif what == NOTIFICATION_TRANSLATION_CHANGED:
 		update_localization()
+		_update_child_layout()
+	elif what == NOTIFICATION_LAYOUT_DIRECTION_CHANGED:
+		_update_child_layout()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
 		_is_pressed = false
 		_pointer_inside = false
@@ -165,6 +168,8 @@ func _setup_labels() -> void:
 	_label_layer = Control.new()
 	_label_layer.name = "LabelOverlay"
 	_label_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Placed by hand in _update_child_layout: automatic mirroring put right-to-left text off the button.
+	_label_layer.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	add_child(_label_layer)
 	_label_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_index_label = _make_label("IndexLabel", index_text, Vector2(28, 22), _orbitron, 15, Color(0, 0.52, 0.65), 4)
@@ -172,17 +177,23 @@ func _setup_labels() -> void:
 	_sub_label = _make_label("SubLabel", _translate(sub_text), Vector2(72, 38), _rajdhani, 13, Color(0, 0.48, 0.60, 0.90), 3)
 
 
-## Sets the pivot and label widths from the current size.
+## Sets the pivot and places the labels, mirrored for right-to-left languages.
 func _update_child_layout() -> void:
 	var s := size
 	if s.x <= 0 or s.y <= 0:
 		s = custom_minimum_size
 	pivot_offset = s / 2.0
 	var max_width := maxf(s.x - 110.0, 100.0)
-	if _main_label != null:
-		_main_label.size = Vector2(max_width, 28)
-	if _sub_label != null:
-		_sub_label.size = Vector2(max_width, 20)
+	if _main_label == null or _sub_label == null or _index_label == null:
+		return
+	var mirrored := is_layout_rtl()
+	var alignment := HORIZONTAL_ALIGNMENT_RIGHT if mirrored else HORIZONTAL_ALIGNMENT_LEFT
+	var text_x := s.x - 72.0 - max_width if mirrored else 72.0
+	for label: Label in [_main_label, _sub_label]:
+		label.horizontal_alignment = alignment
+		label.size = Vector2(max_width, 28 if label == _main_label else 20)
+		label.position.x = text_x
+	_index_label.position.x = s.x - 28.0 - _index_label.get_minimum_size().x if mirrored else 28.0
 
 
 ## Swaps the background texture, scales up and recolours the labels for hover.

@@ -7,6 +7,8 @@ var reached_finish = false
 var selected_character = "Cyber Shogun"  # Default character
 var unlocked_levels = 1  # Highest mission reached (set from the save on Continue, raised by unlock_next_level)
 var current_display_mode: String = "Windowed Fullscreen"
+## The language the game was started in: the operating system's, or Godot's --language option.
+var system_locale: String = "en"
 
 # Settings and keybindings are stored on the signed-in account through SessionManager (2026-11-18).
 
@@ -15,6 +17,8 @@ var menu_music_player: AudioStreamPlayer = null
 
 # ─── Lifecycle ──────────────────────────────────────────────────────────────────
 func _ready() -> void:
+	# Read before anything changes it: at start-up this is the OS language (or --language).
+	system_locale = TranslationServer.get_locale()
 	# Global is registered before SessionManager; defer until all autoloads exist, then reload
 	# whenever an account signs in (its settings live on the account) or out (back to defaults).
 	call_deferred("_connect_account_settings")
@@ -29,8 +33,10 @@ func _ready() -> void:
 	_register_all_translations()
 
 	# Use ISO locale for Godot text direction/shaping; LocaleCatalog maps legacy column names.
-	TranslationServer.set_locale("en")
-	print("Global: Locale set to 'en'")
+	# Unsupported languages resolve to English. A language picked in Settings replaces this once the
+	# local save has loaded.
+	TranslationServer.set_locale(LocaleCatalog.resolve(system_locale).iso)
+	print("Global: Locale set to '", TranslationServer.get_locale(), "' (system: '", system_locale, "')")
 
 	# Configure Cairo & NotoSans as universal fallbacks for sci-fi fonts (Orbitron / Rajdhani)
 	# to ensure correct rendering of Arabic, Hebrew, and CJK characters.
@@ -357,11 +363,32 @@ func load_saved_settings() -> void:
 		current_display_mode = data["display_mode"]
 		if DisplayServer.get_name() != "headless":
 			apply_display_mode(current_display_mode)
+	# Headless runs (tests, tools) keep their start-up language whatever the player has picked.
+	if DisplayServer.get_name() != "headless":
+		apply_saved_language(data)
+
+## Applies the language picked in Settings, or the system's when none was picked.
+func apply_saved_language(data: Dictionary) -> void:
+	var picked: Variant = data.get("language")
+	var wanted := LocaleCatalog.resolve(picked if picked is String else system_locale)
+	if LocaleCatalog.resolve(TranslationServer.get_locale()) != wanted:
+		LocaleService.apply_locale(wanted.key)
+
+## Remembers a language picked in Settings, keeping the other saved settings.
+func save_language(key: String) -> void:
+	_save_user_setting("language", key)
 
 ## Saves the selected display mode to the signed-in account (not saved before sign-in).
 func save_user_settings() -> void:
-	if not get_node("/root/SessionManager").write_state("user_settings", {"display_mode": current_display_mode}):
-		push_warning("Display settings were not saved: sign in to keep settings on your account.")
+	_save_user_setting("display_mode", current_display_mode)
+
+## Writes one entry of the saved settings, leaving the others as they are.
+func _save_user_setting(key: String, value: String) -> void:
+	var sessions := get_node("/root/SessionManager")
+	var data: Dictionary = sessions.read_state("user_settings")
+	data[key] = value
+	if not sessions.write_state("user_settings", data):
+		push_warning("Settings were not saved: the local save is not loaded yet.")
 
 ## Restores supported keyboard mappings from the account document.
 func load_custom_keybindings() -> void:

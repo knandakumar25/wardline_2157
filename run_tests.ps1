@@ -30,7 +30,7 @@ if ($Suite -eq "all" -or $Suite -eq "gdunit") {
 
     if ($GodotExe -and (Test-Path $GodotExe)) {
         # Invoke the console directly so the child engine's diagnostics and exit status reach this runner.
-        & $GodotExe --headless --path $ProjectRoot -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/ --ignoreHeadlessMode
+        & $GodotExe --headless --language en --path $ProjectRoot -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/ --ignoreHeadlessMode
         if ($LASTEXITCODE -eq 0) {
             $Results["GdUnit4"] = "PASSED"
         } else {

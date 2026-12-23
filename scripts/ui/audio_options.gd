@@ -17,7 +17,13 @@ func _ready() -> void:
 	# Use the canonical game language identities and display names.
 	_load_languages()
 
-	# Set initial language display
+	# Set initial language display. The saved language can arrive after this screen is built.
+	LocaleService.language_changed.connect(_show_language)
+	_show_language(LocaleService.canonical(TranslationServer.get_locale()))
+
+
+## Selects the entry for the language in use.
+func _show_language(_catalog_name: String) -> void:
 	var current_locale: String = LocaleService.canonical(TranslationServer.get_locale())
 	var lang_btn = get_node_or_null("VBoxContainer/LanguageButton")
 	for lang_name in languages.keys():

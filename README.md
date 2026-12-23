@@ -4,6 +4,10 @@ A 2D cyber-action platformer with a twelve-mission campaign and a top-down open 
 
 The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumentals, including a dedicated gameplay loop for each campaign mission. Continue after the final results to view the skippable campaign credits. The soundtrack record lists the cue assignments, local listening playlists, and 14 passing focused old-engine checks.
 
+## Language
+
+The game starts in the operating system's language if it is one of its 17, and in English otherwise. A language picked in Settings is saved and used from then on. To try one: run Godot with `--language ja`.
+
 ## Layout
 
 | Folder | What it holds |

@@ -90,7 +90,13 @@ func apply_settings() -> void:
 	var audio_options := _settings_popup.get_node(AUDIO)
 	if not _pending_selected_language.is_empty():
 		audio_options.set("selected_language", _pending_selected_language)
+		var chosen := str((audio_options.get("languages") as Dictionary).get(_pending_selected_language, ""))
+		# Only a change counts as a pick, so pressing Apply for the volume does not pin the language.
+		var changed := not chosen.is_empty() and chosen != LocaleCatalog.resolve(TranslationServer.get_locale()).key
 		audio_options.call("apply_language_change")
+		var saver := get_node_or_null("/root/Global")
+		if changed and saver != null:
+			saver.call("save_language", chosen)
 	if not _pending_selected_display_mode.is_empty():
 		var global := get_node_or_null("/root/Global")
 		if global != null:

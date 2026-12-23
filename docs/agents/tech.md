@@ -10,7 +10,7 @@ Run from this repository's root (PowerShell). `$G` is the Godot console executab
 ```powershell
 & $G --headless --path . --import                    # import assets (fonts need a window: run without --headless if fonts fail)
 & $G --headless --path . res://scenes/<scene>.tscn --quit-after 150                   # smoke-load one scene
-& $G --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/<file>.gd --ignoreHeadlessMode   # GDScript tests (GdUnit4)
+& $G --headless --language en --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/<file>.gd --ignoreHeadlessMode   # GDScript tests (GdUnit4); --language en because the game follows the OS language
 ```
 
 Run only the tests the change affects; the full run (`run_tests.ps1`) only when the owner asks. They must pass and the Godot output must show no script errors. Say which tests ran, and say plainly that a headless scene load or a unit test is not the same as playing the game.

@@ -119,6 +119,23 @@ func _save() -> void:
 		_log.call("LocalSaveStore: could not replace %s." % _path)
 
 
+## The whole store as text, which is what cloud saves hold.
+func export_data() -> String:
+	return _inner.export_json()
+
+
+## Replaces everything with [param data] (a cloud copy) and saves. The file it replaces is kept as
+## [code]saves.json.before-cloud[/code]. Returns false, changing nothing, when the text is not a save.
+func replace_data(data: String) -> bool:
+	if not InMemorySaveStore.new().import_json(data):
+		return false
+	if FileAccess.file_exists(_path):
+		DirAccess.copy_absolute(_path, _path + ".before-cloud")
+	_inner.import_json(data)
+	_save()
+	return true
+
+
 ## The slots, most recently played first.
 func list_slots() -> Array[SaveStore.SaveSlot]:
 	return _inner.list_slots()

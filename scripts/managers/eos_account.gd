@@ -1,5 +1,5 @@
 extends RefCounted
-## Google and Amazon accounts on EOS Connect. Kept apart from [EosBackend], which loads this script only when
+## Google and Amazon accounts on EOS Connect, and the signed-in player's cloud save file. Kept apart from [EosBackend], which loads this script only when
 ## the EOSG plugin is present, because it names the plugin's classes (and so has no class_name).
 ##
 ## The game always starts with the silent device login. Signing in ties an account to that player:
@@ -13,6 +13,34 @@ extends RefCounted
 enum Outcome { LINKED, SWITCHED, OTHER_PLAYER, FAILED }
 
 const DISPLAY_NAME := "Player"
+## The one file in Player Data Storage.
+const CLOUD_FILE := "saves.json"
+
+
+## The logged-in EOS player, or "".
+func player_id() -> String:
+	return HAuth.product_user_id if HAuth.is_logged_in() else ""
+
+
+## Reads the cloud save: {"ok": bool, "text": String}. A player with none gets ok and "".
+func load_cloud_async() -> Dictionary:
+	var failed := {"ok": false, "text": ""}
+	if not HAuth.is_logged_in():
+		return failed
+	# Listing first tells "there is none" from "could not reach it". A query by name would not do: EOS keeps an
+	# empty entry for a missing file once asked about it, and only the list leaves those out.
+	var files: Array[HStorageFile] = await HStorage.list_async()
+	if HStorage.last_result != EOS.Result.Success:
+		return failed
+	if not files.any(func(file: HStorageFile) -> bool: return file.file_name == CLOUD_FILE):
+		return {"ok": true, "text": ""}
+	var bytes: PackedByteArray = await HStorage.load_bytes_async(CLOUD_FILE)
+	return failed if bytes.is_empty() else {"ok": true, "text": bytes.get_string_from_utf8()}
+
+
+## Writes the cloud save.
+func save_cloud_async(text: String) -> bool:
+	return HAuth.is_logged_in() and await HStorage.save_bytes_async(CLOUD_FILE, text.to_utf8_buffer())
 
 
 ## The names ("google", "amazon") linked to the logged-in EOS player.

@@ -2,7 +2,7 @@
 
 - Godot 4.8 (the standard or mono build). The game is GDScript; there is no C# in the project. `project.godot` records the feature level (4.7); the editor in use is `C:\Users\karthiknk21\Epic Games\GodotEngine\`. Rendering is 2D.
 - All game code in `scripts/` is GDScript (converted from C# on 2026-12-20; the last C# tree is in git history before that commit). The C# project files and the addons' C# wrappers were removed on 2026-12-21.
-- Saves: one local, signed JSON file, `user://saves/local/saves.json` (`scripts/managers/local_save_store.gd`), with the previous write kept as `.bak`. No sign-in, no network.
+- Saves: one local, signed JSON file, `user://saves/local/saves.json` (`scripts/managers/local_save_store.gd`), with the previous write kept as `.bak`. Sign-in is optional; signed-in players' saves are also copied to EOS Player Data Storage (`scripts/managers/cloud_sync.gd`).
 - The earlier engine port was dropped on 2026-12-19. Its last tree is commit `d7a613ca`; read a file from it with `git show d7a613ca:<path>`.
 
 Run from this repository's root (PowerShell). `$G` is the Godot console executable named above.

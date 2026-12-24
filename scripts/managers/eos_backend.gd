@@ -3,7 +3,8 @@ extends RefCounted
 ## The only code that talks to Epic Online Services, through the EOSG plugin (addons/epic-online-services-godot).
 ## It signs in silently with a Device ID (no Epic account, no screen), unlocks achievements and ingests stat
 ## increases. It can also tie a Google or Amazon account to that player
-## (scripts/managers/eos_account.gd). No cloud saves, leaderboards or presence.
+## (scripts/managers/eos_account.gd). Signed-in players' saves go to Player Data Storage (scripts/managers/cloud_sync.gd). No
+## leaderboards or presence.
 ##
 ## The ids and client secret come from a git-ignored ConfigFile, [code]eos_config.cfg[/code] (see
 ## docs/EOS_PLAN.md), never from Project Settings, which are committed to a public repository. Without the file,
@@ -42,6 +43,17 @@ static func read_config(paths: Array[String] = CONFIG_PATHS) -> Dictionary:
 	return {}
 
 
+## The cloud save key from the first config that has one; "" turns cloud saves off.
+static func read_encryption_key(paths: Array[String] = CONFIG_PATHS) -> String:
+	for path in paths:
+		var file := ConfigFile.new()
+		if file.load(path) == OK:
+			var key := str(file.get_value("eos", "encryption_key", "")).strip_edges()
+			if not key.is_empty():
+				return key
+	return ""
+
+
 ## Sets up the platform and logs in with this device's id. Returns true when connected.
 func connect_async() -> bool:
 	var platform := _node("HPlatform")
@@ -58,6 +70,8 @@ func connect_async() -> bool:
 	credentials.set("product_version", "1.0")
 	for key in REQUIRED_KEYS:
 		credentials.set(key, config[key])
+	# Without it the SDK gives no cloud storage; everything else still works.
+	credentials.set("encryption_key", read_encryption_key())
 	if not await platform.call("setup_eos_async", credentials):
 		return false
 	return await auth.call("login_anonymous_async", DISPLAY_NAME)
@@ -83,6 +97,26 @@ func sign_in_async(provider: String, token: String) -> SignIn:
 func sign_out_async() -> bool:
 	var account := _account_steps()
 	return account != null and await account.call("sign_out_async")
+
+
+## The logged-in EOS player, or "".
+func player_id() -> String:
+	var account := _account_steps()
+	return "" if account == null else str(account.call("player_id"))
+
+
+## The player's cloud save: {"ok": bool, "text": String}.
+func load_cloud_async() -> Dictionary:
+	var account := _account_steps()
+	if account == null:
+		return {"ok": false, "text": ""}
+	return await account.call("load_cloud_async")
+
+
+## Writes the player's cloud save. Returns true when EOS accepted it.
+func save_cloud_async(text: String) -> bool:
+	var account := _account_steps()
+	return account != null and await account.call("save_cloud_async", text)
 
 
 ## The account script, or null without the plugin.

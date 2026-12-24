@@ -82,6 +82,7 @@ func _initialize_managers() -> void:
 	_settings_manager.populate_language_buttons()
 	_settings_manager.populate_display_mode_buttons()
 	_add_account_button()
+	_watch_cloud_saves()
 	_input_manager = MenuInputManager.new()
 	_input_manager.name = "MenuInputManager"
 	add_child(_input_manager)
@@ -126,13 +127,27 @@ func _add_account_button() -> void:
 	button.pressed.connect(_on_account_pressed)
 
 
-## Opens the account panel over the settings popup.
+## Opens the account panel when cloud saves need the player's choice, now or later.
+func _watch_cloud_saves() -> void:
+	if not OS.has_feature("windows"):
+		return
+	GameAchievements.cloud_conflict.connect(_on_account_pressed)
+	if not GameAchievements.conflict().is_empty():
+		_on_account_pressed.call_deferred()
+
+
+## Opens the account panel, over the settings popup or the menu.
 func _on_account_pressed() -> void:
+	if has_node("AccountPanel"):
+		return
 	var panel := AccountPanel.new()
+	panel.name = "AccountPanel"
 	panel.closed.connect(func() -> void:
 		var button := get_node_or_null("SettingsPopup/VBoxContainer/ButtonContainer/AccountButton") as Control
-		if button != null:
-			button.grab_focus())
+		if button != null and button.is_visible_in_tree():
+			button.grab_focus()
+		else:
+			restore_main_menu_focus())
 	add_child(panel)
 
 

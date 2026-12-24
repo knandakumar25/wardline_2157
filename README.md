@@ -34,12 +34,12 @@ The game scripts are GDScript. The C# was deleted (last C# tree: any commit befo
 
 ## Saves
 
-- There is no sign-in screen and the game needs no connection. Saves never leave this computer.
+- Signing in is optional and the game needs no connection. A guest's saves never leave the computer.
 - Saves are one signed JSON file, `user://saves/local/saves.json` (`%APPDATA%\Godot\app_userdata\Wardline 2157\` on Windows). The previous write is kept as `saves.json.bak`; a damaged or edited file is set aside as `.corrupt`.
 - Saves from the earlier engine port are not imported.
 - Saved games can be deleted one at a time or all at once from Continue on the main menu.
 
-Signing in with Google or Amazon is optional (Windows, Settings, Account) and ties your achievements to that account. It needs `[google]` and `[amazon]` sections in `eos_config.cfg`. Saves are still local only; cloud saves are not built. See `docs/EOS_PLAN.md`.
+Signing in with Google or Amazon is optional (Windows, Settings, Account). It ties achievements to the account and keeps campaigns, settings and progression in EOS Player Data Storage (cloud saves). It needs `[google]`, `[amazon]` and an `[eos] encryption_key` in `eos_config.cfg`; never change that key once players have saves. The saves are compared at start, about every 30 seconds after a change, every 5 minutes otherwise, and when the account panel opens; they are only replaced while a menu is open. If both the cloud and the computer changed, the player chooses. The replaced copy is kept in `saves/local/` (`saves.json.before-cloud` or `cloud-replaced.json`). Upload and read-back have been tried on one computer; download to a second computer and the conflict choice have only been tested with a fake cloud. See `docs/EOS_PLAN.md`.
 
 ## Test
 

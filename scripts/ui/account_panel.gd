@@ -1,7 +1,8 @@
 class_name AccountPanel
 extends ColorRect
 ## The account window over the settings popup: who is signed in, Google and Amazon sign-in, sign-out.
-## Signing in is optional. Built in code; it frees itself on Close and emits [signal closed].
+## Signing in is optional. It also shows the state of cloud saves and asks which to keep when the cloud and
+## this computer differ. Built in code; it frees itself on Close and emits [signal closed].
 
 ## The window is closing.
 signal closed
@@ -11,6 +12,8 @@ const NAMES := {"google": "Google", "amazon": "Amazon"}
 var _status: Label
 var _buttons := {}
 var _sign_out: Button
+var _keep_local: Button
+var _keep_cloud: Button
 var _close: Button
 var _oauth := OAuthSignIn.new()
 ## True while a sign-in or sign-out runs; Close then cancels the browser wait instead of closing.
@@ -40,6 +43,10 @@ func _ready() -> void:
 	column.add_child(_status)
 	for provider: String in NAMES:
 		_buttons[provider] = _button(column, tr("Sign in with %s" % NAMES[provider]), _sign_in.bind(provider))
+	_keep_local = _button(column, tr("Keep this computer's saves"), _choose.bind(false))
+	_keep_cloud = _button(column, tr("Use the cloud saves"), _choose.bind(true))
+	_keep_local.visible = false
+	_keep_cloud.visible = false
 	_sign_out = _button(column, tr("Sign out"), _on_sign_out)
 	_close = _button(column, tr("Close"), _on_close)
 	_close.grab_focus()
@@ -86,6 +93,46 @@ func _refresh(message: String = "") -> void:
 	else:
 		var names := linked.map(func(provider: String) -> String: return NAMES[provider])
 		_status.text = tr("Signed in with: %s") % ", ".join(names)
+	if message.is_empty() and not linked.is_empty():
+		await _show_cloud()
+	else:
+		_keep_local.visible = false
+		_keep_cloud.visible = false
+
+
+## Syncs, then adds the cloud line under the account line, with the choice when there is one to make.
+func _show_cloud() -> void:
+	var result: int = await GameAchievements.sync_cloud_async()
+	if not is_inside_tree():
+		return
+	var asked: Dictionary = GameAchievements.conflict()
+	_keep_local.visible = not asked.is_empty()
+	_keep_cloud.visible = not asked.is_empty()
+	if not asked.is_empty():
+		_status.text += "\n\n%s\n%s\n%s" % [
+			tr("The cloud and this computer have different saves. Which do you want to keep?"),
+			_describe(tr("This computer: %d campaigns, last played %s"), asked["local"]),
+			_describe(tr("Cloud: %d campaigns, last played %s"), asked["cloud"])]
+	elif result == CloudSync.Result.FAILED:
+		_status.text += "\n" + tr("Cloud saves could not be reached.")
+	elif result != -1 and result != CloudSync.Result.WAITING:
+		_status.text += "\n" + tr("Cloud saves are up to date.")
+
+
+## One side of the choice, with the time to the minute.
+func _describe(template: String, side: Dictionary) -> String:
+	var played := str(side["last_played"]).left(16).replace("T", " ")
+	return template % [side["campaigns"], played if not played.is_empty() else "-"]
+
+
+## Applies the player's choice.
+func _choose(keep_cloud: bool) -> void:
+	_set_busy(true)
+	_close.grab_focus()
+	var result: int = await GameAchievements.resolve_conflict_async(keep_cloud)
+	if is_inside_tree():
+		_set_busy(false)
+		_refresh(tr("Cloud saves could not be reached.") if result == CloudSync.Result.FAILED else "")
 
 
 ## Locks or unlocks the actions while one is running.
@@ -94,6 +141,8 @@ func _set_busy(busy: bool) -> void:
 	for button: Button in _buttons.values():
 		button.disabled = busy
 	_sign_out.disabled = busy
+	_keep_local.disabled = busy
+	_keep_cloud.disabled = busy
 
 
 ## Browser sign-in, then EOS.

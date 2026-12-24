@@ -7,13 +7,21 @@ extends Node
 ## Saves stay local and nothing here is required: with no EOS plugin, no network, a headless run or a
 ## missing plugin, the achievements are still counted and stored locally and the game is unaffected.
 ## Autoload scripts cannot have a class_name, so there is none.
+##
+## It owns the only EOS connection, so account sign-in and the signed-in player's cloud saves ([CloudSync])
+## are run from here too.
 
 ## Emitted once for each newly unlocked achievement id (a later toast or banner can listen).
 signal achievement_unlocked(id: String)
+## Emitted when the cloud and this computer first disagree and the player has to choose.
+signal cloud_conflict
 
 const FILE_PATH := "user://saves/local/achievements.json"
 ## How often play time is added and stats are reported, in seconds.
 const TICK_SECONDS := 30.0
+const CLOUD_STATE_PATH := "user://saves/local/cloud.json"
+## With nothing changed here, the cloud is still looked at every this many ticks.
+const CLOUD_CHECK_TICKS := 10
 
 var rules := AchievementRules.new()
 ## True when damage was taken since the current mission scene started; read by [method mission_cleared].
@@ -33,6 +41,10 @@ var _pending: Array[String] = []
 var _stats_sent := {}
 var _tick := 0.0
 var _path := FILE_PATH
+## Null until a signed-in player's first sync.
+var _cloud: CloudSync = null
+var _signed_in := false
+var _cloud_ticks := 0
 
 
 ## Loads the saved state, then starts EOS unless this is a headless run (tests, servers).
@@ -52,6 +64,7 @@ func _process(delta: float) -> void:
 		_tick = 0.0
 		save_file()
 		_flush()
+		_cloud_tick()
 
 
 ## Saves on quit so the last seconds of play time are kept.
@@ -71,6 +84,62 @@ func start_backend(backend: RefCounted) -> void:
 	_connected = await _backend.connect_async()
 	if _connected:
 		await _flush()
+		if _backend.has_method("linked_providers_async"):
+			await linked_providers_async()
+			await sync_cloud_async()
+
+
+## Uploads soon after a change here, and now and then looks for a change from another computer.
+func _cloud_tick() -> void:
+	if not _signed_in:
+		return
+	_cloud_ticks += 1
+	if _cloud == null or _cloud_ticks >= CLOUD_CHECK_TICKS or _cloud.local_changed(_backend.player_id()):
+		_cloud_ticks = 0
+		sync_cloud_async()
+
+
+## Syncs the signed-in player's saves. Returns a [enum CloudSync.Result], or -1 for a guest or when offline.
+## The saves are only replaced while a menu is open.
+func sync_cloud_async() -> int:
+	var store := SaveStore.current() as LocalSaveStore
+	if not _connected or not _signed_in or store == null:
+		return -1
+	if _cloud == null:
+		_cloud = CloudSync.new(store, _backend, CLOUD_STATE_PATH)
+	var asked := not _cloud.conflict.is_empty()
+	var scene := get_tree().current_scene
+	var in_menu := scene != null and scene.scene_file_path.begins_with("res://scenes/main_menu/")
+	var result := await _cloud.sync_async(_backend.player_id(), in_menu)
+	if result == CloudSync.Result.WAITING:
+		# Try again on the next tick: a newer cloud copy is waiting for a menu.
+		_cloud_ticks = CLOUD_CHECK_TICKS
+	if result == CloudSync.Result.DOWNLOADED:
+		SessionManager.load_account()
+	elif result == CloudSync.Result.CONFLICT and not asked:
+		cloud_conflict.emit()
+	return result
+
+
+## What the player has to choose between (see [member CloudSync.conflict]); empty when nothing.
+func conflict() -> Dictionary:
+	return {} if _cloud == null or not _signed_in else _cloud.conflict
+
+
+## Applies the player's choice. Returns a [enum CloudSync.Result].
+func resolve_conflict_async(keep_cloud: bool) -> int:
+	if _cloud == null or not _signed_in:
+		return CloudSync.Result.FAILED
+	var result := await _cloud.resolve_async(_backend.player_id(), keep_cloud)
+	if result == CloudSync.Result.DOWNLOADED:
+		SessionManager.load_account()
+	return result
+
+
+## Waits for a running sync, so that the player is not changed under it.
+func _wait_for_cloud() -> void:
+	while _cloud != null and _cloud.busy:
+		await get_tree().process_frame
 
 
 ## Sends queued unlocks and stat increases. Whatever EOS refuses stays for the next flush.
@@ -106,7 +175,9 @@ func online() -> bool:
 func linked_providers_async() -> Array[String]:
 	if not _connected:
 		return []
-	return await _backend.linked_providers_async()
+	var linked: Array[String] = await _backend.linked_providers_async()
+	_signed_in = not linked.is_empty()
+	return linked
 
 
 ## Signs in with a provider's token; returns an [enum EosBackend.SignIn]. When this device moved to another
@@ -115,6 +186,7 @@ func linked_providers_async() -> Array[String]:
 func sign_in_async(provider: String, token: String) -> int:
 	if not _connected:
 		return EosBackend.SignIn.FAILED
+	await _wait_for_cloud()
 	var outcome: int = await _backend.sign_in_async(provider, token)
 	if outcome == EosBackend.SignIn.SWITCHED:
 		var stats := rules.stats()
@@ -130,7 +202,15 @@ func sign_in_async(provider: String, token: String) -> int:
 
 ## Signs out to a new guest. Returns true when it worked.
 func sign_out_async() -> bool:
-	return _connected and await _backend.sign_out_async()
+	if not _connected:
+		return false
+	await _wait_for_cloud()
+	if not await _backend.sign_out_async():
+		return false
+	# The next account starts from its own comparison.
+	_signed_in = false
+	_cloud = null
+	return true
 
 
 ## A new mission scene started: damage tracking for the flawless achievement begins again.

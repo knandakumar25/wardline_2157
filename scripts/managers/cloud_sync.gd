@@ -32,6 +32,13 @@ func _init(store: LocalSaveStore, remote: Object, state_path: String) -> void:
 	_state_path = state_path
 
 
+## Removes the record of the last agreement and the kept cloud copy (account deletion).
+static func forget(state_path: String) -> void:
+	for path: String in [state_path, state_path.get_base_dir().path_join("cloud-replaced.json")]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+
+
 ## The rule, from hashes of the three versions ("" means none). [param local_empty] means this computer has no
 ## campaign. An empty computer never overwrites the cloud without asking: it may have lost its file.
 static func decide(local: String, cloud: String, base: String, local_empty: bool) -> Action:

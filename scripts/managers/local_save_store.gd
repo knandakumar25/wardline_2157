@@ -136,6 +136,14 @@ func replace_data(data: String) -> bool:
 	return true
 
 
+## Erases every save on this computer, with all the copies kept beside it (account deletion).
+func wipe() -> void:
+	_inner = InMemorySaveStore.new()
+	for suffix: String in ["", ".bak", ".tmp", ".corrupt", ".before-cloud", ".before-cloud-test"]:
+		if FileAccess.file_exists(_path + suffix):
+			DirAccess.remove_absolute(_path + suffix)
+
+
 ## The slots, most recently played first.
 func list_slots() -> Array[SaveStore.SaveSlot]:
 	return _inner.list_slots()

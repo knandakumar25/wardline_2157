@@ -41,6 +41,7 @@ var _pending: Array[String] = []
 var _stats_sent := {}
 var _tick := 0.0
 var _path := FILE_PATH
+var _cloud_state_path := CLOUD_STATE_PATH
 ## Null until a signed-in player's first sync.
 var _cloud: CloudSync = null
 var _signed_in := false
@@ -106,7 +107,7 @@ func sync_cloud_async() -> int:
 	if not _connected or not _signed_in or store == null:
 		return -1
 	if _cloud == null:
-		_cloud = CloudSync.new(store, _backend, CLOUD_STATE_PATH)
+		_cloud = CloudSync.new(store, _backend, _cloud_state_path)
 	var asked := not _cloud.conflict.is_empty()
 	var scene := get_tree().current_scene
 	var in_menu := scene != null and scene.scene_file_path.begins_with("res://scenes/main_menu/")
@@ -213,6 +214,42 @@ func sign_out_async() -> bool:
 	return true
 
 
+## Account deletion: deletes the cloud save, signs out to a new guest and, with [param erase_local], erases
+## this computer's saves and achievements. Returns the deleted player's id, which the deletion request needs
+## (EOS lets only the developer remove the player record itself), or "" when it did not finish.
+func delete_account_async(erase_local: bool) -> String:
+	if not _connected or not _signed_in:
+		return ""
+	await _wait_for_cloud()
+	var player: String = _backend.player_id()
+	# Off first, so that no timed sync uploads the save again.
+	_signed_in = false
+	_cloud = null
+	if not await _backend.delete_cloud_async():
+		_signed_in = true
+		return ""
+	CloudSync.forget(_cloud_state_path)
+	if not await _backend.sign_out_async():
+		return ""
+	if erase_local:
+		_erase_local()
+	return player
+
+
+## Erases the saves and achievements kept on this computer.
+func _erase_local() -> void:
+	var store := SaveStore.current() as LocalSaveStore
+	if store != null:
+		store.wipe()
+		SessionManager.current_session_id = -1
+		SessionManager.current_session_data = {}
+		SessionManager.load_account()
+	rules = AchievementRules.new()
+	_stats_sent = {}
+	_pending.clear()
+	save_file()
+
+
 ## A new mission scene started: damage tracking for the flawless achievement begins again.
 func run_started() -> void:
 	damage_taken = false
@@ -303,6 +340,7 @@ func load_file() -> void:
 ## Points the autoload at another file and resets state; tests use this so they never touch real progress.
 func use_file_for_tests(path: String) -> void:
 	_path = path
+	_cloud_state_path = path.get_base_dir().path_join("cloud.json")
 	_persist = true
 	rules = AchievementRules.new()
 	_stats_sent = {}

@@ -43,6 +43,11 @@ func save_cloud_async(text: String) -> bool:
 	return HAuth.is_logged_in() and await HStorage.save_bytes_async(CLOUD_FILE, text.to_utf8_buffer())
 
 
+## Deletes the cloud save. True when it is gone, including when there was none.
+func delete_cloud_async() -> bool:
+	return HAuth.is_logged_in() and await HStorage.delete_async(CLOUD_FILE)
+
+
 ## The names ("google", "amazon") linked to the logged-in EOS player.
 func linked_providers_async() -> Array[String]:
 	var names: Array[String] = []

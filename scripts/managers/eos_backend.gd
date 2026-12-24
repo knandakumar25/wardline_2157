@@ -119,6 +119,12 @@ func save_cloud_async(text: String) -> bool:
 	return account != null and await account.call("save_cloud_async", text)
 
 
+## Deletes the player's cloud save.
+func delete_cloud_async() -> bool:
+	var account := _account_steps()
+	return account != null and await account.call("delete_cloud_async")
+
+
 ## The account script, or null without the plugin.
 func _account_steps() -> RefCounted:
 	if _account == null and _node("HAuth") != null:

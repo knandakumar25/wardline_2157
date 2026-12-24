@@ -15,3 +15,4 @@
 - `tools/cutscene/validate_*.py` and `create_city_voice.py` still read the deleted C# overlay files and need rewriting for the GDScript ones.
 - Nothing was played after the C# to GDScript switch; the tests and scene loads are headless. Hot code (player, bosses, drawing) has not been profiled.
 - **Epic Online Services:** wired up through the EOSG plugin, untested against Epic. Needs portal setup and `eos_config.cfg` (`docs/EOS_PLAN.md`).
+- **Privacy policy (get back to this, 2026-12-24):** the website page has placeholders for the owner or business name and a contact email, is not published, and its legal reasons have not been checked by anyone qualified.

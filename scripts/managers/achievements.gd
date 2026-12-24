@@ -97,6 +97,42 @@ func _flush() -> void:
 	_flushing = false
 
 
+## True once EOS is connected, which account sign-in needs.
+func online() -> bool:
+	return _connected
+
+
+## The accounts ("google", "amazon") this player is signed in with.
+func linked_providers_async() -> Array[String]:
+	if not _connected:
+		return []
+	return await _backend.linked_providers_async()
+
+
+## Signs in with a provider's token; returns an [enum EosBackend.SignIn]. When this device moved to another
+## player, unlocks are sent again (harmless if held) and only later stat increases are sent, because the
+## account's totals already exist and EOS adds what it is given.
+func sign_in_async(provider: String, token: String) -> int:
+	if not _connected:
+		return EosBackend.SignIn.FAILED
+	var outcome: int = await _backend.sign_in_async(provider, token)
+	if outcome == EosBackend.SignIn.SWITCHED:
+		var stats := rules.stats()
+		for stat_name in stats:
+			_stats_sent[stat_name] = int(stats[stat_name])
+		save_file()
+		for id in rules.unlocked:
+			if not _pending.has(id):
+				_pending.append(id)
+		_flush()
+	return outcome
+
+
+## Signs out to a new guest. Returns true when it worked.
+func sign_out_async() -> bool:
+	return _connected and await _backend.sign_out_async()
+
+
 ## A new mission scene started: damage tracking for the flawless achievement begins again.
 func run_started() -> void:
 	damage_taken = false

@@ -38,3 +38,22 @@ Achievement icons (locked and unlocked, 512x512) are in `store/eos_achievements/
 - Android: the plugin requires **Use Gradle Build** in the Android export preset and a minimum SDK it states in the export dialog. EOS sends a device identifier to Epic, so declare it in the Play Store data safety form.
 - Headless tests while the editor is open: the editor locks the plugin's temporary library copy and a second Godot cannot load the plugin. Close the editor first.
 - First blood means the first enemy defeated (Mission 1 has no encounters).
+
+## Google and Amazon sign-in with cloud saves (approved 2026-12-23, proof stage)
+
+Optional sign-in; guests stay local. Saves and settings go to EOS Player Data Storage. The website only signs in, shows the account and takes deletion requests. A small Vercel service holds the secrets.
+
+- `eos_config.cfg` now also needs `encryption_key` (64 hex characters). Keep it for every release.
+- The plugin creates an EOS user on a first external login. To keep a guest's achievements, the game must call EOS Connect itself and link the account instead.
+- Proof (editor closed, own terminal): `python tools/eos_proof/prove.py storage`, then `google`, then `amazon`.
+- 2026-12-23: `storage` failed with `ClientPolicyMissingAction`; `google` and `amazon` not run. After the owner enabled Player Data Storage, `storage` passed (saved and read back).
+- `prove.py google` now reads a downloaded Desktop client file (`client_secret*.json`) from Downloads; the one there on 2026-12-23 is a Web client, so a Desktop client is still needed.
+- Desktop client created; `google` run: Google sign-in worked, EOS answered `ConnectExternalServiceConfigurationFailure` (check the Google identity provider in the Epic portal).
+- Then PASS: EOS accepted the Google token after Google was mapped to the Live sandbox (adding the provider alone is not enough). Amazon and website checks still not run.
+- `amazon` also PASSED: Amazon accepted `http://localhost:8765/` and needs no secret with PKCE; EOS answered `InvalidParameters` until a display name (`user_login_info`) was sent. Only the website check is left in step 1. Privacy page `/privacy` named in the Amazon profile does not exist yet.
+
+### Game sign-in (2026-12-23)
+
+Game sign-in built (not committed, not yet tried by the owner): `oauth_sign_in.gd` (browser, PKCE, loopback; no service on Vercel for the game), `eos_account.gd` (link to the guest, move the device to an existing account, sign out), `account_panel.gd`, an Account button in Settings, 10 strings in 17 languages (machine-written, unchecked). `eos_config.cfg` has `[google]` and `[amazon]`. Passed: oauth sign-in, achievements, written localization, system language and menu focus tests; a windowed run showed the panel with EOS connected. The test runner deletes tracked `reports/` folders; restored with `git restore reports/`. Compliance guard: BLOCKED, 2 critical, both flagged in EOS SDK headers; in-app account deletion and a privacy policy are really missing.
+
+Live run through Godot AI with the owner: Google then Amazon sign-in both worked on the same player (`Signed in with: Google, Amazon`), and Google was still signed in after a restart. Sign-out then worked too (back to guest). Fixed: focus was lost after sign-out (not rerun). Not tried: moving a device to an existing account, controller navigation.

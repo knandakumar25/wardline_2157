@@ -1,0 +1,184 @@
+class_name OAuthSignIn
+extends RefCounted
+## Signs a player in to Google or Amazon in their own browser (authorization code with PKCE) and returns the
+## token EOS Connect wants. The browser comes back to a one-off listener on this computer. Nothing is stored
+## and nothing is logged: the code and tokens stay in memory.
+##
+## Client ids come from the [code][google][/code] and [code][amazon][/code] sections of eos_config.cfg. Google
+## desktop clients also need their secret, which therefore ships with the game; Google treats desktop apps as
+## unable to keep one, and PKCE is what protects the sign-in. Amazon needs none.
+
+## The port is part of the return address registered with Amazon, so it cannot be picked freely.
+const PORT := 8765
+const TIMEOUT_SECONDS := 300.0
+## A redirect request larger than this is not one of ours.
+const MAX_REQUEST_BYTES := 8192
+const PROVIDERS := {
+	"google": {
+		"authorize": "https://accounts.google.com/o/oauth2/v2/auth",
+		"token": "https://oauth2.googleapis.com/token",
+		"scope": "openid",
+		"redirect": "http://127.0.0.1:8765/",
+		"wanted": "id_token",
+		"needs_secret": true,
+	},
+	"amazon": {
+		"authorize": "https://www.amazon.com/ap/oa",
+		"token": "https://api.amazon.com/auth/o2/token",
+		"scope": "profile:user_id",
+		"redirect": "http://localhost:8765/",
+		"wanted": "access_token",
+		"needs_secret": false,
+	},
+}
+
+## Set by [method cancel]; the wait for the browser stops at the next frame.
+var _cancelled := false
+
+
+## Returns [code]{client_id, client_secret}[/code] for [param provider] from the first of [param paths] that
+## has what it needs, or an empty dictionary.
+static func read_client(provider: String, paths: Array[String] = EosBackend.CONFIG_PATHS) -> Dictionary:
+	if not PROVIDERS.has(provider):
+		return {}
+	for path in paths:
+		var file := ConfigFile.new()
+		if file.load(path) != OK:
+			continue
+		var client_id := str(file.get_value(provider, "client_id", "")).strip_edges()
+		var secret := str(file.get_value(provider, "client_secret", "")).strip_edges()
+		if not client_id.is_empty() and (not secret.is_empty() or not PROVIDERS[provider]["needs_secret"]):
+			return {"client_id": client_id, "client_secret": secret}
+	return {}
+
+
+## Base64 with the URL-safe alphabet and no padding, as PKCE requires.
+static func base64_url(bytes: PackedByteArray) -> String:
+	return Marshalls.raw_to_base64(bytes).replace("+", "-").replace("/", "_").replace("=", "")
+
+
+## The S256 code challenge for [param verifier].
+static func challenge_for(verifier: String) -> String:
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	context.update(verifier.to_utf8_buffer())
+	return base64_url(context.finish())
+
+
+## The sign-in page address for [param provider].
+static func authorize_url(provider: String, client_id: String, state: String, verifier: String) -> String:
+	var settings: Dictionary = PROVIDERS[provider]
+	return "%s?%s" % [settings["authorize"], form_encode({
+		"client_id": client_id, "redirect_uri": settings["redirect"], "response_type": "code",
+		"scope": settings["scope"], "state": state, "code_challenge": challenge_for(verifier),
+		"code_challenge_method": "S256",
+	})]
+
+
+## [param fields] as a form or query string.
+static func form_encode(fields: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for key: String in fields:
+		parts.append("%s=%s" % [key.uri_encode(), str(fields[key]).uri_encode()])
+	return "&".join(parts)
+
+
+## Reads the browser's request line. Returns [code]{}[/code] for anything that is not the answer to this run
+## (wrong or missing [param state]), else [code]{code}[/code] or [code]{error}[/code].
+static func parse_redirect(request: String, state: String) -> Dictionary:
+	var words := request.get_slice("\r\n", 0).split(" ")
+	if words.size() < 2 or words[0] != "GET" or not words[1].begins_with("/?"):
+		return {}
+	var query := {}
+	for pair in words[1].substr(2).split("&", false):
+		query[pair.get_slice("=", 0).uri_decode()] = pair.substr(pair.find("=") + 1).uri_decode()
+	if query.get("state") != state:
+		return {}
+	if query.has("code"):
+		return {"code": query["code"]}
+	return {"error": str(query.get("error", "no code"))}
+
+
+## Stops a sign-in that is waiting for the browser.
+func cancel() -> void:
+	_cancelled = true
+
+
+## Opens the browser, waits for the player and returns the provider's token, or "" when it did not finish
+## (cancelled, refused, timed out, port in use or no client configured). [param host] is a node in the tree
+## that can carry the HTTP request.
+func request_token_async(provider: String, host: Node) -> String:
+	_cancelled = false
+	var client := read_client(provider)
+	if client.is_empty():
+		return ""
+	var server := TCPServer.new()
+	if server.listen(PORT, "127.0.0.1") != OK:
+		push_warning("Sign-in: port %d is in use." % PORT)
+		return ""
+	var crypto := Crypto.new()
+	var verifier := base64_url(crypto.generate_random_bytes(48))
+	var state := base64_url(crypto.generate_random_bytes(16))
+	OS.shell_open(authorize_url(provider, client["client_id"], state, verifier))
+	var answer: Dictionary = await _wait_for_redirect(server, state, host.get_tree())
+	server.stop()
+	if not answer.has("code") or not is_instance_valid(host):
+		return ""
+	var fields := {
+		"grant_type": "authorization_code", "code": answer["code"], "client_id": client["client_id"],
+		"redirect_uri": PROVIDERS[provider]["redirect"], "code_verifier": verifier,
+	}
+	if not str(client["client_secret"]).is_empty():
+		fields["client_secret"] = client["client_secret"]
+	return await _exchange(PROVIDERS[provider], fields, host)
+
+
+## Serves connections until one answers this run, or the time runs out or [method cancel] is called.
+func _wait_for_redirect(server: TCPServer, state: String, tree: SceneTree) -> Dictionary:
+	var deadline := Time.get_ticks_msec() + int(TIMEOUT_SECONDS * 1000)
+	var peers: Array[StreamPeerTCP] = []
+	var received: Array[String] = []
+	while not _cancelled and Time.get_ticks_msec() < deadline:
+		if server.is_connection_available():
+			peers.append(server.take_connection())
+			received.append("")
+		for i in peers.size():
+			var peer := peers[i]
+			peer.poll()
+			if peer.get_status() != StreamPeerTCP.STATUS_CONNECTED or peer.get_available_bytes() <= 0:
+				continue
+			if received[i].length() > MAX_REQUEST_BYTES:
+				continue
+			received[i] += peer.get_utf8_string(peer.get_available_bytes())
+			if not received[i].contains("\r\n"):
+				continue
+			var answer := parse_redirect(received[i], state)
+			if answer.is_empty():
+				continue
+			var body := "You can close this tab and return to the game."
+			peer.put_data(("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s"
+					% [body.length(), body]).to_utf8_buffer())
+			peer.disconnect_from_host()
+			return answer
+		await tree.process_frame
+	return {}
+
+
+## Swaps the code for tokens and returns the one EOS wants, or "".
+func _exchange(settings: Dictionary, fields: Dictionary, host: Node) -> String:
+	var http := HTTPRequest.new()
+	http.timeout = 30.0
+	host.add_child(http)
+	var token := ""
+	if http.request(settings["token"], ["Content-Type: application/x-www-form-urlencoded"], HTTPClient.METHOD_POST,
+			form_encode(fields)) == OK:
+		var reply: Array = await http.request_completed
+		if reply[0] == HTTPRequest.RESULT_SUCCESS and reply[1] == 200:
+			var data: Variant = JSON.parse_string((reply[3] as PackedByteArray).get_string_from_utf8())
+			if data is Dictionary:
+				token = str(data.get(settings["wanted"], ""))
+		else:
+			# The body can name the client; the status is enough to find the cause.
+			push_warning("Sign-in: the token request failed (result %d, status %d)." % [reply[0], reply[1]])
+	http.queue_free()
+	return token

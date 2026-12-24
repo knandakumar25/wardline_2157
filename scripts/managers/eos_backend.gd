@@ -2,7 +2,8 @@ class_name EosBackend
 extends RefCounted
 ## The only code that talks to Epic Online Services, through the EOSG plugin (addons/epic-online-services-godot).
 ## It signs in silently with a Device ID (no Epic account, no screen), unlocks achievements and ingests stat
-## increases. No cloud saves, leaderboards or presence.
+## increases. It can also tie a Google or Amazon account to that player
+## (scripts/managers/eos_account.gd). No cloud saves, leaderboards or presence.
 ##
 ## The ids and client secret come from a git-ignored ConfigFile, [code]eos_config.cfg[/code] (see
 ## docs/EOS_PLAN.md), never from Project Settings, which are committed to a public repository. Without the file,
@@ -15,6 +16,15 @@ const CREDENTIALS_SCRIPT := "res://addons/epic-online-services-godot/heos/hcrede
 const REQUIRED_KEYS: Array[String] = ["product_id", "sandbox_id", "deployment_id", "client_id", "client_secret"]
 ## Shown by EOS for this player; the game has no names or accounts.
 const DISPLAY_NAME := "Player"
+
+
+## What [method sign_in_async] returns; the same order as the outcomes in eos_account.gd.
+enum SignIn { LINKED, SWITCHED, OTHER_PLAYER, FAILED }
+
+const ACCOUNT_SCRIPT := "res://scripts/managers/eos_account.gd"
+
+## The account steps, loaded once the plugin is known to be present.
+var _account: RefCounted = null
 
 
 ## Returns the first complete [code][eos][/code] section among [param paths], or an empty dictionary.
@@ -51,6 +61,35 @@ func connect_async() -> bool:
 	if not await platform.call("setup_eos_async", credentials):
 		return false
 	return await auth.call("login_anonymous_async", DISPLAY_NAME)
+
+
+## The accounts ("google", "amazon") linked to this player; empty for a guest or when offline.
+func linked_providers_async() -> Array[String]:
+	var account := _account_steps()
+	if account == null:
+		return []
+	return await account.call("linked_providers_async")
+
+
+## Ties the account behind [param token] to this player, or moves this device to the account's player.
+func sign_in_async(provider: String, token: String) -> SignIn:
+	var account := _account_steps()
+	if account == null:
+		return SignIn.FAILED
+	return await account.call("sign_in_async", provider, token)
+
+
+## Starts a new guest on this device. Returns true when it worked.
+func sign_out_async() -> bool:
+	var account := _account_steps()
+	return account != null and await account.call("sign_out_async")
+
+
+## The account script, or null without the plugin.
+func _account_steps() -> RefCounted:
+	if _account == null and _node("HAuth") != null:
+		_account = load(ACCOUNT_SCRIPT).new()
+	return _account
 
 
 ## Unlocks one achievement. Returns true when EOS accepted it.

@@ -39,6 +39,8 @@ The game scripts are GDScript. The C# was deleted (last C# tree: any commit befo
 - Saves from the earlier engine port are not imported.
 - Saved games can be deleted one at a time or all at once from Continue on the main menu.
 
+Signing in with Google or Amazon is optional (Windows, Settings, Account) and ties your achievements to that account. It needs `[google]` and `[amazon]` sections in `eos_config.cfg`. Saves are still local only; cloud saves are not built. See `docs/EOS_PLAN.md`.
+
 ## Test
 
 - Game rules and scenes: GdUnit4 suites in `tests/` and `tests/ported/` (command in `docs/agents/tech.md`).

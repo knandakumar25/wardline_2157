@@ -183,6 +183,7 @@ func update_localized_texts(root: Control) -> void:
 		_set_text(_settings_popup, AUDIO + "/VBoxContainer/LanguageLabel", tr("Language"))
 		_set_text(_settings_popup, "VBoxContainer/ButtonContainer/ApplyButton", tr("Apply"))
 		_set_text(_settings_popup, "VBoxContainer/ButtonContainer/CloseButton", tr("Close"))
+		_set_text(_settings_popup, "VBoxContainer/ButtonContainer/AccountButton", tr("Account"))
 		_set_text(_settings_popup, AUDIO + "/VBoxContainer/ControlsButton", tr("// REBIND CONTROLS"))
 		_set_text(_settings_popup, AUDIO + "/VBoxContainer/DisplayLabel", tr("Display Mode"))
 	populate_display_mode_buttons()

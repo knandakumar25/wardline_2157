@@ -81,6 +81,7 @@ func _initialize_managers() -> void:
 		get_node_or_null(audio + "DisplayDropdown"))
 	_settings_manager.populate_language_buttons()
 	_settings_manager.populate_display_mode_buttons()
+	_add_account_button()
 	_input_manager = MenuInputManager.new()
 	_input_manager.name = "MenuInputManager"
 	add_child(_input_manager)
@@ -103,6 +104,36 @@ func _initialize_managers() -> void:
 		get_node("ContinuePopup/VBoxContainer/ScrollContainer/SessionsContainer"),
 		get_node("ButtonContainer/ContinueButton"), get_node("ConfirmPopup"),
 		get_node("ConfirmPopup/VBoxContainer/ConfirmLabel"))
+
+
+## Puts an Account button between Apply and Close in the settings popup. Windows only: the sign-in returns
+## to a listener on this computer, which has not been built or tried for phones or other systems.
+func _add_account_button() -> void:
+	var row := get_node_or_null("SettingsPopup/VBoxContainer/ButtonContainer") as HBoxContainer
+	if row == null or not OS.has_feature("windows"):
+		return
+	var button := Button.new()
+	button.name = "AccountButton"
+	button.text = tr("Account")
+	button.custom_minimum_size = Vector2(180, 60)
+	_settings_manager.style_cyber_button(button, load(MenuSettingsManager.ORBITRON) as Font, MenuSettingsManager.CYAN)
+	row.add_child(button)
+	row.move_child(button, 1)
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(20, 0)
+	row.add_child(spacer)
+	row.move_child(spacer, 2)
+	button.pressed.connect(_on_account_pressed)
+
+
+## Opens the account panel over the settings popup.
+func _on_account_pressed() -> void:
+	var panel := AccountPanel.new()
+	panel.closed.connect(func() -> void:
+		var button := get_node_or_null("SettingsPopup/VBoxContainer/ButtonContainer/AccountButton") as Control
+		if button != null:
+			button.grab_focus())
+	add_child(panel)
 
 
 ## Translates [param text] (kept static so other menu scripts can share it).

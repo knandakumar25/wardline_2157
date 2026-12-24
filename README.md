@@ -41,6 +41,8 @@ The game scripts are GDScript. The C# was deleted (last C# tree: any commit befo
 
 Signing in with Google or Amazon is optional (Windows, Settings, Account). It ties achievements to the account and keeps campaigns, settings and progression in EOS Player Data Storage (cloud saves). It needs `[google]`, `[amazon]` and an `[eos] encryption_key` in `eos_config.cfg`; never change that key once players have saves. The saves are compared at start, about every 30 seconds after a change, every 5 minutes otherwise, and when the account panel opens; they are only replaced while a menu is open. If both the cloud and the computer changed, the player chooses. The replaced copy is kept in `saves/local/` (`saves.json.before-cloud` or `cloud-replaced.json`). Upload and read-back have been tried on one computer; download to a second computer and the conflict choice have only been tested with a fake cloud. The account panel also deletes the account and links the privacy policy; the Epic player record is removed by the developer after the player sends the request. See `docs/EOS_PLAN.md`.
 
+Email sign-in (test, 2026-12-24): a third button for the game's own accounts, kept by the website's AWS stack (no Cognito). The game opens the website, you sign in there, and the browser returns a one-time code to `localhost:8765`; `eos_config.cfg` names the addresses in `[email]` (`page`, `api`). A sign-in from the game worked on one computer on 2026-12-24. Not released.
+
 ## Test
 
 - Game rules and scenes: GdUnit4 suites in `tests/` and `tests/ported/` (command in `docs/agents/tech.md`).

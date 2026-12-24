@@ -60,6 +60,8 @@ func linked_providers_async() -> Array[String]:
 			names.append("google")
 		elif account.account_id_type == EOS.ExternalAccountType.Amazon:
 			names.append("amazon")
+		elif account.account_id_type == EOS.ExternalAccountType.Openid:
+			names.append("email")
 	return names
 
 
@@ -72,11 +74,15 @@ func sign_in_async(provider: String, token: String) -> Outcome:
 	var linked := await linked_providers_async()
 	var options := EOS.Connect.LoginOptions.new()
 	options.credentials = EOS.Connect.Credentials.new()
-	options.credentials.type = EOS.ExternalCredentialType.GoogleIdToken if provider == "google" \
-			else EOS.ExternalCredentialType.AmazonAccessToken
+	# Email accounts are Epic's "OpenID" provider, which checks the ID token against our published key.
+	options.credentials.type = {"google": EOS.ExternalCredentialType.GoogleIdToken,
+			"amazon": EOS.ExternalCredentialType.AmazonAccessToken,
+			"email": EOS.ExternalCredentialType.OpenidAccessToken}[provider]
 	options.credentials.token = token
-	options.user_login_info = EOS.Connect.UserLoginInfo.new()
-	options.user_login_info.display_name = DISPLAY_NAME
+	# OpenID takes the name from the token, and sending one is rejected as InvalidParameters.
+	if provider != "email":
+		options.user_login_info = EOS.Connect.UserLoginInfo.new()
+		options.user_login_info.display_name = DISPLAY_NAME
 	# Called directly: HAuth's login would create a new EOS player for a new account.
 	var result: Dictionary = await EOS.Connect.ConnectInterface.login(options).completed
 	if result.result_code == EOS.Result.InvalidUser and result.continuance_token:

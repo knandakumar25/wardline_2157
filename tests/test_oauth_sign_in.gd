@@ -40,3 +40,30 @@ func test_read_client() -> void:
 	assert_dict(OAuthSignIn.read_client("amazon", paths)).is_equal({"client_id": "a", "client_secret": ""})
 	assert_dict(OAuthSignIn.read_client("other", paths)).is_empty()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+## Email sign-in opens the website's page and swaps the code at our API; both addresses come from the settings.
+func test_email_client_and_address() -> void:
+	var path := "user://test_oauth_email.cfg"
+	var file := ConfigFile.new()
+	file.set_value("email", "page", "https://site.example/")
+	file.save(path)
+	var paths: Array[String] = [path]
+	assert_dict(OAuthSignIn.read_client("email", paths)).is_empty()
+	file.set_value("email", "api", "http://api.example")
+	file.save(path)
+	assert_dict(OAuthSignIn.read_client("email", paths)).is_empty()
+	file.set_value("email", "api", "https://api.example/")
+	file.save(path)
+	var client := OAuthSignIn.read_client("email", paths)
+	assert_dict(client).is_equal({"client_id": "", "client_secret": "",
+			"page": "https://site.example", "api": "https://api.example"})
+	var url := OAuthSignIn.authorize_url("email", "", "the-state", "the-verifier", client["page"])
+	assert_str(url).starts_with("https://site.example/?game=1&")
+	assert_str(url).contains("state=the-state")
+	assert_str(url).contains("code_challenge=" + OAuthSignIn.challenge_for("the-verifier"))
+	assert_str(url).ends_with("#account")
+	assert_str(url).not_contains("the-verifier")
+	assert_str(OAuthSignIn.token_address("email", client)).is_equal("https://api.example/auth/game")
+	assert_str(OAuthSignIn.token_address("amazon", {})).is_equal("https://api.amazon.com/auth/o2/token")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

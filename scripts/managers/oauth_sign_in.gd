@@ -1,12 +1,15 @@
 class_name OAuthSignIn
 extends RefCounted
-## Signs a player in to Google or Amazon in their own browser (authorization code with PKCE) and returns the
+## Signs a player in to Google, Amazon or the game's own email accounts in their own browser (authorization code with PKCE) and returns the
 ## token EOS Connect wants. The browser comes back to a one-off listener on this computer. Nothing is stored
 ## and nothing is logged: the code and tokens stay in memory.
 ##
 ## Client ids come from the [code][google][/code] and [code][amazon][/code] sections of eos_config.cfg. Google
 ## desktop clients also need their secret, which therefore ships with the game; Google treats desktop apps as
-## unable to keep one, and PKCE is what protects the sign-in. Amazon needs none.
+## unable to keep one, and PKCE is what protects the sign-in. Amazon needs none. Email accounts are our own: the
+## player signs in on the website, which sends the browser back here with a one-time code, and our AWS API
+## swaps it for the token. The [code][email][/code] section names the website ([code]page[/code]) and the API
+## ([code]api[/code]), both https.
 
 ## The port is part of the return address registered with Amazon, so it cannot be picked freely.
 const PORT := 8765
@@ -30,20 +33,34 @@ const PROVIDERS := {
 		"wanted": "access_token",
 		"needs_secret": false,
 	},
+	# The token address is a path on the API the settings name. Signing up takes an emailed code, so wait longer.
+	"email": {
+		"token": "/auth/game",
+		"redirect": "http://localhost:8765/",
+		"wanted": "id_token",
+		"needs_secret": false,
+		"timeout": 900.0,
+	},
 }
 
 ## Set by [method cancel]; the wait for the browser stops at the next frame.
 var _cancelled := false
 
 
-## Returns [code]{client_id, client_secret}[/code] for [param provider] from the first of [param paths] that
-## has what it needs, or an empty dictionary.
+## Returns [code]{client_id, client_secret}[/code] (email adds [code]page[/code] and [code]api[/code], with an empty id)
+## for [param provider] from the first of [param paths] that has what it needs, or an empty dictionary.
 static func read_client(provider: String, paths: Array[String] = EosBackend.CONFIG_PATHS) -> Dictionary:
 	if not PROVIDERS.has(provider):
 		return {}
 	for path in paths:
 		var file := ConfigFile.new()
 		if file.load(path) != OK:
+			continue
+		if provider == "email":
+			var page := str(file.get_value(provider, "page", "")).strip_edges().trim_suffix("/")
+			var api := str(file.get_value(provider, "api", "")).strip_edges().trim_suffix("/")
+			if page.begins_with("https://") and api.begins_with("https://"):
+				return {"client_id": "", "client_secret": "", "page": page, "api": api}
 			continue
 		var client_id := str(file.get_value(provider, "client_id", "")).strip_edges()
 		var secret := str(file.get_value(provider, "client_secret", "")).strip_edges()
@@ -65,14 +82,24 @@ static func challenge_for(verifier: String) -> String:
 	return base64_url(context.finish())
 
 
-## The sign-in page address for [param provider].
-static func authorize_url(provider: String, client_id: String, state: String, verifier: String) -> String:
+## The sign-in page address for [param provider]; [param page] is our website, used for email only.
+static func authorize_url(provider: String, client_id: String, state: String, verifier: String,
+		page: String = "") -> String:
 	var settings: Dictionary = PROVIDERS[provider]
+	# The website always returns to localhost:8765 itself, so no return address is sent to it.
+	if provider == "email":
+		return "%s/?%s#account" % [page, form_encode({"game": "1", "state": state,
+				"code_challenge": challenge_for(verifier)})]
 	return "%s?%s" % [settings["authorize"], form_encode({
 		"client_id": client_id, "redirect_uri": settings["redirect"], "response_type": "code",
 		"scope": settings["scope"], "state": state, "code_challenge": challenge_for(verifier),
 		"code_challenge_method": "S256",
 	})]
+
+
+## Where [param provider]'s code is swapped for a token; [param client] supplies the email API.
+static func token_address(provider: String, client: Dictionary) -> String:
+	return str(client.get("api", "")) + str(PROVIDERS[provider]["token"])
 
 
 ## [param fields] as a form or query string.
@@ -119,8 +146,9 @@ func request_token_async(provider: String, host: Node) -> String:
 	var crypto := Crypto.new()
 	var verifier := base64_url(crypto.generate_random_bytes(48))
 	var state := base64_url(crypto.generate_random_bytes(16))
-	OS.shell_open(authorize_url(provider, client["client_id"], state, verifier))
-	var answer: Dictionary = await _wait_for_redirect(server, state, host.get_tree())
+	OS.shell_open(authorize_url(provider, client["client_id"], state, verifier, client.get("page", "")))
+	var seconds: float = PROVIDERS[provider].get("timeout", TIMEOUT_SECONDS)
+	var answer: Dictionary = await _wait_for_redirect(server, state, host.get_tree(), seconds)
 	server.stop()
 	if not answer.has("code") or not is_instance_valid(host):
 		return ""
@@ -130,12 +158,12 @@ func request_token_async(provider: String, host: Node) -> String:
 	}
 	if not str(client["client_secret"]).is_empty():
 		fields["client_secret"] = client["client_secret"]
-	return await _exchange(PROVIDERS[provider], fields, host)
+	return await _exchange(PROVIDERS[provider], token_address(provider, client), fields, host)
 
 
 ## Serves connections until one answers this run, or the time runs out or [method cancel] is called.
-func _wait_for_redirect(server: TCPServer, state: String, tree: SceneTree) -> Dictionary:
-	var deadline := Time.get_ticks_msec() + int(TIMEOUT_SECONDS * 1000)
+func _wait_for_redirect(server: TCPServer, state: String, tree: SceneTree, seconds: float) -> Dictionary:
+	var deadline := Time.get_ticks_msec() + int(seconds * 1000)
 	var peers: Array[StreamPeerTCP] = []
 	var received: Array[String] = []
 	while not _cancelled and Time.get_ticks_msec() < deadline:
@@ -165,12 +193,12 @@ func _wait_for_redirect(server: TCPServer, state: String, tree: SceneTree) -> Di
 
 
 ## Swaps the code for tokens and returns the one EOS wants, or "".
-func _exchange(settings: Dictionary, fields: Dictionary, host: Node) -> String:
+func _exchange(settings: Dictionary, address: String, fields: Dictionary, host: Node) -> String:
 	var http := HTTPRequest.new()
 	http.timeout = 30.0
 	host.add_child(http)
 	var token := ""
-	if http.request(settings["token"], ["Content-Type: application/x-www-form-urlencoded"], HTTPClient.METHOD_POST,
+	if http.request(address, ["Content-Type: application/x-www-form-urlencoded"], HTTPClient.METHOD_POST,
 			form_encode(fields)) == OK:
 		var reply: Array = await http.request_completed
 		if reply[0] == HTTPRequest.RESULT_SUCCESS and reply[1] == 200:

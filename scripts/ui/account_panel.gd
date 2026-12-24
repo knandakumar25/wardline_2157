@@ -1,13 +1,13 @@
 class_name AccountPanel
 extends ColorRect
-## The account window over the settings popup: who is signed in, Google and Amazon sign-in, sign-out.
+## The account window over the settings popup: who is signed in, Google, Amazon and email sign-in, sign-out.
 ## Signing in is optional. It also shows the state of cloud saves and asks which to keep when the cloud and
 ## this computer differ. It also deletes the account and links the privacy policy. Built in code; it frees itself on Close and emits [signal closed].
 
 ## The window is closing.
 signal closed
 
-const NAMES := {"google": "Google", "amazon": "Amazon"}
+const NAMES := {"google": "Google", "amazon": "Amazon", "email": "Email"}
 const PRIVACY_URL := "https://wardline-2157-web.vercel.app/privacy"
 ## The website's support form, filled in as a deletion request for the player id.
 const DELETION_URL := "https://wardline-2157-web.vercel.app/?delete=%s#support"

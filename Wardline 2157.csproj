@@ -28,7 +28,7 @@
     <PackageReference Include="NUnit" Version="4.3.2" />
   </ItemGroup>
   <ItemGroup Condition="'$(Configuration)' != 'Debug'">
-    <Compile Remove="tests/**/*.cs" />
+    <Compile Remove="tests/**/*.cs;gdunit4_testadapter_v5/**/*.cs" />
   </ItemGroup>
 
   <!-- Stop with a clear message on a fresh clone. -->

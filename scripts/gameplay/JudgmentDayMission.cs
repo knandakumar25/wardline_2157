@@ -120,7 +120,7 @@ public partial class JudgmentDayMission : LaterCodeLevel, IFiniteCombatHost
         foreach (float wx in new[] { 1600f, 1850f, 6500f, 8800f, 12500f, 15000f, 20000f, 24500f })
         {
             // Keep 160 px beneath decorative supports so ground defenders remain reachable.
-            AddPlatform(wx, 240, 24, 200, PalaceSurface.Wall, false);
+            AddPlatform(wx, 260, 24, 180, PalaceSurface.Wall, false);
         }
 
         // Sector 1: Singularity Ingress Gantry

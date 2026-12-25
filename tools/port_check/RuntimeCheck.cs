@@ -52,7 +52,7 @@ public partial class PortCheck
             OperativeProfile now = OperativeRegistry.GetProfile(name);
             Expect(was.Get("id").AsString() == now.Id && was.Get("max_health").AsDouble() == now.MaxHealth
                 && was.Get("max_shield").AsDouble() == now.MaxShield && was.Get("dash_speed").AsDouble() == now.DashSpeed
-                && Mathf.IsEqualApprox(was.Get("damage_reduction").AsDouble(), now.DamageReduction)
+                && Mathf.IsEqualApprox(was.Get("damage_reduction").AsSingle(), now.DamageReduction)
                 && was.Get("theme_color").AsColor().IsEqualApprox(now.ThemeColor), "profile " + name);
         }
 

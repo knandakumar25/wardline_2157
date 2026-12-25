@@ -121,7 +121,7 @@ public partial class CyberNexusMission : LaterCodeLevel, IFiniteCombatHost
         foreach (float wx in new[] { 1700f, 1880f, 6300f, 8500f, 12300f, 14900f, 19500f, 23900f })
         {
             // Keep 160 px beneath decorative supports so ground defenders remain reachable.
-            AddPlatform(wx, 240, 24, 200, PalaceSurface.Wall, false);
+            AddPlatform(wx, 260, 24, 180, PalaceSurface.Wall, false);
         }
 
         // Sector 1: Main Ingress Gantry

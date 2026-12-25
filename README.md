@@ -74,3 +74,11 @@ The game has not been signed off. See [docs/OPEN_ITEMS.md](docs/OPEN_ITEMS.md).
 The open world also has Rio de Janeiro, Reykjavik, Sydney and the Xelthara Mothership, reached from the Skyport once Mission 12 is cleared. They are untested by hand. See [docs/OPEN_WORLD_EXPANSION.md](docs/OPEN_WORLD_EXPANSION.md).
 
 Achievement icons for the Epic portal: `store/eos_achievements/` (`python tools/art/make_eos_icons.py`).
+
+## C# port (branch `csharp-port`, in progress)
+
+The game is moving from GDScript to C#. It still runs on GDScript until the port is finished. To build the C# assembly:
+
+1. Use the Godot 4.8 .NET (mono) editor and a .NET SDK.
+2. Download Epic's EOS C# SDK 1.20.1.3 and run `python -I tools/setup_eos_sdk.py <zip>`.
+3. Run `dotnet build "Wardline 2157.sln"`.

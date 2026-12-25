@@ -90,6 +90,7 @@ public partial class WildfireEncounter : Node2D
     private void MemberDefeated(int index, int generation)
     {
         if (generation != _generation || !Active || !_dead.Add(index)) return;
+        GameAchievements.Instance?.EnemyDefeated();
         Mission.RewardMember($"{Id}:{index}");
         if (_dead.Count != Members.Length) return;
         if (Mission.TryCompleteCombatEvent("encounter:" + Id)) Active = false;

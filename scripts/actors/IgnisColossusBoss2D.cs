@@ -194,6 +194,7 @@ public partial class IgnisColossusBoss2D : CharacterBody2D
             }
         }
 
+        GameAchievements.Instance?.BossDefeated(this);
         EmitSignal(SignalName.BossDefeated);
 
         if (IsInsideTree())

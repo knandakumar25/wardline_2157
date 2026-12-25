@@ -134,6 +134,7 @@ public partial class NexusOverseerBoss2D : CharacterBody2D
         // Accepted defeat immediately removes the hurtbox; visual fade may outlive checkpoint recovery.
         SetDeferred(CollisionObject2D.PropertyName.CollisionLayer, 0);
         SetDeferred(CollisionObject2D.PropertyName.CollisionMask, 0);
+        GameAchievements.Instance?.BossDefeated(this);
         EmitSignal(SignalName.BossDefeated);
 
         // Clear active hostile projectiles

@@ -145,6 +145,11 @@ public partial class CyberButton : Control
 		else if (what == NotificationTranslationChanged)
 		{
 			UpdateLocalization();
+			UpdateChildLayout();
+		}
+		else if (what == NotificationLayoutDirectionChanged)
+		{
+			UpdateChildLayout();
 		}
 		else if (what == NotificationVisibilityChanged && !IsVisibleInTree())
 		{
@@ -199,7 +204,9 @@ public partial class CyberButton : Control
 		_labelLayer = new Control
 		{
 			Name = "LabelOverlay",
-			MouseFilter = MouseFilterEnum.Ignore
+			MouseFilter = MouseFilterEnum.Ignore,
+			// Placed by hand in UpdateChildLayout: automatic mirroring put right-to-left text off the button.
+			LayoutDirection = LayoutDirectionEnum.Ltr
 		};
 		AddChild(_labelLayer);
 		_labelLayer.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -261,14 +268,19 @@ public partial class CyberButton : Control
 		PivotOffset = size / 2f;
 
 		float maxLabelWidth = Mathf.Max(size.X - 110, 100);
-		if (_mainLabel2D != null)
+		if (_mainLabel2D == null || _subLabel2D == null || _indexLabel2D == null)
+			return;
+		bool mirrored = IsLayoutRtl();
+		var alignment = mirrored ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+		float textX = mirrored ? size.X - 72f - maxLabelWidth : 72f;
+		foreach (var (label, height) in new[] { (_mainLabel2D, 28f), (_subLabel2D, 20f) })
 		{
-			_mainLabel2D.Size = new Vector2(maxLabelWidth, 28);
+			label.HorizontalAlignment = alignment;
+			label.Size = new Vector2(maxLabelWidth, height);
+			label.Position = new Vector2(textX, label.Position.Y);
 		}
-		if (_subLabel2D != null)
-		{
-			_subLabel2D.Size = new Vector2(maxLabelWidth, 20);
-		}
+		float indexX = mirrored ? size.X - 28f - _indexLabel2D.GetMinimumSize().X : 28f;
+		_indexLabel2D.Position = new Vector2(indexX, _indexLabel2D.Position.Y);
 	}
 
 	private void AnimateHover(bool hovering)

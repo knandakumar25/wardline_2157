@@ -103,6 +103,7 @@ public partial class PalaceSentry : CharacterBody2D
         {
             _dead = true;
             StandInAssets.PlayDetached(this, StandInAssets.Explosion, -8);
+            GameAchievements.Instance?.EnemyDefeated();
             EmitSignal(SignalName.Defeated);
             QueueFree();
         }

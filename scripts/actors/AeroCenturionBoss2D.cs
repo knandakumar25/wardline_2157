@@ -205,6 +205,7 @@ public partial class AeroCenturionBoss2D : CharacterBody2D
             }
         }
 
+        GameAchievements.Instance?.BossDefeated(this);
         EmitSignal(SignalName.BossDefeated);
 
         if (IsInsideTree())

@@ -90,6 +90,9 @@ public partial class CyberShogun : BaseCharacter
 	public override void _Ready()
 	{
 		base._Ready();
+		// Achievements: a new run starts with no damage taken, and each parry counts toward Parry Master.
+		GameAchievements.Instance?.RunStarted();
+		ParryDeflected += _ => GameAchievements.Instance?.ParryLanded();
         // Platformer wall sliding must not inherit the floor-block-on-wall latch.
         FloorBlockOnWall = false;
 		_attackArea = GetNodeOrNull<Area2D>("AttackArea");
@@ -400,6 +403,7 @@ public partial class CyberShogun : BaseCharacter
 				Velocity = new Vector2(dashDir * dashSpeed, IsOnFloor() ? Velocity.Y : 0f);
 
 				StartAction("dash", .24f);
+				GameAchievements.Instance?.Dashed(ActiveProfile?.DisplayName ?? "");
 
 				if (IsInsideTree()) Sprite2d?.Play("blade_dash");
 
@@ -760,6 +764,7 @@ public partial class CyberShogun : BaseCharacter
 		}
 
 		_shieldRegenCooldown = 3.0f; // Delay shield regeneration upon receiving damage
+		GameAchievements.Instance?.PlayerDamaged();
 		float mitigation = ActiveProfile?.DamageReduction ?? 0f;
 		float netDamage = damage * (1.0f - mitigation);
 

@@ -209,6 +209,7 @@ public partial class CyberBossMech2D : CharacterBody2D
         IsDying = true;
         CancelOwnedMissiles();
         FortressController.CancelAttempt();
+        GameAchievements.Instance?.BossDefeated(this);
         EmitSignal(SignalName.BossDefeated);
         QueueFree();
     }
@@ -253,6 +254,7 @@ public partial class CyberBossMech2D : CharacterBody2D
 	{
 		IsDying = true;
         CancelOwnedMissiles();
+		GameAchievements.Instance?.BossDefeated(this);
 		EmitSignal(SignalName.BossDefeated);
 
 		// Award points via LevelScoreManager

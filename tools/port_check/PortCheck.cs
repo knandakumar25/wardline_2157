@@ -31,6 +31,7 @@ public partial class PortCheck : Node
         GlyphsMatch();
         CloudRuleMatches();
         SignInLinksMatch();
+        WorldMatches();
         if (OS.GetCmdlineUserArgs().Contains("--epic"))
         {
             _epic = new EosBackend();

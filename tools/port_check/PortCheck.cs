@@ -21,6 +21,10 @@ public partial class PortCheck : Node
         CampaignDataMatches();
         GainsMatch();
         AchievementsMatch();
+        UpgradesMatch();
+        LocalesMatch();
+        InputDefaultsMatch();
+        GlyphsMatch();
         GD.Print(_failures == 0 ? "PortCheck: all matched." : $"PortCheck: {_failures} failed.");
         GetTree().Quit(_failures == 0 ? 0 : 1);
     }
@@ -98,6 +102,88 @@ public partial class PortCheck : Node
         Expect(Json.Stringify(old.Call("to_dict")) == Json.Stringify(now.ToDictionary()), "achievement state");
         var reloaded = AchievementRules.FromDictionary(Json.ParseString(Json.Stringify(old.Call("to_dict"))));
         Expect(Json.Stringify(reloaded.ToDictionary()) == Json.Stringify(now.ToDictionary()), "achievement reload");
+    }
+
+    /// <summary>Every upgrade track must carry the same text and numbers.</summary>
+    private void UpgradesMatch()
+    {
+        var defs = Old("scripts/managers/character_upgrade_defs.gd");
+        foreach (string hero in OperativeRoster.RosterOrder.Append("Phoenicia").Append("Nobody"))
+        {
+            var old = defs.Call("get_defs", hero).AsGodotArray();
+            var now = CharacterUpgradeDefs.GetDefs(hero);
+            Expect(old.Count == now.Count, "track count " + hero);
+            for (int i = 0; i < now.Count; i++)
+            {
+                var was = old[i].AsGodotObject();
+                Expect(was.Get("name").AsString() == now[i].Name && was.Get("icon").AsString() == now[i].Icon
+                    && was.Get("tagline").AsString() == now[i].Tagline && was.Get("stat_label").AsString() == now[i].StatLabel
+                    && Mathf.IsEqualApprox(was.Get("stat_bonus_per_rank").AsSingle(), now[i].StatBonusPerRank)
+                    && was.Get("rank_descriptions").AsStringArray().SequenceEqual(now[i].RankDescriptions), $"track {hero} {i}");
+            }
+        }
+    }
+
+    /// <summary>The language list and alias resolution must be the same.</summary>
+    private void LocalesMatch()
+    {
+        var catalog = Old("scripts/managers/locale_catalog.gd");
+        foreach (string locale in new[] { "en", "es_ES", "french", "portuguese", "pt-BR", "zh_Hans_HK", "zh_TW", "zh", "iw", "in", "ar_EG", "xx", "" }
+            .Concat(LocaleCatalog.All.Select(language => language.Key)))
+        {
+            var was = catalog.Call("resolve", locale).AsGodotObject();
+            var now = LocaleCatalog.Resolve(locale);
+            Expect(was.Get("key").AsString() == now.Key && was.Get("display_name").AsString() == now.DisplayName
+                && was.Get("font").AsString() == now.Font && was.Get("rtl").AsBool() == now.Rtl, "locale " + locale);
+        }
+    }
+
+    /// <summary>The whole input map as text, in a stable order.</summary>
+    private static string InputMapText() => string.Join("\n", InputMap.GetActions().Select(action => action.ToString()).Order()
+        .Select(action => $"{action} {InputMap.ActionGetDeadzone(action):F2} "
+            + string.Join(",", InputMap.ActionGetEvents(action).Select(e => $"{e.AsText()}@{e.Device}"))));
+
+    /// <summary>Both versions must install the same actions, bindings and deadzones.</summary>
+    private void InputDefaultsMatch()
+    {
+        var defaults = Old("scripts/input/input_action_defaults.gd");
+        defaults.Call("reset");
+        string was = InputMapText();
+        InputActionDefaults.Reset();
+        string now = InputMapText();
+        Expect(was == now && now.Contains("world_defend"), "input map:\n" + was + "\n--\n" + now);
+    }
+
+    /// <summary>Controller labels, families and button images must be the same.</summary>
+    private void GlyphsMatch()
+    {
+        var labels = Old("scripts/input/input_prompt_labels.gd");
+        var glyphs = Old("scripts/input/controller_glyph_catalog.gd");
+        foreach (var family in System.Enum.GetValues<PromptTypes.ControllerFamily>())
+        {
+            for (int code = -1; code < 22; code++)
+                Expect(labels.Call("button_label", code, (int)family).AsString() == InputPromptLabels.ButtonLabel(code, family), $"button {code} {family}");
+            for (int axis = 0; axis < 8; axis++)
+            {
+                foreach (float direction in new[] { -1.0f, 1.0f })
+                    Expect(labels.Call("axis_label", axis, direction, (int)family).AsString() == InputPromptLabels.AxisLabel((JoyAxis)axis, direction, family), $"axis {axis} {direction} {family}");
+            }
+        }
+        foreach (var set in System.Enum.GetValues<PromptTypes.GlyphSet>())
+        {
+            for (int code = 0; code < 16; code++)
+            {
+                foreach (var kind in new[] { PromptTypes.InputKind.ControllerButton, PromptTypes.InputKind.ControllerAxis })
+                    Expect(glyphs.Call("path", (int)set, (int)kind, code, -1.0f).AsString() == ControllerGlyphCatalog.Path(set, kind, code, -1.0f), $"glyph {set} {kind} {code}");
+            }
+        }
+        foreach (string name in new[] { "", "Xbox 360 Controller", "Xbox One S", "Xbox Series X", "DualSense", "Nintendo Switch Pro", "Generic Series Pad", "XInput Gamepad" })
+        {
+            foreach (var (vendor, product) in new[] { (0, 0), (0x045E, 0x028E), (0x045E, 0x9999), (0x054C, 1), (0x057E, 1) })
+                Expect(glyphs.Call("detect", name, vendor, product).AsInt32() == (int)ControllerGlyphCatalog.Detect(name, vendor, product), $"detect {name} {vendor} {product}");
+        }
+        foreach (string id in new[] { "1118", "1118.0", "0x045E", "abc", "-5", "" })
+            Expect(glyphs.Call("parse_id", id).AsInt32() == ControllerGlyphCatalog.ParseId(id), "id " + id);
     }
 
     /// <summary>A save written by either version must load in the other, with identical text.</summary>

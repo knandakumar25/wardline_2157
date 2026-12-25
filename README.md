@@ -25,7 +25,7 @@ The last tree of the earlier engine port is commit `d7a613ca` in the Git history
 
 ### C# to GDScript conversion (done 2026-12-20)
 
-The game scripts are GDScript. The C# was deleted (last C# tree: any commit before the conversion; recover a file with `git show <commit>:<path>`). Epic Online Services (achievements and stats only) runs through the GDScript EOSG plugin; see `docs/EOS_PLAN.md`. What happened to the NUnit tests: `docs/NUNIT_PORT_STATUS.md`. Progress record: `docs/CONVERSION_TRACKER.md`.
+The game scripts are GDScript. The C# was deleted (last C# tree: any commit before the conversion; recover a file with `git show <commit>:<path>`). Epic Online Services (achievements, stats, optional sign-in and cloud saves) runs through the GDScript EOSG plugin; see `docs/EOS_PLAN.md`. What happened to the NUnit tests: `docs/NUNIT_PORT_STATUS.md`. Progress record: `docs/CONVERSION_TRACKER.md`.
 
 ## Run
 

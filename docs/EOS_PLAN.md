@@ -1,6 +1,10 @@
 # Epic Online Services (EOS)
 
-Status (2026-12-21): **wired up in GDScript; nothing has been tried against Epic's servers.** Saves stay local. No sign-in screen, no cloud saves, no leaderboard, no presence.
+Status (2026-12-25, from the project records): **wired up in GDScript and partly tried against Epic, on one computer only.** No leaderboard, no presence.
+
+- Worked: Device ID login, stats upload, the `first_blood` unlock and progress read-back (2026-12-21); cloud-save upload and read-back, Google and Amazon sign-in (2026-12-23); email sign-in (2026-12-24).
+- Not tried: the other 12 unlocks, a second computer (including cloud-save download), the conflict choice, a real in-game account deletion, an exported build.
+- Saves are local for guests; signed-in players' saves are also copied to EOS Player Data Storage.
 
 ## Pieces
 

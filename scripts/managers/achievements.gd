@@ -214,40 +214,9 @@ func sign_out_async() -> bool:
 	return true
 
 
-## Account deletion: deletes the cloud save, signs out to a new guest and, with [param erase_local], erases
-## this computer's saves and achievements. Returns the deleted player's id, which the deletion request needs
-## (EOS lets only the developer remove the player record itself), or "" when it did not finish.
-func delete_account_async(erase_local: bool) -> String:
-	if not _connected or not _signed_in:
-		return ""
-	await _wait_for_cloud()
-	var player: String = _backend.player_id()
-	# Off first, so that no timed sync uploads the save again.
-	_signed_in = false
-	_cloud = null
-	if not await _backend.delete_cloud_async():
-		_signed_in = true
-		return ""
-	CloudSync.forget(_cloud_state_path)
-	if not await _backend.sign_out_async():
-		return ""
-	if erase_local:
-		_erase_local()
-	return player
-
-
-## Erases the saves and achievements kept on this computer.
-func _erase_local() -> void:
-	var store := SaveStore.current() as LocalSaveStore
-	if store != null:
-		store.wipe()
-		SessionManager.current_session_id = -1
-		SessionManager.current_session_data = {}
-		SessionManager.load_account()
-	rules = AchievementRules.new()
-	_stats_sent = {}
-	_pending.clear()
-	save_file()
+## The signed-in EOS player, or "" when offline.
+func player_id() -> String:
+	return str(_backend.player_id()) if _connected else ""
 
 
 ## A new mission scene started: damage tracking for the flawless achievement begins again.

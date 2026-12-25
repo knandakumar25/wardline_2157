@@ -2,15 +2,15 @@ class_name AccountPanel
 extends ColorRect
 ## The account window over the settings popup: who is signed in, Google, Amazon and email sign-in, sign-out.
 ## Signing in is optional. It also shows the state of cloud saves and asks which to keep when the cloud and
-## this computer differ. It also deletes the account and links the privacy policy. Built in code; it frees itself on Close and emits [signal closed].
+## this computer differ. It also asks for the account to be deleted and links the privacy policy. Built in code; it frees itself on Close and emits [signal closed].
 
 ## The window is closing.
 signal closed
 
 const NAMES := {"google": "Google", "amazon": "Amazon", "email": "Email"}
 const PRIVACY_URL := "https://wardline-2157-web.vercel.app/privacy"
-## The website's support form, filled in as a deletion request for the player id.
-const DELETION_URL := "https://wardline-2157-web.vercel.app/?delete=%s#support"
+## Where an email account asks to be deleted, and where any request is cancelled.
+const ACCOUNT_URL := "https://wardline-2157-web.vercel.app/account"
 
 var _status: Label
 var _buttons := {}
@@ -19,15 +19,11 @@ var _keep_local: Button
 var _keep_cloud: Button
 var _close: Button
 var _delete: Button
-var _erase_keep: Button
-var _erase_all: Button
+var _send: Button
 var _cancel_delete: Button
-var _request: Button
 var _privacy: Button
-## True while the panel asks to confirm a deletion.
+## True while the panel asks to confirm a deletion request.
 var _confirming := false
-## The deleted player's id, once a deletion finished.
-var _deleted := ""
 var _oauth := OAuthSignIn.new()
 ## True while a sign-in or sign-out runs; Close then cancels the browser wait instead of closing.
 var _busy := false
@@ -62,12 +58,10 @@ func _ready() -> void:
 	_keep_cloud.visible = false
 	_sign_out = _button(column, tr("Sign out"), _on_sign_out)
 	_delete = _button(column, tr("Delete account"), _show_confirmation)
-	_erase_keep = _button(column, tr("Delete, keep this computer's saves"), _delete_account.bind(false))
-	_erase_all = _button(column, tr("Delete, and erase this computer's saves"), _delete_account.bind(true))
+	_send = _button(column, tr("Send deletion request"), _request_deletion)
 	_cancel_delete = _button(column, tr("Cancel"), _leave_confirmation)
-	_request = _button(column, tr("Open the request form"), _open_request)
 	_privacy = _button(column, tr("Privacy policy"), OS.shell_open.bind(PRIVACY_URL))
-	for button: Button in [_delete, _erase_keep, _erase_all, _cancel_delete, _request]:
+	for button: Button in [_delete, _send, _cancel_delete]:
 		button.visible = false
 	_close = _button(column, tr("Close"), _on_close)
 	_close.grab_focus()
@@ -141,55 +135,69 @@ func _show_cloud() -> void:
 		_status.text += "\n" + tr("Cloud saves are up to date.")
 
 
-## Asks before deleting. Only Cancel has the focus, so one press cannot delete.
+## Asks before sending a request. Only Cancel has the focus, so one press cannot delete.
 func _show_confirmation() -> void:
 	_confirming = true
 	for button: Button in _buttons.values() + [_sign_out, _delete, _keep_local, _keep_cloud, _privacy, _close]:
 		button.visible = false
-	for button: Button in [_erase_keep, _erase_all, _cancel_delete]:
+	for button: Button in [_send, _cancel_delete]:
 		button.visible = true
-	_status.text = tr("Delete your account? Your cloud save is deleted and you are signed out. Achievements, statistics and the Google or Amazon link are removed after you send the request that opens next. This cannot be undone.")
+	_status.text = tr("Ask for your account to be deleted? Nothing is deleted now. We delete your account and game data within 30 days, and you can cancel until then on the website.")
 	_cancel_delete.grab_focus()
 
 
-## Back to the account view without deleting.
-func _leave_confirmation() -> void:
+## Back to the account view. [param message] replaces the status line.
+func _leave_confirmation(message: String = "") -> void:
 	_confirming = false
-	for button: Button in [_erase_keep, _erase_all, _cancel_delete]:
+	for button: Button in [_send, _cancel_delete]:
 		button.visible = false
 	_privacy.visible = true
 	_close.visible = true
 	_close.grab_focus()
-	_refresh()
+	_refresh(message)
 
 
-## Deletes, then shows the player id and opens the request that removes the rest.
-func _delete_account(erase_local: bool) -> void:
+## Has each Google or Amazon account sign in again and sends its request. Every sign-in comes first, so that
+## cancelling one sends nothing. Email accounts are left to the website. False when a request was not sent.
+func _ask_deletion_async(linked: Array[String], player: String) -> bool:
+	var tokens := {}
+	for provider in linked:
+		if provider == "email":
+			continue
+		_status.text = tr("Sign in to %s again, with the account you use here, so that we know it is you.") % NAMES[provider]
+		var token: String = await _oauth.request_token_async(provider, self)
+		if token.is_empty() or not is_inside_tree():
+			return false
+		tokens[provider] = token
+	for provider: String in tokens:
+		if not await _oauth.ask_deletion_async(provider, tokens[provider], player, self) or not is_inside_tree():
+			return false
+	return true
+
+
+## Sends the deletion request. Nothing is deleted and the player stays signed in.
+func _request_deletion() -> void:
 	_set_busy(true)
-	var player: String = await GameAchievements.delete_account_async(erase_local)
+	# While the browser is waited for, Close is the way to cancel.
+	for button: Button in [_send, _cancel_delete]:
+		button.visible = false
+	_close.visible = true
+	_close.grab_focus()
+	var linked: Array[String] = await GameAchievements.linked_providers_async()
+	var sent := is_inside_tree() and await _ask_deletion_async(linked, GameAchievements.player_id())
 	if not is_inside_tree():
 		return
 	_set_busy(false)
-	if player.is_empty():
-		_leave_confirmation()
-		_status.text = tr("The account could not be deleted. Try again.")
+	if not sent:
+		_leave_confirmation(tr("The request was not sent. Try again."))
 		return
-	_deleted = player
-	_confirming = false
-	for button: Button in [_erase_keep, _erase_all, _cancel_delete]:
-		button.visible = false
-	_request.visible = true
-	_privacy.visible = true
-	_close.visible = true
-	_status.text = tr("Cloud save deleted and signed out. To finish, send the request in your browser. Your player ID, already copied: %s") % player
-	_request.grab_focus()
-	DisplayServer.clipboard_set(player)
-	_open_request()
-
-
-## Opens the deletion request for the deleted player.
-func _open_request() -> void:
-	OS.shell_open(DELETION_URL % _deleted.uri_encode())
+	var message := ""
+	if linked.any(func(provider: String) -> bool: return provider != "email"):
+		message = tr("Your deletion request is sent. We will delete your account within 30 days. To cancel it, sign in on the website's Account page.")
+	if linked.has("email"):
+		message += ("\n\n" if not message.is_empty() else "") + tr("To finish, sign in on the Account page that opens and use \"Delete account\".")
+		OS.shell_open(ACCOUNT_URL)
+	_leave_confirmation(message)
 
 
 ## One side of the choice, with the time to the minute.
@@ -216,7 +224,7 @@ func _set_busy(busy: bool) -> void:
 	_sign_out.disabled = busy
 	_keep_local.disabled = busy
 	_keep_cloud.disabled = busy
-	for button: Button in [_delete, _erase_keep, _erase_all, _cancel_delete]:
+	for button: Button in [_delete, _send, _cancel_delete]:
 		button.disabled = busy
 
 

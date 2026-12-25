@@ -82,3 +82,9 @@ func test_report_is_skipped_for_email() -> void:
 	var host: Node = auto_free(Node.new())
 	add_child(host)
 	assert_bool(await OAuthSignIn.new().report_async("email", "t", host)).is_true()
+
+
+## An email account asks on the website, so nothing is sent for it from the game.
+func test_no_deletion_request_for_email() -> void:
+	var host: Node = auto_free(Node.new())
+	assert_bool(await OAuthSignIn.new().ask_deletion_async("email", "token", "player", host)).is_false()

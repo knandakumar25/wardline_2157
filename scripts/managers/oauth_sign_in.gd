@@ -186,6 +186,17 @@ func report_async(provider: String, token: String, host: Node) -> bool:
 	return answer.has("code")
 
 
+## Asks for a Google or Amazon player's account to be deleted, proving who they are with [param token] from a
+## fresh sign-in. The owner deletes it later. True once our API has the request. Email accounts ask on the website.
+func ask_deletion_async(provider: String, token: String, player: String, host: Node) -> bool:
+	var client := read_client("email")
+	if client.is_empty() or provider == "email":
+		return false
+	var reply := await _post_async(str(client["api"]) + "/auth/social_deletion",
+			{"provider": provider, "token": token, "playerId": player}, host)
+	return reply.get("requested", false) == true
+
+
 ## The website page that asks for the details behind [param ticket] and then returns to this computer.
 static func details_url(page: String, state: String, verifier: String, ticket: String) -> String:
 	return "%s/?%s#account" % [page, form_encode({"game": "1", "state": state,

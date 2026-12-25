@@ -1,81 +1,47 @@
-## Tests for account deletion with a fake EOS backend and temporary files; the player's saves are not touched.
-## Nothing here proves that EOS deletes anything.
+## Tests for the account panel's deletion request, with sign-in and the API faked. Nothing is sent or deleted.
 extends GdUnitTestSuite
 
-const FOLDER := "user://test_account_deletion"
 
+## Sign-in and the API, in memory.
+class FakeSignIn:
+	extends OAuthSignIn
+	## Providers whose browser sign-in does not finish.
+	var cancelled: Array[String] = []
+	var asked: Array[String] = []
+	var sent: Array[Array] = []
 
-## EOS, in memory.
-class FakeBackend:
-	extends RefCounted
-	var can_delete := true
-	var deleted := false
-	var signed_out := false
+	## A token, unless this provider is cancelled.
+	func request_token_async(provider: String, _host: Node) -> String:
+		asked.append(provider)
+		return "" if cancelled.has(provider) else "token-" + provider
 
-	## The logged-in player.
-	func player_id() -> String:
-		return "player-1"
-
-	## Deletes the cloud save unless told to fail.
-	func delete_cloud_async() -> bool:
-		deleted = can_delete
-		return can_delete
-
-	## Signs out.
-	func sign_out_async() -> bool:
-		signed_out = true
+	## Records the request.
+	func ask_deletion_async(provider: String, token: String, player: String, _host: Node) -> bool:
+		sent.append([provider, token, player])
 		return true
 
 
-## Removes the temporary files and restores the store.
-func after_test() -> void:
-	SaveStore.set_current(null)
-	var folder := ProjectSettings.globalize_path(FOLDER)
-	if not DirAccess.dir_exists_absolute(folder):
-		return
-	for file in DirAccess.get_files_at(folder):
-		DirAccess.remove_absolute(folder.path_join(file))
+## A panel in the tree that signs in through [param oauth].
+func _panel(oauth: FakeSignIn) -> AccountPanel:
+	var panel: AccountPanel = auto_free(AccountPanel.new())
+	panel._oauth = oauth
+	add_child(panel)
+	return panel
 
 
-## A signed-in achievements node on temporary files, with one campaign saved.
-func _signed_in(backend: FakeBackend) -> Node:
-	var store := LocalSaveStore.new(ProjectSettings.globalize_path(FOLDER.path_join("saves.json")))
-	store.create_slot("Cyber Shogun")
-	store.create_slot("Oceanus")
-	SaveStore.set_current(store)
-	var node: Node = auto_free(load("res://scripts/managers/achievements.gd").new())
-	node.use_file_for_tests(FOLDER.path_join("achievements.json"))
-	node._backend = backend
-	node._connected = true
-	node._signed_in = true
-	FileAccess.open(FOLDER.path_join("cloud.json"), FileAccess.WRITE).store_string("{}")
-	return node
+## Each Google or Amazon account signs in again and its request carries the player; email is left to the website.
+func test_requests_are_sent_after_signing_in_again() -> void:
+	var oauth := FakeSignIn.new()
+	var linked: Array[String] = ["google", "amazon", "email"]
+	assert_bool(await _panel(oauth)._ask_deletion_async(linked, "player-1")).is_true()
+	assert_array(oauth.asked).is_equal(["google", "amazon"])
+	assert_array(oauth.sent).is_equal([["google", "token-google", "player-1"], ["amazon", "token-amazon", "player-1"]])
 
 
-## Deleting keeps this computer's saves unless asked to erase them.
-func test_delete_keeping_local_saves() -> void:
-	var backend := FakeBackend.new()
-	var node := _signed_in(backend)
-	assert_str(await node.delete_account_async(false)).is_equal("player-1")
-	assert_bool(backend.deleted and backend.signed_out).is_true()
-	assert_bool(FileAccess.file_exists(FOLDER.path_join("cloud.json"))).is_false()
-	assert_int(SaveStore.current().list_slots().size()).is_equal(2)
-
-
-## Erasing removes the save file and its backup.
-func test_delete_erasing_local_saves() -> void:
-	var node := _signed_in(FakeBackend.new())
-	assert_str(await node.delete_account_async(true)).is_equal("player-1")
-	assert_int(SaveStore.current().list_slots().size()).is_equal(0)
-	assert_bool(FileAccess.file_exists(FOLDER.path_join("saves.json"))).is_false()
-	assert_bool(FileAccess.file_exists(FOLDER.path_join("saves.json.bak"))).is_false()
-
-
-## When the cloud save cannot be deleted, nothing else happens.
-func test_failure_changes_nothing() -> void:
-	var backend := FakeBackend.new()
-	backend.can_delete = false
-	var node := _signed_in(backend)
-	assert_str(await node.delete_account_async(true)).is_empty()
-	assert_bool(backend.signed_out).is_false()
-	assert_int(SaveStore.current().list_slots().size()).is_equal(2)
+## Cancelling any sign-in sends nothing at all.
+func test_cancelled_sign_in_sends_nothing() -> void:
+	var oauth := FakeSignIn.new()
+	oauth.cancelled = ["amazon"]
+	var linked: Array[String] = ["google", "amazon"]
+	assert_bool(await _panel(oauth)._ask_deletion_async(linked, "player-1")).is_false()
+	assert_array(oauth.sent).is_empty()

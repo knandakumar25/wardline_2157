@@ -82,3 +82,4 @@ The game is moving from GDScript to C#. It still runs on GDScript until the port
 1. Use the Godot 4.8 .NET (mono) editor and a .NET SDK.
 2. Download Epic's EOS C# SDK 1.20.1.3 and run `python -I tools/setup_eos_sdk.py <zip>`.
 3. Run `dotnet build "Wardline 2157.sln"`.
+4. To compare the ported C# with the GDScript originals, run `godot --headless --path . res://tools/port_check/port_check.tscn` (exit code 0 means they match).

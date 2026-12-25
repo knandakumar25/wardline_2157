@@ -18,6 +18,8 @@ __pycache__/
 # .NET build output
 [Bb]in/
 [Oo]bj/
+# GdUnit4 keeps its command-line runner in bin/; without it a fresh clone cannot run tests
+!addons/gdUnit4/bin/
 *.TMP
 nuget.config
 

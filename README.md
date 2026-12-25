@@ -47,6 +47,7 @@ Email sign-in (test, 2026-12-24): a third button for the game's own accounts, ke
 
 - Game rules and scenes: GdUnit4 suites in `tests/` and `tests/ported/` (command in `docs/agents/tech.md`).
 - Scene and GDScript tests: `& $G --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/<file>.gd --ignoreHeadlessMode` (`$G` is the Godot console executable). `run_tests.ps1` runs everything.
+- The test runner lives in `addons/gdUnit4/bin/`; `.gitignore` makes an exception for it so clones include it.
 
 ## Side missions
 

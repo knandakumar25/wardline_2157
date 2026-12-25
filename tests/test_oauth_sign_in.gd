@@ -67,3 +67,18 @@ func test_email_client_and_address() -> void:
 	assert_str(OAuthSignIn.token_address("email", client)).is_equal("https://api.example/auth/game")
 	assert_str(OAuthSignIn.token_address("amazon", {})).is_equal("https://api.amazon.com/auth/o2/token")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+## The details page gets the ticket and this run's state, on our own website.
+func test_details_url() -> void:
+	var url := OAuthSignIn.details_url("https://site.test", "the-state", "the-verifier", "a b")
+	assert_str(url).starts_with("https://site.test/?game=1&state=the-state&code_challenge=")
+	assert_str(url).ends_with("&details=a%20b#account")
+	assert_str(url).not_contains("the-verifier")
+
+
+## With no API configured there is nothing to report to, and sign-in carries on.
+func test_report_is_skipped_for_email() -> void:
+	var host: Node = auto_free(Node.new())
+	add_child(host)
+	assert_bool(await OAuthSignIn.new().report_async("email", "t", host)).is_true()

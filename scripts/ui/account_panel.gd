@@ -227,7 +227,7 @@ func _sign_in(provider: String) -> void:
 	_close.grab_focus()
 	var token: String = await _oauth.request_token_async(provider, self)
 	var message := tr("Sign-in did not finish. Try again.")
-	if not token.is_empty():
+	if not token.is_empty() and await _oauth.report_async(provider, token, self):
 		var outcome: int = await GameAchievements.sign_in_async(provider, token)
 		if outcome == EosBackend.SignIn.OTHER_PLAYER:
 			message = tr("That account belongs to another player. Sign out first.")

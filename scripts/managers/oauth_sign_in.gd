@@ -20,7 +20,7 @@ const PROVIDERS := {
 	"google": {
 		"authorize": "https://accounts.google.com/o/oauth2/v2/auth",
 		"token": "https://oauth2.googleapis.com/token",
-		"scope": "openid",
+		"scope": "openid email",
 		"redirect": "http://127.0.0.1:8765/",
 		"wanted": "id_token",
 		"needs_secret": true,
@@ -28,7 +28,7 @@ const PROVIDERS := {
 	"amazon": {
 		"authorize": "https://www.amazon.com/ap/oa",
 		"token": "https://api.amazon.com/auth/o2/token",
-		"scope": "profile:user_id",
+		"scope": "profile",
 		"redirect": "http://localhost:8765/",
 		"wanted": "access_token",
 		"needs_secret": false,
@@ -161,6 +161,37 @@ func request_token_async(provider: String, host: Node) -> String:
 	return await _exchange(PROVIDERS[provider], token_address(provider, client), fields, host)
 
 
+## Tells our API about a Google or Amazon sign-in, so the player is listed for the site's owner. A player who
+## has not yet given a username, phone number and country is sent to the website to do so. Returns false only
+## when they did not finish that; with no API configured or reachable it returns true and they are asked next time.
+func report_async(provider: String, token: String, host: Node) -> bool:
+	var client := read_client("email")
+	if client.is_empty() or provider == "email":
+		return true
+	var reply := await _post_async(str(client["api"]) + "/auth/social", {"provider": provider, "token": token}, host)
+	var ticket := str(reply.get("ticket", ""))
+	if ticket.is_empty() or not is_instance_valid(host):
+		return true
+	_cancelled = false
+	var server := TCPServer.new()
+	if server.listen(PORT, "127.0.0.1") != OK:
+		push_warning("Sign-in: port %d is in use." % PORT)
+		return false
+	var crypto := Crypto.new()
+	var state := base64_url(crypto.generate_random_bytes(16))
+	var challenge := base64_url(crypto.generate_random_bytes(48))
+	OS.shell_open(details_url(client["page"], state, challenge, ticket))
+	var answer: Dictionary = await _wait_for_redirect(server, state, host.get_tree(), PROVIDERS["email"]["timeout"])
+	server.stop()
+	return answer.has("code")
+
+
+## The website page that asks for the details behind [param ticket] and then returns to this computer.
+static func details_url(page: String, state: String, verifier: String, ticket: String) -> String:
+	return "%s/?%s#account" % [page, form_encode({"game": "1", "state": state,
+			"code_challenge": challenge_for(verifier), "details": ticket})]
+
+
 ## Serves connections until one answers this run, or the time runs out or [method cancel] is called.
 func _wait_for_redirect(server: TCPServer, state: String, tree: SceneTree, seconds: float) -> Dictionary:
 	var deadline := Time.get_ticks_msec() + int(seconds * 1000)
@@ -194,19 +225,25 @@ func _wait_for_redirect(server: TCPServer, state: String, tree: SceneTree, secon
 
 ## Swaps the code for tokens and returns the one EOS wants, or "".
 func _exchange(settings: Dictionary, address: String, fields: Dictionary, host: Node) -> String:
+	var data := await _post_async(address, fields, host)
+	return str(data.get(settings["wanted"], ""))
+
+
+## Posts a form and returns the JSON reply, or an empty dictionary when the request failed.
+func _post_async(address: String, fields: Dictionary, host: Node) -> Dictionary:
 	var http := HTTPRequest.new()
 	http.timeout = 30.0
 	host.add_child(http)
-	var token := ""
+	var found := {}
 	if http.request(address, ["Content-Type: application/x-www-form-urlencoded"], HTTPClient.METHOD_POST,
 			form_encode(fields)) == OK:
 		var reply: Array = await http.request_completed
 		if reply[0] == HTTPRequest.RESULT_SUCCESS and reply[1] == 200:
 			var data: Variant = JSON.parse_string((reply[3] as PackedByteArray).get_string_from_utf8())
 			if data is Dictionary:
-				token = str(data.get(settings["wanted"], ""))
+				found = data
 		else:
 			# The body can name the client; the status is enough to find the cause.
-			push_warning("Sign-in: the token request failed (result %d, status %d)." % [reply[0], reply[1]])
+			push_warning("Sign-in: a request failed (result %d, status %d)." % [reply[0], reply[1]])
 	http.queue_free()
-	return token
+	return found

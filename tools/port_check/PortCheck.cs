@@ -30,6 +30,7 @@ public partial class PortCheck : Node
         InputDefaultsMatch();
         GlyphsMatch();
         CloudRuleMatches();
+        SignInLinksMatch();
         if (OS.GetCmdlineUserArgs().Contains("--epic"))
         {
             _epic = new EosBackend();
@@ -62,6 +63,28 @@ public partial class PortCheck : Node
                     foreach (bool empty in new[] { false, true })
                         Expect(old.Call("decide", local, cloud, agreed, empty).AsInt32()
                             == (int)CloudSync.Decide(local, cloud, agreed, empty), $"cloud rule {local}/{cloud}/{agreed}/{empty}");
+    }
+
+    /// <summary>Sign-in addresses, challenges and redirect parsing must be the same.</summary>
+    private void SignInLinksMatch()
+    {
+        var old = Old("scripts/managers/oauth_sign_in.gd");
+        foreach (string provider in new[] { "google", "amazon", "email" })
+            Expect(old.Call("authorize_url", provider, "id a&b", "st/1", "verifier~1", "https://example.test").AsString()
+                == OAuthSignIn.AuthorizeUrl(provider, "id a&b", "st/1", "verifier~1", "https://example.test"), "authorize url " + provider);
+        Expect(old.Call("details_url", "https://example.test", "s", "v", "t t").AsString()
+            == OAuthSignIn.DetailsUrl("https://example.test", "s", "v", "t t"), "details url");
+        foreach (string request in new[]
+        {
+            "GET /?code=a%2Fb&state=s HTTP/1.1\r\n", "GET /?state=s&error=denied HTTP/1.1\r\n", "GET /?state=s HTTP/1.1",
+            "GET /?code=x&state=other HTTP/1.1", "POST /?code=x&state=s HTTP/1.1", "GET /favicon.ico HTTP/1.1", "",
+        })
+        {
+            var was = old.Call("parse_redirect", request, "s").AsGodotDictionary();
+            var now = OAuthSignIn.ParseRedirect(request, "s");
+            Expect(was.Count == now.Count && now.All(pair => was.ContainsKey(pair.Key) && was[pair.Key].AsString() == pair.Value),
+                "redirect " + request);
+        }
     }
 
     /// <summary>Prints and counts one failed expectation.</summary>

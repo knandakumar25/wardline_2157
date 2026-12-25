@@ -1,41 +1,63 @@
 ---
 name: delete-player-account
-description: The owner's steps for carrying out a Wardline 2157 player's account deletion request. Use when a player asks to have their account or data deleted, when a deletion request email arrives, or when asked how account deletion works.
+description: Carry out Wardline 2157 account deletion requests, doing every step an agent can and guiding the owner only through the rest. Use when the owner asks to handle, check or delete account requests, when a deletion request email arrives, or when asked how account deletion works.
 ---
 
 # Delete a player's account
 
-A player chooses **Delete account** on the website's Account page or in the game (Settings, then Account). That only sends a request. The owner carries it out **within 30 days** (the privacy page promises this).
+A player chooses **Delete account** on the website's Account page or in the game. That only sends a request, which must be carried out **within 30 days**.
 
-This copy exists in both the game and website repositories; change both together.
+Copies are in `.claude/skills/` and `.agents/skills/` of both the game and website repositories; change all four together.
 
-## Rules for agents
+## How to behave
 
-- The owner does the deleting. Walk them through the steps; do not sign in as admin, press Delete or delete records yourself.
-- Deleting cannot be undone. Do not write players' details into the repository, notes or commit messages.
+- Do every step yourself that you can. Do not ask permission to look things up, and do not hand the owner a step you can do.
+- Ask **once** per run, just before deleting: deletion is permanent. One yes covers every account and action named in that question.
+- Stop for the owner only where listed under "Only the owner can".
+- Never type the owner's passwords or codes, never read secret values, and do not write players' details into files you keep, notes or commit messages.
 
 ## Steps
 
-1. **Read the email** at the support address. It says who asked.
-2. **Open the list.** Sign in as admin on https://wardline-2157-web.vercel.app/account (username, password, then the emailed code) and choose **Deletion requests**. If the player should be told afterwards, copy their email address now: the request disappears once it is done.
-3. **Delete them in Epic.** There is no server API for this. In https://dev.epicgames.com/portal open **Player Search**, search the player ID shown (or the account ID if none is shown), check that the linked account matches the account ID, then choose **Delete Product Data** or **Delete User**. The player ID comes from the player's own game or browser, so never skip the check.
-4. **Delete them on the site.** Back on **Deletion requests**, tick **Done in Epic**, press **Delete**, then **Delete everything**. If no player ID is shown and Epic finds nothing, tick the box and carry on.
-5. **Tidy up.** If the page names a phone number to delete by hand, remove it in the Firebase console (project `axiom-force`, Authentication). Email the player if wanted, then remove their emails from the inbox.
+1. **Find the requests** (no questions). Get the admin function's name, invoke it, read the reply, then delete the reply file. Use the AWS MCP server or the CLI:
 
-## What Delete removes
+   ```bash
+   fn=$(aws cloudformation describe-stack-resource --stack-name wardline-support --region us-east-1 --logical-resource-id AdminFunction --query StackResourceDetail.PhysicalResourceId --output text)
+   aws lambda invoke --function-name "$fn" --region us-east-1 --cli-binary-format raw-in-base64-out --payload '{"owner":"list"}' reply.json
+   ```
 
-- The website account record and username.
-- Their support requests and uploaded files.
-- Their Firebase phone sign-in record (only numbers confirmed by text).
+   Each request has `id`, `email`, `provider`, `username`, `account`, `playerId`, `at` (seconds) and `epicDone`. If there are none, say so and stop. Run it from a temporary folder.
+2. **Find each player in Epic.** If you can drive a browser and the owner is signed in at https://dev.epicgames.com/portal, open **Player Search**, search the `playerId` (or the `account` ID if none), and check the linked account matches `account`. The player ID comes from the player's own game or browser: **if it does not match, do not delete anything**; report it.
+3. **Ask the owner once.** List each account (email, sign-in method, days left of the 30, what Epic shows) and say it will be permanently deleted in Epic and on the site. Include in the same question whether to email the player afterwards, if you have access to the support mailbox.
+4. **Delete in Epic:** **Delete Product Data** or **Delete User** for that player.
+5. **Delete on the site** (same function). Send `epicDone` only after step 4 succeeded, or when no player ID is given and Epic found nothing:
 
-Left to expire: database backups (35 days) and server logs (30 days). Saves on the player's own computer stay.
+   ```bash
+   aws lambda invoke --function-name "$fn" --region us-east-1 --cli-binary-format raw-in-base64-out --payload '{"owner":"delete","id":"<id>","epicDone":true}' reply.json
+   ```
+
+   Success is `{"deleted": true, "requests": n, "phoneByHand": ""}`. An `error` means nothing more was deleted; it is safe to run again.
+6. **Check** by listing again: the request should be gone. Delete `reply.json`.
+7. **Tidy up.** If agreed, email the player that the account is deleted and remove their emails from the support mailbox. Without mailbox access, write the message for the owner to send.
+8. **Report** what was deleted and anything left for the owner.
+
+## Only the owner can
+
+Guide them one step at a time, then carry on yourself.
+
+- **Sign in to AWS** if it has expired: ask them to run `! aws login`.
+- **Sign in to the Epic Developer Portal** (password and any code). If you cannot drive a browser, guide them through steps 2 and 4 and have them tell you what the linked account is.
+- **Delete a phone record by hand** when `phoneByHand` is not empty: Firebase console, project `axiom-force`, Authentication.
+- **Send or delete email** if you have no access to the support mailbox.
+
+## What is removed
+
+The website account record and username, their support requests and uploaded files, their Firebase phone record (numbers confirmed by text) and, through step 4, their Epic data. Database backups expire after 35 days and server logs after 30. Saves on the player's own computer stay.
 
 ## Unusual cases
 
-- **They only email:** ask them to use **Delete account**; the admin page cannot create a request.
-- **They cannot sign in:** confirm who they are, then delete their records by hand (accounts table items, support requests, Epic, Firebase).
-- **They changed their mind:** they cancel on the website's Account page, and the request leaves the list.
-- **The page says Google did not delete the phone record:** nothing was deleted. Try again; if it keeps failing, check the service account `wardline-account-eraser` and the secret `wardline-support/firebase-admin`.
-- **Old game builds** still delete the cloud save at once and open a support request.
+- **They only email:** ask them to use **Delete account**; a request cannot be made for them.
+- **They cannot sign in:** have the owner confirm who they are, then delete their records by hand (accounts table items, support requests, Epic, Firebase).
+- **Google did not delete the phone record:** try again; if it keeps failing, check the service account `wardline-account-eraser` and the secret `wardline-support/firebase-admin`.
+- **Old game builds** delete the cloud save at once and open a support request instead.
 
-Code: `aws/src/deletion.py`, `aws/src/support_admin.py` and `frontend/src/AdminDeletions.jsx` in the website repository; `scripts/ui/account_panel.gd` in the game repository.
+Without an agent, the owner does the same on the website: sign in as admin, **Deletion requests**, tick **Done in Epic**, **Delete**.

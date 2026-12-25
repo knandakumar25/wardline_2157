@@ -77,7 +77,7 @@ Achievement icons for the Epic portal: `store/eos_achievements/` (`python tools/
 
 ## C# port (branch `csharp-port`, in progress)
 
-The game is moving from GDScript to C#. It still runs on GDScript until the port is finished. To build the C# assembly:
+The game is moving from GDScript to C#. It still runs on GDScript until the port is finished. The saves, Epic services, open-world and touch control code have C# versions; actors, missions, menus and tests do not yet. To build the C# assembly:
 
 1. Use the Godot 4.8 .NET (mono) editor and a .NET SDK.
 2. Download Epic's EOS C# SDK 1.20.1.3 and run `python -I tools/setup_eos_sdk.py <zip>`.

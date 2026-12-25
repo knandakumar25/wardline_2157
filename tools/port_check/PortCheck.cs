@@ -13,9 +13,13 @@ namespace Wardline;
 public partial class PortCheck : Node
 {
     private int _failures;
+    private EosBackend _epic;
 
-    /// <summary>Runs every check, then quits with the result.</summary>
-    public override void _Ready()
+    /// <summary>
+    /// Runs every check, then quits with the result. With "-- --epic" it also signs in to Epic with the
+    /// device id and reads (never writes) the linked accounts and the cloud save.
+    /// </summary>
+    public override async void _Ready()
     {
         SavesAreCompatible();
         CampaignDataMatches();
@@ -25,8 +29,39 @@ public partial class PortCheck : Node
         LocalesMatch();
         InputDefaultsMatch();
         GlyphsMatch();
+        CloudRuleMatches();
+        if (OS.GetCmdlineUserArgs().Contains("--epic"))
+        {
+            _epic = new EosBackend();
+            bool connected = await _epic.ConnectAsync();
+            Expect(connected, "Epic device sign-in");
+            if (connected)
+            {
+                var linked = await _epic.LinkedProvidersAsync();
+                var (ok, text) = await _epic.LoadCloudAsync();
+                Expect(ok, "reading the cloud save");
+                GD.Print($"PortCheck Epic: signed in, linked accounts {linked.Count}, cloud save present {text.Length > 0}.");
+            }
+            _epic.Shutdown();
+        }
         GD.Print(_failures == 0 ? "PortCheck: all matched." : $"PortCheck: {_failures} failed.");
         GetTree().Quit(_failures == 0 ? 0 : 1);
+    }
+
+    /// <summary>Runs Epic callbacks while the optional live check waits.</summary>
+    public override void _Process(double delta) => _epic?.Tick();
+
+    /// <summary>The cloud sync decision must be the same for every mix of hashes.</summary>
+    private void CloudRuleMatches()
+    {
+        var old = Old("scripts/managers/cloud_sync.gd");
+        string[] hashes = { "", "a", "b", "c" };
+        foreach (string local in hashes)
+            foreach (string cloud in hashes)
+                foreach (string agreed in hashes)
+                    foreach (bool empty in new[] { false, true })
+                        Expect(old.Call("decide", local, cloud, agreed, empty).AsInt32()
+                            == (int)CloudSync.Decide(local, cloud, agreed, empty), $"cloud rule {local}/{cloud}/{agreed}/{empty}");
     }
 
     /// <summary>Prints and counts one failed expectation.</summary>

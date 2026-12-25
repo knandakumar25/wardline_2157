@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Wardline 2157"
 run/main_scene="res://scenes/main_menu/main_menu.tscn"
-config/features=PackedStringArray("4.8", "Mobile")
+config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/icon="res://assets/icons/axiom_force.png"
 config/windows_native_icon="res://assets/icons/axiom_force.ico"
 
@@ -22,16 +22,16 @@ buses/default_bus_layout="uid://bkxvlkqrtv1ay"
 
 [autoload]
 
-GameManager="*res://scripts/managers/GameManager.gd"
-LocaleService="*res://scripts/managers/locale_service.gd"
-InputPromptService="*res://scripts/input/input_prompt_service.gd"
-Global="*res://scripts/managers/global.gd"
-SessionManager="*res://scripts/managers/session_manager.gd"
-NarrativeManager="*res://scripts/managers/NarrativeManager.gd"
-AuthManager="*res://scripts/managers/auth_manager.gd"
-UISoundManager="*res://scripts/managers/ui_sound_manager.gd"
-CharacterProgressionManager="*res://scripts/managers/character_progression_manager.gd"
-GameAchievements="*res://scripts/managers/achievements.gd"
+GameManager="*res://scripts/managers/GameManager.cs"
+LocaleService="*res://scripts/managers/LocaleService.cs"
+InputPromptService="*res://scripts/input/InputPromptService.cs"
+Global="*res://scripts/managers/Global.cs"
+SessionManager="*res://scripts/managers/SessionManager.cs"
+NarrativeManager="*res://scripts/managers/NarrativeManager.cs"
+AuthManager="*res://scripts/managers/AuthManager.cs"
+UISoundManager="*res://scripts/managers/UISoundManager.cs"
+CharacterProgressionManager="*res://scripts/managers/CharacterProgressionManager.cs"
+GameAchievements="*res://scripts/managers/GameAchievements.cs"
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 EOSGRuntime="*res://addons/epic-online-services-godot/runtime.gd"

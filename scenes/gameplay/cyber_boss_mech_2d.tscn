@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://scripts/actors/cyber_boss_mech_2d.gd" id="1_boss_script"]
+[ext_resource type="Script" uid="uid://yso3sl8kqb3" path="res://scripts/actors/CyberBossMech2D.cs" id="1_boss_script"]
 
 [sub_resource type="CanvasItemMaterial" id="Material_baked_character"]
 light_mode = 1

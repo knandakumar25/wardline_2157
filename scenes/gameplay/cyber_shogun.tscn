@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cusnivs56uyv4"]
 
-[ext_resource type="Script" path="res://scripts/actors/cyber_shogun.gd" id="1"]
+[ext_resource type="Script" uid="uid://bgyq0eaymss7p" path="res://scripts/actors/CyberShogun.cs" id="1"]
 [ext_resource type="AudioStream" uid="uid://b1fqj13jg2ww1" path="res://assets/music/arcade-game-jump-epic-stock-media-1-00-00.mp3" id="2"]
 
 [sub_resource type="CanvasItemMaterial" id="Material_baked_character"]

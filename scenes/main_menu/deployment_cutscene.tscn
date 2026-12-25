@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://scripts/main_menu/deployment_cutscene.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/main_menu/deployment_stage.gd" id="2"]
+[ext_resource type="Script" uid="uid://dn410yv7lufny" path="res://scripts/main_menu/DeploymentCutscene.cs" id="1"]
+[ext_resource type="Script" uid="uid://1vecc6ckjxgb" path="res://scripts/main_menu/DeploymentStage.cs" id="2"]
 [ext_resource type="Shader" path="res://scripts/main_menu/deployment_scan.gdshader" id="11"]
 
 

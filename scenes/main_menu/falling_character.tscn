@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://ca2v36wlpbp5b"]
 
-[ext_resource type="Script" path="res://scripts/actors/falling_character.gd" id="1_falling_script"]
+[ext_resource type="Script" uid="uid://cmopmyl3bbc23" path="res://scripts/actors/FallingCharacter.cs" id="1_falling_script"]
 
 [node name="FallingCharacter" type="AnimatedSprite2D"]
 texture_filter = 1

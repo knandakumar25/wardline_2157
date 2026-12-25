@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/foundry_forge_aftermath.gd" id="1"]
+[ext_resource type="Script" uid="uid://csm1rg8jt46iu" path="res://scripts/ui/FoundryForgeAftermath.cs" id="1"]
 
 [node name="FoundryForgeAftermath" type="CanvasLayer"]
 layer = 40

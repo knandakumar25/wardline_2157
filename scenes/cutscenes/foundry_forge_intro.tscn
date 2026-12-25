@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/foundry_forge_intro.gd" id="1"]
+[ext_resource type="Script" uid="uid://ctdf786t1xwvv" path="res://scripts/ui/FoundryForgeIntro.cs" id="1"]
 
 [node name="FoundryForgeIntro" type="CanvasLayer"]
 layer = 30

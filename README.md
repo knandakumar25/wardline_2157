@@ -58,6 +58,8 @@ Opt-in and only on the owner's instruction. Windows is the only export target (t
 
 Each preset's `exclude_filter` leaves `reference/`, `tests/`, `tools/`, `reports/`, `docs/`, `graphify-out/`, `android/`, `spritecook-assets.json` and the development add-ons out of the build. `gohud`, `phantom_camera` and the EOS plugin are used by the game and stay in. A new development folder or add-on must be added to the filter. This has not yet been checked with a real export.
 
+`THIRD_PARTY_NOTICES.txt` holds the licence notices for Godot, the EOS plugin and SDK, gohud, Phantom Camera and the fonts. `export.ps1` copies it beside the executable; upload it with the game. After upgrading Godot, a shipped add-on or a font, regenerate it: `& $G --headless --path . -s res://tools/licences/make_notices.gd`.
+
 ## Website
 
 https://wardline-2157-web.vercel.app. Its code is in the sibling folder `../wardline_2157_web` (private repo), not in this one.

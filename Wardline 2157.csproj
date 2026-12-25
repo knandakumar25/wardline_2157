@@ -19,6 +19,18 @@
     <None Include="thirdparty\eos_sdk\SDK\Bin\EOSSDK-Win64-Shipping.dll" Link="EOSSDK-Win64-Shipping.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- Tests run inside Godot through gdUnit4 and are left out of exported builds. NUnit is used only for
+       its assertions. -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="gdUnit4.api" Version="5.0.0" />
+    <PackageReference Include="gdUnit4.test.adapter" Version="3.0.0" />
+    <PackageReference Include="NUnit" Version="4.3.2" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' != 'Debug'">
+    <Compile Remove="tests/**/*.cs" />
+  </ItemGroup>
+
   <!-- Stop with a clear message on a fresh clone. -->
   <Target Name="CheckEosSdk" BeforeTargets="CoreCompile">
     <Error Condition="!Exists('thirdparty\eos_sdk\SDK\Source\Core\Helper.cs')" Text="Epic's C# SDK is missing. Run: python -I tools/setup_eos_sdk.py (path to the SDK zip)." />

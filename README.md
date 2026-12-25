@@ -56,6 +56,8 @@ After Mission 1, the mission select screen has a **Side missions** button. It li
 
 Opt-in and only on the owner's instruction. Windows is the only export target (the Linux, Android, macOS and iOS targets were removed on 2026-12-18): run `export.ps1 -Target windows` (Godot preset "Windows Desktop").
 
+Each preset's `exclude_filter` leaves `reference/`, `tests/`, `tools/`, `reports/`, `docs/`, `graphify-out/`, `android/`, `spritecook-assets.json` and the development add-ons out of the build. `gohud`, `phantom_camera` and the EOS plugin are used by the game and stay in. A new development folder or add-on must be added to the filter. This has not yet been checked with a real export.
+
 ## Website
 
 https://wardline-2157-web.vercel.app. Its code is in the sibling folder `../wardline_2157_web` (private repo), not in this one.

@@ -183,6 +183,10 @@ public partial class InputPromptService : Node
         NotifyBindingsChanged();
     }
 
+    /// <summary><see cref="SetContext(string, Godot.Collections.Array{string})"/> with the actions listed out.</summary>
+    public void SetContext(string newContext, string first, params string[] rest) =>
+        SetContext(newContext, new Godot.Collections.Array<string>(rest.Prepend(first)));
+
     /// <summary>The current screen's action list for the banner.</summary>
     public string GetContextText() =>
         string.Join("   |   ", _actions.Select(action => Describe(action, InputPromptLabels.ActionLabel(action))));

@@ -9,9 +9,9 @@ namespace Wardline;
 /// </summary>
 public static class WorldNavigation
 {
-    /// <summary>Loads a scene behind the loading screen (still GDScript during the port).</summary>
+    /// <summary>Loads a scene behind the loading screen.</summary>
     public static void LoadScene(SceneTree tree, string path) =>
-        GD.Load<GDScript>("res://scripts/ui/loading_screen.gd").Call("load_scene", tree, path);
+        LoadingScreen.LoadScene(tree, path);
 
     /// <summary>
     /// The scene to resume: an interrupted mission through its story entry, else the world. "" with an

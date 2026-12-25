@@ -5,6 +5,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Wardline</RootNamespace>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- The restored sources mark optional references with "?". -->
+    <Nullable>annotations</Nullable>
   </PropertyGroup>
 
   <!-- Epic's sources pick the native library name from this constant. Android is stage 6 of the port. -->

@@ -84,7 +84,7 @@ public partial class LocaleService : Node
         NarrativeManager.Instance?.ReloadForLocale(language.Key);
         Global.Instance?.UpdatePromptText();
         // Port bridge: WildfireText is still GDScript. Call it directly once it is ported.
-        GD.Load<GDScript>("res://scripts/gameplay/wildfire_text.gd").Call("refresh_bindings");
+        WildfireText.RefreshBindings();
         EmitSignal(SignalName.LanguageChanged, language.Key);
     }
 }

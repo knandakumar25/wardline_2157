@@ -120,7 +120,7 @@ public sealed class NexusProgress : ILaterMissionProgress
     {
         int colon = slotId.IndexOf(':');
         if (colon <= 0 || !Formations.Contains(slotId[..colon])) return false;
-        if (!int.TryParse(slotId[(colon + 1)..], out int member) || member < 0 || member >= 4) return false;
+        if (!int.TryParse(slotId[(colon + 1)..], out int member) || member < 0 || member >= 4 || slotId[(colon + 1)..] != member.ToString()) return false;
         return _rewards.Add(slotId);
     }
 

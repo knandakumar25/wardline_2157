@@ -18,7 +18,7 @@ namespace Wardline;
 /// and the API (api), both https.
 /// </para>
 /// </summary>
-public sealed class OAuthSignIn
+public class OAuthSignIn
 {
     /// <summary>The port is part of the return address registered with Amazon, so it cannot be picked freely.</summary>
     public const int Port = 8765;
@@ -149,7 +149,7 @@ public sealed class OAuthSignIn
     /// finish (cancelled, refused, timed out, port in use or no client configured).
     /// <paramref name="host"/> is a node in the tree that can carry the HTTP request.
     /// </summary>
-    public async Task<string> RequestTokenAsync(string provider, Node host)
+    public virtual async Task<string> RequestTokenAsync(string provider, Node host)
     {
         _cancelled = false;
         Dictionary<string, string> client = ReadClient(provider);
@@ -206,7 +206,7 @@ public sealed class OAuthSignIn
     /// Asks for a Google or Amazon player's account to be deleted, proving who they are with the token of
     /// a fresh sign-in. True once our API has the request. Email accounts ask on the website.
     /// </summary>
-    public async Task<bool> AskDeletionAsync(string provider, string token, string player, Node host)
+    public virtual async Task<bool> AskDeletionAsync(string provider, string token, string player, Node host)
     {
         Dictionary<string, string> client = ReadClient("email");
         if (client.Count == 0 || provider == "email")

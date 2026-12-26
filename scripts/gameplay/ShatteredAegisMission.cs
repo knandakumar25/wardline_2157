@@ -297,9 +297,9 @@ public partial class ShatteredAegisMission : CodeLevel, IFiniteCombatHost
     /// <summary>Connects the controller's existing projectile scene to the mission-owned actor lifetime.</summary>
     public void AddBossProjectile(CyberBossMissile2D missile,Vector2 at){Actors.AddChild(missile);missile.GlobalPosition=at;}
     /// <summary>Pylons are local attack targets and are removed with the attempt, never saved as mission objectives.</summary>
-    public void AddArenaDevice(AegisDevice device)=>Actors.AddChild(device);
+    public virtual void AddArenaDevice(AegisDevice device)=>Actors.AddChild(device);
     /// <summary>Queues one authored speech event; the scheduler owns priority, expiry and fallback subtitles.</summary>
-    public void QueueBeat(string id)=>_dialogue.Enqueue(id);
+    public virtual void QueueBeat(string id)=>_dialogue.Enqueue(id);
     /// <inheritdoc/>
     protected override string ComputeObjective()
     {

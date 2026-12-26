@@ -150,7 +150,7 @@ public abstract partial class CodeLevel : Node2D
     /// <summary>The sole gameplay speech lane, shared by legacy mission adapters and new cue-ID callers.</summary>
     public MissionSpeechQueue Speech { get; private set; } = null!;
     /// <summary>Speech follows gameplay pause, arrival, death and recovery, including Always-processing descendants.</summary>
-    public bool SpeechSuspended => !IsInsideTree() || ArrivalActive || _recovering || MissionComplete ||
+    public virtual bool SpeechSuspended => !IsInsideTree() || ArrivalActive || _recovering || MissionComplete ||
         GetTree().Paused || _player == null || _player.CurrentHealth <= 0;
     private bool _finishing;
     private bool _recovering;
@@ -961,7 +961,7 @@ public abstract partial class CodeLevel : Node2D
     public void PlayStoryCue(string id) => Speech?.Enqueue(id);
 
     /// <summary>Draws a complete localized subtitle; only the speech owner bypasses status suppression.</summary>
-    public void ShowSpeechSubtitle(string text, float seconds)
+    public virtual void ShowSpeechSubtitle(string text, float seconds)
     {
         if (string.IsNullOrEmpty(text)) return;
         _dialogueLabel.Text = text;

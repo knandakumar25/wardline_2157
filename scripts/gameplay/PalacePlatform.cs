@@ -73,7 +73,7 @@ public partial class PalacePlatform : StaticBody2D
     {
         if (IsOpen) return;
         IsOpen = true;
-        _shape.SetDeferred(CollisionShape2D.PropertyName.Disabled, true);
+        _shape?.SetDeferred(CollisionShape2D.PropertyName.Disabled, true);
         if (IsInsideTree()) { _gateFade = CreateTween(); _gateFade.TweenProperty(this, "modulate:a", 0f, .6f); }
         else Visible = false;
     }
@@ -85,7 +85,7 @@ public partial class PalacePlatform : StaticBody2D
         IsOpen = false;
         Visible = true;
         Modulate = new Color(Modulate, 1);
-        _shape.SetDeferred(CollisionShape2D.PropertyName.Disabled, false);
+        _shape?.SetDeferred(CollisionShape2D.PropertyName.Disabled, false);
     }
 
     /// <summary>Draws the platform in its material style.</summary>

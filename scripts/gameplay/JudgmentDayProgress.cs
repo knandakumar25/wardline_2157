@@ -133,7 +133,7 @@ public sealed class JudgmentDayProgress : ILaterMissionProgress
 
         string[] parts = slotId.Split(':');
         if (parts.Length != 2 || !Formations.Contains(parts[0])) return false;
-        if (!int.TryParse(parts[1], out int index) || index < 0 || index >= 3) return false;
+        if (!int.TryParse(parts[1], out int index) || index < 0 || index >= 3 || parts[1] != index.ToString()) return false;
 
         _rewards.Add(slotId);
         return true;

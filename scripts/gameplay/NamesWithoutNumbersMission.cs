@@ -307,6 +307,8 @@ public partial class NamesWithoutNumbersMission : CodeLevel, IFiniteCombatHost
     public bool HasCombatEvent(string id)=>Progress.Has(id);
     /// <inheritdoc/>
     public void CompleteCombatEvent(string id)=>Progress.Complete(id);
+    /// <summary>Records a finished encounter; refused while gameplay is suspended.</summary>
+    public bool TryCompleteCombatEvent(string id) => !GameplaySuspended && Progress.Complete(id);
     /// <inheritdoc/>
     public bool CanActivateEncounter(int members)=>!GameplaySuspended&&_encounters.Sum(e=>e.LivingMembers)+members<=6;
     /// <inheritdoc/>

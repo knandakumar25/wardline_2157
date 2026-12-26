@@ -184,12 +184,23 @@ public class MainMenuScreenTests
     [GdUnit4.TestCase]
     public void CharacterSelectionScene()
     {
-        var screen = Add(Scene<CharacterSelection>("character_selection"));
-        Assert.That(screen.GetNodeOrNull("MainLayout/RightShowcasePanel/VBox/ShogunArtStudy/ArtPreview"), Is.Not.Null);
-        Assert.That(screen.GetNode<Label>("MainLayout/RightShowcasePanel/VBox/SelectedName").Text, Is.EqualTo("CYBER SHOGUN"));
-        screen.SelectOperative("Apex Titan");
-        var deploy = screen.GetNode<Button>("MainLayout/RightShowcasePanel/VBox/Footer/DeployButton");
-        Assert.That(deploy.Disabled, Is.True);
-        Assert.That(deploy.Text, Does.Contain("LOCKED"));
+        // The screen unlocks by the highest mission reached, which earlier suites raise.
+        var global = Autoload<Global>("Global");
+        int reached = global.UnlockedLevels;
+        global.UnlockedLevels = 1;
+        try
+        {
+            var screen = Add(Scene<CharacterSelection>("character_selection"));
+            Assert.That(screen.GetNodeOrNull("MainLayout/RightShowcasePanel/VBox/ShogunArtStudy/ArtPreview"), Is.Not.Null);
+            Assert.That(screen.GetNode<Label>("MainLayout/RightShowcasePanel/VBox/SelectedName").Text, Is.EqualTo("CYBER SHOGUN"));
+            screen.SelectOperative("Apex Titan");
+            var deploy = screen.GetNode<Button>("MainLayout/RightShowcasePanel/VBox/Footer/DeployButton");
+            Assert.That(deploy.Disabled, Is.True);
+            Assert.That(deploy.Text, Does.Contain("LOCKED"));
+        }
+        finally
+        {
+            global.UnlockedLevels = reached;
+        }
     }
 }

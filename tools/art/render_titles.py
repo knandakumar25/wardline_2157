@@ -35,7 +35,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, features
 
-ROOT = Path(__file__).resolve().parents[2] / 'AxiomForce/Assets/AxiomForce/Resources'  # assets/... paths start here
+ROOT = Path(__file__).resolve().parents[2]  # the repository root; assets/... paths start here
 WORK = (480, 147)          # working canvas; the saved title is exactly 4x this (1920x588)
 SCALE = 4
 TITLES = {

@@ -811,11 +811,9 @@ layout_mode = 2
 
 [connection signal="pressed" from="QuitPopup/VBoxContainer/ButtonContainer/YesButton" to="." method="_on_yes_pressed"]
 [connection signal="pressed" from="QuitPopup/VBoxContainer/ButtonContainer/NoButton" to="." method="_on_no_pressed"]
-[connection signal="pressed" from="SettingsPopup/VBoxContainer/AudioOptions/VBoxContainer/LanguageButton" to="." method="_on_language_button_pressed"]
 [connection signal="pressed" from="SettingsPopup/VBoxContainer/ButtonContainer/ApplyButton" to="." method="_on_apply_settings_pressed"]
 [connection signal="pressed" from="SettingsPopup/VBoxContainer/ButtonContainer/CloseButton" to="." method="_on_close_settings_pressed"]
 [connection signal="pressed" from="InstructionsPopup/VBoxContainer/CloseButton" to="." method="_on_close_instructions_pressed"]
-[connection signal="pressed" from="LanguagePopup/VBoxContainer/CloseButton" to="." method="_on_close_language_popup_pressed"]
 [connection signal="pressed" from="NewGamePopup/VBoxContainer/ButtonContainer/ConfirmButton" to="." method="_on_new_game_confirm_pressed"]
 [connection signal="pressed" from="NewGamePopup/VBoxContainer/ButtonContainer/CancelButton" to="." method="_on_new_game_cancel_pressed"]
 [connection signal="pressed" from="ContinuePopup/VBoxContainer/BackButton" to="." method="_on_continue_back_pressed"]

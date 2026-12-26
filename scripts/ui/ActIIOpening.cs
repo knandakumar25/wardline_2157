@@ -91,6 +91,7 @@ public partial class ActIIOpening : CanvasLayer
         _speech = CreateAudio("Speech", SpeechPath, 0);
         _ambience = CreateAudio("Atmosphere", ArtPath + "atmosphere.ogg", -18);
         Seek(0);
+        Cutscene3D.Dress(this);
         if (!_stage.ResourcesAvailable) Callable.From(Finish).CallDeferred();
     }
 

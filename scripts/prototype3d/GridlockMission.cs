@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace Wardline;
@@ -59,9 +60,32 @@ public partial class GridlockMission : Mission3D
         BuildHazards();
     }
 
+    /// <summary>Starts at the last shrine before the beacon, for play testing.</summary>
+    public override bool StartAtBoss()
+    {
+        SkipTo(Archive + 20, System.Array.Empty<string>(), System.Array.Empty<string>());
+        return true;
+    }
+
+    /// <summary>
+    /// The beacon's shield only falls to parried sentry fire, so while it stands and no sentry is left near
+    /// the hero, another one arrives. Without this, beating every sentry first seals the gate for good.
+    /// </summary>
+    private void ReinforceBeacon()
+    {
+        float x = Hero.Position.X;
+        if (!DemolitionBeacon.Shielded || Mathf.Abs(x - DemolitionBeacon.Position.X) > ShieldBeacon.ParryRange
+            || GetChildren().OfType<SentryRobot>().Any(s => s.Alive && s.Position.DistanceTo(Hero.Position) < ShieldBeacon.ParryRange))
+            return;
+        // On the far side of the beacon from the hero, short of the gate.
+        float at = x < DemolitionBeacon.Position.X ? Mathf.Min(x + 9, Gate - 3) : x - 9;
+        AddSentry(new Vector3(at, 0, -3), 90);
+    }
+
     /// <summary>The parry lesson, the Data-Blade and the exit, by position.</summary>
     protected override void UpdateMission()
     {
+        ReinforceBeacon();
         if (!_courtWarned && Hero.Position.X >= Court - 4)
         {
             _courtWarned = true;

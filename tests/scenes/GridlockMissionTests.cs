@@ -82,6 +82,20 @@ public class GridlockMissionTests
         Assert.That(menu.GetTree().Paused, Is.False);
     }
 
+    /// <summary>With every sentry dead and the shield still up, another arrives, so the gate can still open.</summary>
+    [GdUnit4.TestCase]
+    public void BeaconNeverRunsOutOfSentryFire()
+    {
+        foreach (var sentry in _mission.GetChildren().OfType<SentryRobot>().ToArray())
+            sentry.Free();
+        Assert.That(_mission.StartAtBoss(), Is.True);
+        _mission.Hero.Position = _mission.DemolitionBeacon.Position + new Vector3(8, 0, 0);
+        _mission.Collect();
+        Assert.That(_mission.GetChildren().OfType<SentryRobot>().Count(s => s.Alive), Is.EqualTo(1));
+        _mission.Collect();
+        Assert.That(_mission.GetChildren().OfType<SentryRobot>().Count(), Is.EqualTo(1), "only one at a time");
+    }
+
     /// <summary>A sentry in range fires, and its shot drains the shield.</summary>
     [GdUnit4.TestCase]
     public async Task SentriesShootAndHurt()

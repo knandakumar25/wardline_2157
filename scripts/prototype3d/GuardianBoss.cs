@@ -13,6 +13,9 @@ public partial class GuardianBoss : Node3D, IReflectable
 {
     private const float Pixel = 1 / 80f;
 
+    /// <summary>Lengthens the 2D pause between volleys; eased after the first play test.</summary>
+    private const float Ease = 1.35f;
+
     /// <summary>Its numbers.</summary>
     public GuardianStats Stats;
 
@@ -31,6 +34,9 @@ public partial class GuardianBoss : Node3D, IReflectable
     /// <inheritdoc/>
     public bool Alive { get; private set; } = true;
 
+    /// <summary>True while he is at the end of a phase and waits, not firing, for its sentries to fall.</summary>
+    public bool Waiting => Alive && Health <= Floor;
+
     /// <summary>The name shown with its health.</summary>
     public string Title => System.Text.RegularExpressions.Regex.Replace(Stats.Name.Replace("Boss", ""), "(?<=[a-z])(?=[A-Z])", " ").ToUpperInvariant();
 
@@ -40,6 +46,13 @@ public partial class GuardianBoss : Node3D, IReflectable
 
     /// <summary>The health at which the current phase ends.</summary>
     private float Floor => Phase == 1 ? Stats.Health * Stats.FirstFloor : Phase == 2 ? Stats.Health * Stats.SecondFloor : 0;
+
+    /// <summary>Starts again at a phase already reached, with the health that phase began with.</summary>
+    public void Resume(int phase)
+    {
+        Phase = phase;
+        Health = phase == 2 ? Stats.Health * Stats.FirstFloor : phase == 3 ? Stats.Health * Stats.SecondFloor : Stats.Health;
+    }
 
     /// <summary>A large robot.</summary>
     public override void _Ready()
@@ -64,7 +77,7 @@ public partial class GuardianBoss : Node3D, IReflectable
         _clock += delta;
         _sinceShot += delta;
         Position = new Vector3(_origin + Mathf.Sin(_clock * 0.7f) * Stats.Patrol * Pixel, 0, -1);
-        if (_sinceShot >= (Phase == 1 ? Stats.First : Phase == 2 ? Stats.Second : Stats.Third))
+        if (!Waiting && _sinceShot >= (Phase == 1 ? Stats.First : Phase == 2 ? Stats.Second : Stats.Third) * Ease)
             Volley();
         if (Health > Floor || Advance?.Invoke(Phase) != true)
             return;
@@ -105,7 +118,7 @@ public partial class GuardianBoss : Node3D, IReflectable
         aim = aim.LengthSquared() > 0.01f ? aim.Normalized() : Vector3.Left;
         for (int i = 0; i < Phase; i++)
         {
-            var shot = new EnergyBolt { Position = new Vector3(Position.X, 0.9f, Position.Z), Direction = aim.Rotated(Vector3.Up, (i - (Phase - 1) * 0.5f) * 0.22f), Hero = Hero, Speed = (420 + 40 * Phase) * Pixel, Life = 4, Damage = 17 + 3 * Phase };
+            var shot = new EnergyBolt { Position = new Vector3(Position.X, 0.9f, Position.Z), Direction = aim.Rotated(Vector3.Up, (i - (Phase - 1) * 0.5f) * 0.22f), Hero = Hero, Speed = (340 + 30 * Phase) * Pixel, Life = 4, Damage = 11 + 2 * Phase };
             GetParent().AddChild(shot);
             _shots.Add(shot);
         }

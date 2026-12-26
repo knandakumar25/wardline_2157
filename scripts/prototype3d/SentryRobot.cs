@@ -17,6 +17,9 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
     /// <summary>Health left; two sword hits destroy a sentry at the default.</summary>
     public float Health = 70;
 
+    /// <summary>Scales the damage it does, by touch and by shot.</summary>
+    public float Power = 1;
+
     /// <summary>A gunner stands its ground and fires three lighter shots after a longer warning.</summary>
     public bool Gunner;
 
@@ -80,7 +83,7 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
 
         if (distance < ContactRange && _contact <= 0 && !Hero.Defeated)
         {
-            Hero.TakeDamage(ContactDamage);
+            Hero.TakeDamage(ContactDamage * Power);
             _contact = ContactEvery;
         }
         if (_burst > 0)
@@ -154,6 +157,7 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
         var bolt = new EnergyBolt { Position = Position + Vector3.Up * 0.9f + _aim * 0.8f, Direction = _aim, Hero = Hero, Damage = Gunner ? 12 : 18 };
         GetParent().AddChild(bolt);
         NeonCity.PlayOnce(GetParent(), StandInAssets.BeamShot, -12);
+        bolt.Damage *= Power;
         Fired?.Invoke(bolt);
     }
 

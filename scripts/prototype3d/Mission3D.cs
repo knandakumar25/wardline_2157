@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace Wardline;
@@ -299,6 +300,9 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         Hero.AbilityUsed += OnAbility;
         BuildMission();
         BuildHud();
+        // Play-testing shortcut, debug builds only: "-- --boss" on the command line starts at the boss.
+        if (OS.IsDebugBuild() && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--boss") >= 0 && StartAtBoss())
+            GD.Print("Test start: at the boss.");
 
         _camera = new Camera3D { Fov = 40 };
         AddChild(_camera);
@@ -324,6 +328,8 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
     public override void _ExitTree()
     {
         Global.Instance?.SetControlPromptVisible(true);
+        if (InputPromptService.Instance is { } prompts)
+            prompts.PromptsChanged -= RefreshHint;
         GetTree().Paused = false;
     }
 
@@ -378,6 +384,33 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
             }
         UpdateSquad();
         UpdateMission();
+    }
+
+    /// <summary>Jumps to the boss with everything before it done, for play testing. False if unsupported.</summary>
+    public virtual bool StartAtBoss() => false;
+
+    /// <summary>
+    /// Marks groups and objectives done in order, joins the recruits on the way and puts the hero and the
+    /// checkpoint at a position. Passes repeat because an objective can wait on a group and the reverse.
+    /// </summary>
+    protected void SkipTo(float x, IEnumerable<string> groups, IEnumerable<string> objectives)
+    {
+        string[] first = groups.ToArray(), then = objectives.ToArray();
+        for (int pass = 0; pass <= then.Length; pass++)
+        {
+            foreach (string id in first)
+                CompleteEvent(id);
+            foreach (string id in then)
+                CompleteEvent(id);
+        }
+        foreach (Recruit recruit in _recruits.Where(r => r.X < x))
+        {
+            recruit.Joined = recruit.Taught = true;
+            recruit.Marker.Visible = false;
+            OperativeRoster.Current.Unlock(recruit.Operative);
+        }
+        Checkpoint = new Vector3(x, 0, 0);
+        Hero.Position = Checkpoint;
     }
 
     /// <summary>Route objectives, enemies and hazards.</summary>
@@ -566,8 +599,18 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         return sentry;
     }
 
-    /// <summary>The line of keys. Squad missions name the button "Ability", as it differs by operative.</summary>
-    private string KeyHint() => AbilityLabel != "Ability"
+    /// <summary>Pad button names, shown while a controller is the device in use.</summary>
+    private string PadHint() => $"{T("Move", "Move")}: L-Stick    {T("Run", "Run")}: {Binding("world_run")}    {T("Attack", "Attack")}: {Binding("street_attack")} / {Binding("world_attack")}    "
+        + (AbilityLabel != "Ability" ? T("Parry", "Parry") : T("Ability", "Ability")) + $": {Binding("world_defend")}    "
+        + $"{T("Dodge", "Dodge")}: {Binding("street_dodge")} / {Binding("world_dodge")}    "
+        + (AbilityLabel == "Ability" ? $"{T("Squad", "Squad")}: {Binding("world_swap")}    " : "")
+        + $"{T("Pause", "Pause")}: {Binding("escape")}";
+
+    /// <summary>Rewrites the hint line when the player changes between keyboard and controller.</summary>
+    private void RefreshHint() => _controls.Text = KeyHint();
+
+    /// <summary>The line of controls. Squad missions name the button "Ability", as it differs by operative.</summary>
+    private string KeyHint() => InputPromptService.Instance?.UsingController == true ? PadHint() : AbilityLabel != "Ability"
         ? WildfireText.Format("GRIDLOCK3D_HINT",
             "Move: WASD / left stick    Run: {run}    Attack: {attack} or left click    Parry: {parry}    Dodge: {dodge}    Pause: Esc",
             ("run", Binding("world_run")), ("attack", Binding("world_attack")), ("parry", Binding("world_defend")), ("dodge", Binding("world_dodge")))
@@ -626,6 +669,8 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         _controls.AnchorTop = _controls.AnchorBottom = 1;
         Offsets(_controls, 24, -46, 1600, 30);
         hud.AddChild(_controls);
+        if (InputPromptService.Instance is { } prompts)
+            prompts.PromptsChanged += RefreshHint;
 
         Touch = TouchControls.Create(TouchLayout.Street3D(AbilityLabel));
         AddChild(Touch);

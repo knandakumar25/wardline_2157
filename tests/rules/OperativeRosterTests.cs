@@ -113,7 +113,7 @@ public class OperativeRosterTests
         Assert.That(LevelCatalog.ClampNumber(0), Is.EqualTo(1));
         Assert.That(LevelCatalog.ClampNumber(12), Is.EqualTo(LevelCatalog.Count));
         Assert.That(LevelCatalog.HasNext(LevelCatalog.Count), Is.False);
-        Assert.That(LevelCatalog.ScenePath(1), Does.EndWith("level1.tscn"));
+        Assert.That(LevelCatalog.ScenePath(1), Does.EndWith("mission1.tscn"));
     }
 
     /// <summary>Only the intended operatives are granted, and each exactly once across the campaign.</summary>

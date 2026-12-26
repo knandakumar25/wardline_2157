@@ -1,0 +1,103 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using NUnit.Framework;
+using static Wardline.SceneTest;
+
+namespace Wardline;
+
+/// <summary>
+/// The 3D Mission 1: sentries shoot and hurt, a parry turns a shot, the objectives run in order and the
+/// mission completes. Positions are set by hand, so this is not a play-through.
+/// </summary>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
+public class GridlockMissionTests
+{
+    private GridlockMission _mission;
+
+    /// <summary>Loads a fresh mission.</summary>
+    [GdUnit4.BeforeTest]
+    public async Task Load()
+    {
+        _mission = GD.Load<PackedScene>("res://scenes/prototype3d/mission1.tscn").Instantiate<GridlockMission>();
+        Root.AddChild(_mission);
+        await Frames(2);
+    }
+
+    /// <summary>Removes the mission.</summary>
+    [GdUnit4.AfterTest]
+    public void Unload() => _mission.Free();
+
+    /// <summary>The campaign's Mission 1 opens the 3D scene.</summary>
+    [GdUnit4.TestCase]
+    public void CampaignOpensTheThreeDimensionalMission() =>
+        Assert.That(LevelCatalog.ScenePath(1), Is.EqualTo("res://scenes/prototype3d/mission1.tscn"));
+
+    /// <summary>A sentry in range fires, and its shot drains the shield.</summary>
+    [GdUnit4.TestCase]
+    public async Task SentriesShootAndHurt()
+    {
+        _mission.Hero.Position = new Vector3(16, 0, 0);
+        await Frames(200);
+        Assert.That(_mission.Hero.Shield, Is.LessThan(StreetHero.MaxShield));
+    }
+
+    /// <summary>A shot that meets a parry turns back and does no harm.</summary>
+    [GdUnit4.TestCase]
+    public async Task ParryTurnsAShot()
+    {
+        var bolt = new EnergyBolt { Hero = _mission.Hero, Position = _mission.Hero.Position + new Vector3(1.2f, 0.9f, 0), Direction = Vector3.Left };
+        _mission.Hero.Parry();
+        _mission.AddChild(bolt);
+        await Frames(6);
+        Assert.That(bolt.Deflected, Is.True);
+        Assert.That(_mission.Hero.Shield, Is.EqualTo(StreetHero.MaxShield));
+    }
+
+    /// <summary>A defeated hero gets up at the checkpoint with full health.</summary>
+    [GdUnit4.TestCase]
+    public async Task DefeatReturnsToTheCheckpoint()
+    {
+        _mission.Hero.Position = new Vector3(3, 0, 2);
+        _mission.Hero.TakeDamage(500);
+        Assert.That(_mission.Hero.Defeated, Is.True);
+        await Frames(150);
+        Assert.That(_mission.Hero.Health, Is.EqualTo(StreetHero.MaxHealth));
+        Assert.That(_mission.Hero.Position.X, Is.EqualTo(_mission.Checkpoint.X).Within(0.1f));
+    }
+
+    /// <summary>Two parries drop the shield, the sword destroys the beacon, then the blade and exit finish.</summary>
+    [GdUnit4.TestCase]
+    public async Task ObjectivesRunToCompletion()
+    {
+        foreach (var sentry in _mission.GetChildren().OfType<SentryRobot>().ToArray())
+            sentry.Free();
+        _mission.Hero.Position = _mission.DemolitionBeacon.Position + new Vector3(-2.2f, 0, 0);
+        _mission.DemolitionBeacon.TakeHit(1000);
+        Assert.That(_mission.DemolitionBeacon.Alive, Is.True, "shielded");
+        _mission.OnParried();
+        _mission.OnParried();
+        Assert.That(_mission.DemolitionBeacon.Shielded, Is.False);
+        for (int swing = 0; swing < 3; swing++)
+        {
+            _mission.Hero.Attack();
+            await Frames(40);
+        }
+        Assert.That(_mission.BeaconNeutralized, Is.True);
+
+        _mission.Hero.Position = new Vector3(204, 0, 0);
+        await Frames(3);
+        Assert.That(_mission.DataBladeRecovered, Is.True);
+        _mission.Hero.Position = new Vector3(214, 0, 0);
+        await Frames(3);
+        Assert.That(_mission.MissionComplete, Is.True);
+    }
+
+    /// <summary>Waits for a number of physics frames.</summary>
+    private static async Task Frames(int count)
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        for (int i = 0; i < count; i++)
+            await Root.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
+    }
+}

@@ -1,0 +1,56 @@
+using Godot;
+
+namespace Wardline;
+
+/// <summary>
+/// A laser barrier or surge plate across part of the street: it hurts while lit, switches on and off on a
+/// cycle (or stays on), and a dodge roll passes through it.
+/// </summary>
+public partial class StreetHazard : Node3D
+{
+    private const float HurtEvery = 0.8f;
+
+    /// <summary>The hero it can hurt.</summary>
+    public StreetHero Hero;
+
+    /// <summary>Area covered on the ground, width along the street then across it.</summary>
+    public Vector2 Size = new(0.6f, 6);
+
+    /// <summary>Height of the lit part above the ground.</summary>
+    public float Height = 1.6f;
+
+    /// <summary>Damage per touch.</summary>
+    public float Damage = 15;
+
+    /// <summary>Seconds lit and dark; a dark time of zero means always lit.</summary>
+    public float OnSeconds = 2, OffSeconds;
+
+    /// <summary>True while it can hurt.</summary>
+    public bool Active => OffSeconds <= 0 || _time % (OnSeconds + OffSeconds) < OnSeconds;
+
+    private MeshInstance3D _light;
+    private float _time, _hurt;
+
+    /// <summary>Builds the lit box.</summary>
+    public override void _Ready()
+    {
+        var material = NeonCity.Glow(new Color(1.0f, 0.2f, 0.45f, 0.55f));
+        material.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+        _light = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(Size.X, Height, Size.Y) }, MaterialOverride = material, Position = new Vector3(0, Height / 2, 0) };
+        AddChild(_light);
+    }
+
+    /// <summary>Cycles and hurts the hero inside it.</summary>
+    public override void _PhysicsProcess(double delta)
+    {
+        _time += (float)delta;
+        _hurt -= (float)delta;
+        _light.Visible = Active;
+        Vector3 to = Hero.Position - Position;
+        if (Active && _hurt <= 0 && Mathf.Abs(to.X) < Size.X / 2 + 0.3f && Mathf.Abs(to.Z) < Size.Y / 2 + 0.3f)
+        {
+            Hero.TakeDamage(Damage);
+            _hurt = HurtEvery;
+        }
+    }
+}

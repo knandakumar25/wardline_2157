@@ -1,0 +1,72 @@
+using Godot;
+
+namespace Wardline;
+
+/// <summary>A sentry's shot. A parry turns it back at the sentries; a dodge roll lets it pass.</summary>
+public partial class EnergyBolt : Node3D
+{
+    private const float Speed = 13, Damage = 18, Life = 2.5f, HitRadius = 0.8f;
+
+    /// <summary>Flight direction on the ground plane.</summary>
+    public Vector3 Direction;
+
+    /// <summary>The hero it threatens.</summary>
+    public StreetHero Hero;
+
+    /// <summary>True once a parry has turned it round.</summary>
+    public bool Deflected { get; private set; }
+
+    /// <summary>Raised when the hero parries this shot.</summary>
+    public event System.Action Parried;
+
+    private float _age;
+    private StandardMaterial3D _material;
+
+    /// <summary>A glowing sphere.</summary>
+    public override void _Ready()
+    {
+        _material = NeonCity.Glow(new Color(1.0f, 0.25f, 0.35f));
+        AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.22f, Height = 0.44f }, MaterialOverride = _material });
+    }
+
+    /// <summary>Flies, and hits the hero or, once deflected, a sentry.</summary>
+    public override void _PhysicsProcess(double delta)
+    {
+        Position += Direction * Speed * (float)delta;
+        _age += (float)delta;
+        if (_age > Life)
+        {
+            QueueFree();
+            return;
+        }
+        if (!Deflected)
+        {
+            if (Flat(Hero.Position - Position).Length() > HitRadius || Hero.Defeated || Hero.Dodging)
+                return;
+            if (Hero.Parrying)
+            {
+                Deflected = true;
+                Direction = -Direction;
+                _age = 0;
+                _material.AlbedoColor = _material.Emission = new Color(0.3f, 1.0f, 0.9f);
+                Parried?.Invoke();
+            }
+            else
+            {
+                Hero.TakeDamage(Damage);
+                QueueFree();
+            }
+            return;
+        }
+        foreach (Node node in GetTree().GetNodesInGroup(IStrikeable.Group))
+            if (node is SentryRobot { Alive: true } sentry && Flat(sentry.Position - Position).Length() <= HitRadius)
+            {
+                sentry.TakeHit(StreetHero.SwordDamage);
+                QueueFree();
+                return;
+            }
+    }
+
+    /// <summary>The ground-plane part of a vector.</summary>
+    private static Vector3 Flat(Vector3 v) => new(v.X, 0, v.Z);
+}

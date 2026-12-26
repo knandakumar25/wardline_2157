@@ -4,7 +4,8 @@ namespace Wardline;
 
 /// <summary>
 /// The prototype's player: moves on the ground plane, faces where it walks, rolls to dodge and swings a
-/// sword. Uses the existing world_* actions, so keyboard and Xbox or PlayStation pads work.
+/// sword, parries shots and can be hurt. Uses the existing world_* actions, so keyboard and Xbox or
+/// PlayStation pads work. Health and shield match Cyber Shogun.
 /// </summary>
 public partial class StreetHero : CharacterBody3D
 {
@@ -15,8 +16,30 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>How far a swing reaches, in metres.</summary>
     public const float Reach = 2.2f;
 
-    /// <summary>What a swing can hit.</summary>
-    public PracticeRobot Target;
+    /// <summary>Full health and shield.</summary>
+    public const float MaxHealth = 100, MaxShield = 50;
+
+    /// <summary>Damage of one sword hit.</summary>
+    public const float SwordDamage = 35;
+
+    private const float ParrySeconds = 0.35f, ParryCooldown = 0.6f, RegenDelay = 4, RegenPerSecond = 10;
+
+    /// <summary>Health left.</summary>
+    public float Health { get; private set; } = MaxHealth;
+
+    /// <summary>Shield left; it takes damage first and refills after a quiet spell.</summary>
+    public float Shield { get; private set; } = MaxShield;
+
+    /// <summary>True during the short window in which a shot is turned back.</summary>
+    public bool Parrying => _parry > 0;
+
+    /// <summary>True once health has run out, until <see cref="Restore"/>.</summary>
+    public bool Defeated => Health <= 0;
+
+    /// <summary>Raised once when health runs out.</summary>
+    public event System.Action Fell;
+
+    private float _parry, _parryCooldown, _sinceHurt;
 
     /// <summary>True while a dodge roll is carrying the hero.</summary>
     public bool Dodging => _dodge > 0;
@@ -49,6 +72,13 @@ public partial class StreetHero : CharacterBody3D
     {
         float step = (float)delta;
         _cooldown = Mathf.Max(0, _cooldown - step);
+        _parry = Mathf.Max(0, _parry - step);
+        _parryCooldown = Mathf.Max(0, _parryCooldown - step);
+        _sinceHurt += step;
+        if (Defeated)
+            return;
+        if (_sinceHurt > RegenDelay)
+            Shield = Mathf.Min(MaxShield, Shield + RegenPerSecond * step);
         Vector2 stick = Input.GetVector("world_left", "world_right", "world_up", "world_down");
         var wish = new Vector3(stick.X, 0, stick.Y);
 
@@ -56,6 +86,8 @@ public partial class StreetHero : CharacterBody3D
             Dodge(wish);
         if (Input.IsActionJustPressed("world_attack"))
             Attack();
+        if (Input.IsActionJustPressed("world_defend"))
+            Parry();
 
         if (_dodge > 0)
         {
@@ -108,27 +140,80 @@ public partial class StreetHero : CharacterBody3D
         Play("crouch");
     }
 
-    /// <summary>Starts a swing, turning toward the target when it is close.</summary>
+    /// <summary>Opens the parry window.</summary>
+    public void Parry()
+    {
+        if (_parryCooldown > 0 || Defeated)
+            return;
+        _parry = ParrySeconds;
+        _parryCooldown = ParryCooldown;
+        _animation.Stop();
+        _animation.Play("holding-right", -1, 2.0f);
+    }
+
+    /// <summary>Hurts the hero, shield first. A dodge roll avoids everything.</summary>
+    public void TakeDamage(float damage)
+    {
+        if (Defeated || Dodging)
+            return;
+        _sinceHurt = 0;
+        float absorbed = Mathf.Min(Shield, damage);
+        Shield -= absorbed;
+        Health = Mathf.Max(0, Health - (damage - absorbed));
+        if (Defeated)
+        {
+            _animation.Play("die");
+            Fell?.Invoke();
+        }
+    }
+
+    /// <summary>Stands the hero up at a checkpoint with full health and shield.</summary>
+    public void Restore(Vector3 position)
+    {
+        Position = position;
+        Velocity = Vector3.Zero;
+        Health = MaxHealth;
+        Shield = MaxShield;
+        _dodge = _attack = _parry = 0;
+        _body.Rotation = new Vector3(0, Mathf.Pi / 2, 0);
+        _animation.Play("idle");
+    }
+
+    /// <summary>Starts a swing, turning toward the nearest target when one is close.</summary>
     public void Attack()
     {
-        if (_attack > 0 || _dodge > 0)
+        if (_attack > 0 || _dodge > 0 || Defeated)
             return;
         _attack = AttackSeconds;
         _hit = false;
-        if (Target is { Alive: true } && Position.DistanceTo(Target.Position) <= Reach + 0.8f)
-            Face(Target.Position - Position);
+        IStrikeable nearest = null;
+        foreach (IStrikeable target in Targets())
+            if (Position.DistanceTo(target.Position) <= Reach + 0.8f
+                && (nearest == null || Position.DistanceTo(target.Position) < Position.DistanceTo(nearest.Position)))
+                nearest = target;
+        if (nearest != null)
+            Face(nearest.Position - Position);
         _animation.Stop();
         _animation.Play("attack-melee-right", -1, 1.4f);
     }
 
-    /// <summary>Damages the target when it is within reach and in front.</summary>
+    /// <summary>Damages every target within reach and in front.</summary>
     private void Strike()
     {
-        if (Target is not { Alive: true })
-            return;
-        Vector3 to = Target.Position - Position;
-        if (to.Length() <= Reach && _body.Basis.Z.Dot(to.Normalized()) > 0.3f)
-            Target.TakeHit();
+        foreach (IStrikeable target in Targets())
+        {
+            Vector3 to = target.Position - Position;
+            if (to.Length() <= Reach && _body.Basis.Z.Dot(to.Normalized()) > 0.3f)
+                target.TakeHit(SwordDamage);
+        }
+    }
+
+    /// <summary>The living things a swing could hit.</summary>
+    private System.Collections.Generic.IEnumerable<IStrikeable> Targets()
+    {
+        foreach (Node node in GetTree().GetNodesInGroup(IStrikeable.Group))
+            if (node is IStrikeable { Alive: true } target)
+                yield return target;
     }
 
     /// <summary>Turns the model to look along a ground direction; Kenney characters face +Z.</summary>

@@ -3,7 +3,7 @@ using Godot;
 namespace Wardline;
 
 /// <summary>A standing target that takes three hits, falls, and gets up again. It does not fight back.</summary>
-public partial class PracticeRobot : StaticBody3D
+public partial class PracticeRobot : StaticBody3D, IStrikeable
 {
     /// <summary>Hits needed to knock it down.</summary>
     public const int MaxHealth = 3;
@@ -23,6 +23,7 @@ public partial class PracticeRobot : StaticBody3D
     /// <summary>Loads the robot, its collider and its health text.</summary>
     public override void _Ready()
     {
+        AddToGroup(IStrikeable.Group);
         AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.45f, Height = 1.8f }, Position = new Vector3(0, 0.9f, 0) });
         var body = new Node3D { RotationDegrees = new Vector3(0, -90, 0) };
         AddChild(body);
@@ -33,7 +34,7 @@ public partial class PracticeRobot : StaticBody3D
     }
 
     /// <summary>Takes one hit; the last one knocks it down.</summary>
-    public void TakeHit()
+    public void TakeHit(float damage = 0)
     {
         if (!Alive)
             return;

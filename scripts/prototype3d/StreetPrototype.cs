@@ -39,7 +39,7 @@ public partial class StreetPrototype : Node3D
 
         Robot = new PracticeRobot { Name = "Robot", Position = new Vector3(5, 0, 0) };
         AddChild(Robot);
-        Hero = new StreetHero { Name = "Hero", Position = new Vector3(-2, 0, 0), Target = Robot };
+        Hero = new StreetHero { Name = "Hero", Position = new Vector3(-2, 0, 0) };
         AddChild(Hero);
 
         _camera = new Camera3D { Fov = 40 };

@@ -47,7 +47,7 @@ public class CyberNexusIntroTests
 
         Assert.That(entry.Number, Is.EqualTo(10));
         Assert.That(entry.Title, Is.EqualTo("The Cyber-Nexus"));
-        Assert.That(entry.ScenePath, Is.EqualTo("res://scenes/gameplay/level10.tscn"));
+        Assert.That(entry.ScenePath, Is.EqualTo("res://scenes/prototype3d/mission10.tscn"));
         Assert.That(entry.Abilities.Count, Is.EqualTo(6));
     }
 

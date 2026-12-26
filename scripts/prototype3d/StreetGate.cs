@@ -130,4 +130,12 @@ public partial class StreetGate : Node3D, IAbilityTarget
 
     /// <summary>Opens a membrane.</summary>
     public void Open() => Affect();
+
+    /// <summary>Shuts an opened membrane again.</summary>
+    public void Close()
+    {
+        Cleared = false;
+        _look.Visible = true;
+        _shape?.SetDeferred(CollisionShape3D.PropertyName.Disabled, false);
+    }
 }

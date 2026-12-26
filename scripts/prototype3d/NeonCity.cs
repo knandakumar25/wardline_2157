@@ -35,8 +35,9 @@ public static class NeonCity
         parent.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = Glow(colour), Position = position });
 
     /// <summary>A standing neon sign that always faces the camera's side of the street.</summary>
-    public static void Sign(Node parent, Vector3 position, string text, Color colour) =>
-        parent.AddChild(new Label3D
+    public static Label3D Sign(Node parent, Vector3 position, string text, Color colour)
+    {
+        var sign = new Label3D
         {
             Position = position,
             Text = text,
@@ -47,7 +48,10 @@ public static class NeonCity
             FontSize = 96,
             PixelSize = 0.008f,
             RotationDegrees = new Vector3(-20, 0, 0),
-        });
+        };
+        parent.AddChild(sign);
+        return sign;
+    }
 
     /// <summary>Plays a sound once on the effects bus and frees the player.</summary>
     public static void PlayOnce(Node parent, string path, float volumeDb)

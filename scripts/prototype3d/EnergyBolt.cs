@@ -5,7 +5,10 @@ namespace Wardline;
 /// <summary>A sentry's shot. A parry turns it back at the sentries; a dodge roll lets it pass.</summary>
 public partial class EnergyBolt : Node3D
 {
-    private const float Speed = 13, Life = 2.5f, HitRadius = 0.8f;
+    private const float HitRadius = 0.8f;
+
+    /// <summary>Metres a second, and seconds before it fades.</summary>
+    public float Speed = 13, Life = 2.5f;
 
     /// <summary>Flight direction on the ground plane.</summary>
     public Vector3 Direction;
@@ -67,6 +70,13 @@ public partial class EnergyBolt : Node3D
             }
             return;
         }
+        foreach (Node node in GetTree().GetNodesInGroup(IStrikeable.Group))
+            if (node is IReflectable { Alive: true } boss && Flat(((Node3D)boss).Position - Position).Length() <= HitRadius * 2)
+            {
+                boss.TakeReflected(StreetHero.SwordDamage);
+                QueueFree();
+                return;
+            }
         foreach (Node node in GetTree().GetNodesInGroup(IStrikeable.Group))
             if (node is SentryRobot { Alive: true } sentry && Flat(sentry.Position - Position).Length() <= HitRadius)
             {

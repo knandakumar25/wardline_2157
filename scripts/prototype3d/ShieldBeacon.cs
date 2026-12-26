@@ -17,6 +17,12 @@ public partial class ShieldBeacon : StaticBody3D, IStrikeable
     /// <summary>True while the shield is up.</summary>
     public bool Shielded => Charges > 0;
 
+    /// <summary>A control or console, which goes dark without an explosion.</summary>
+    public bool Silent;
+
+    /// <summary>When set, it can be harmed only while this is true.</summary>
+    public System.Func<bool> Accepts;
+
     /// <summary>Damage it takes to destroy once the shield is down.</summary>
     public float Integrity = 100;
 
@@ -58,13 +64,14 @@ public partial class ShieldBeacon : StaticBody3D, IStrikeable
     /// <inheritdoc/>
     public void TakeHit(float damage)
     {
-        if (Shielded || !Alive)
+        if (Shielded || !Alive || Accepts?.Invoke() == false)
             return;
         Integrity -= damage;
         if (Alive)
             return;
         _core.AlbedoColor = _core.Emission = new Color(0.15f, 0.15f, 0.2f);
-        NeonCity.PlayOnce(GetParent(), StandInAssets.Explosion, -6);
+        if (!Silent)
+            NeonCity.PlayOnce(GetParent(), StandInAssets.Explosion, -6);
         Neutralized?.Invoke();
     }
 }

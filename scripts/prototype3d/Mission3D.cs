@@ -217,6 +217,7 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
             LevelCatalog.Douse => ("TIDAL TORRENT", "face the flames and press Q to put them out"),
             LevelCatalog.Slam => ("TECTONIC SLAM", "stand beside heavy rubble and press Q to shatter it"),
             LevelCatalog.Resonate => ("HARMONIC PULSE", "press Q near a sonic lock to open it"),
+            LevelCatalog.Bulwark => ("SOLAR BULWARK", "press Q to absorb heat and incoming fire"),
             _ => ("PHASE BLINK", "press Q to slip through lasers and hazards"),
         };
         string key = Binding("world_defend", "Ability");
@@ -251,7 +252,7 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
     }
 
     /// <summary>Takes an unfinished group off the street so it starts again.</summary>
-    private static void Withdraw(Encounter encounter)
+    protected static void Withdraw(Encounter encounter)
     {
         foreach (SentryRobot sentry in encounter.Sentries)
             if (IsInstanceValid(sentry))
@@ -391,6 +392,10 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
     /// <summary>The text of a numbered memory fragment.</summary>
     protected abstract string FragmentLine(int number);
 
+    /// <summary>The results screen shown at the end.</summary>
+    protected virtual void ShowResults(CyberVictoryScorecard scorecard, int score, int combo, string operative) =>
+        scorecard.ShowMissionScorecard(score, combo, operative, MissionNumber + 1);
+
     /// <summary>A shot was parried.</summary>
     protected virtual void OnParried()
     {
@@ -447,7 +452,7 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         GetTree().Paused = true;
     }
 
-    /// <summary>Saves through the results screen, plays the aftermath cutscene, then shows the results.</summary>
+    /// <summary>Saves through the results screen, plays the aftermath cutscene if there is one, then shows the results.</summary>
     protected void Finish(CanvasLayer aftermath, string closingLine)
     {
         MissionComplete = true;
@@ -459,10 +464,16 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         _scorecard.ConfigureCompletion(MissionNumber, score, System.Guid.NewGuid().ToString(), SessionManager.Instance?.CurrentSessionId ?? -1);
         Hero.ProcessMode = ProcessModeEnum.Disabled;
         foreach (Node child in GetChildren())
-            if (child is SentryRobot or EnergyBolt or StreetHazard or StreetGate)
+            if (child is SentryRobot or EnergyBolt or StreetHazard or StreetGate or VossBoss or GuardianBoss)
                 child.ProcessMode = ProcessModeEnum.Disabled;
+        string operative = $"{Hero.Profile.CivilianName} // {Hero.Profile.DisplayName}".ToUpperInvariant();
+        if (aftermath == null)
+        {
+            ShowResults(_scorecard, score, combo, operative);
+            return;
+        }
         aftermath.ProcessMode = ProcessModeEnum.Always;
-        aftermath.Connect("Finished", Callable.From(() => _scorecard.ShowMissionScorecard(score, combo, $"{Hero.Profile.CivilianName} // {Hero.Profile.DisplayName}".ToUpperInvariant(), MissionNumber + 1)));
+        aftermath.Connect("Finished", Callable.From(() => ShowResults(_scorecard, score, combo, operative)));
         Callable.From(() => { if (IsInsideTree()) AddChild(aftermath); else aftermath.Free(); }).CallDeferred();
     }
 

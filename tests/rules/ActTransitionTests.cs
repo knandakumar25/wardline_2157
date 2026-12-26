@@ -51,7 +51,7 @@ public class ActTransitionTests
 
         Assert.That(entry.Number, Is.EqualTo(8));
         Assert.That(entry.Title, Is.EqualTo("Stratos Docks"));
-        Assert.That(entry.ScenePath, Is.EqualTo("res://scenes/gameplay/level8.tscn"));
+        Assert.That(entry.ScenePath, Is.EqualTo("res://scenes/prototype3d/mission8.tscn"));
         Assert.That(entry.Abilities.Count, Is.EqualTo(6));
     }
 

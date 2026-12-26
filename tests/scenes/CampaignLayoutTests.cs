@@ -236,12 +236,12 @@ public class CampaignLayoutTests
         Assert.That(Flag(mission, "BossDefeated"), Is.False);
     }
 
-    /// <summary>The catalog names the twelve scenes in order; Missions 1 to 3 open their 3D versions.</summary>
+    /// <summary>The catalog names the twelve scenes in order; Every mission opens its 3D version.</summary>
     [GdUnit4.TestCase]
     public void CatalogNamesTheTwelveScenes()
     {
         for (int level = 1; level <= 12; level++)
-            Assert.That(LevelCatalog.ScenePath(level), Is.EqualTo(level <= 3 ? $"res://scenes/prototype3d/mission{level}.tscn" : Path(level)));
+            Assert.That(LevelCatalog.ScenePath(level), Is.EqualTo($"res://scenes/prototype3d/mission{level}.tscn"));
         Assert.That(LevelCatalog.Count, Is.EqualTo(12));
     }
 }

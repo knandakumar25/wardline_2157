@@ -54,10 +54,13 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>Raised once when health runs out.</summary>
     public event System.Action Fell;
 
-    private float _parry, _parryCooldown, _sinceHurt, _swapCooldown, _abilityCooldown, _phase;
+    private float _parry, _parryCooldown, _sinceHurt, _swapCooldown, _abilityCooldown, _phase, _bulwark;
 
     /// <summary>True for a moment after Phase Blink, while hazards pass through.</summary>
     public bool Phased => _phase > 0;
+
+    /// <summary>True while Solar Bulwark absorbs everything.</summary>
+    public bool Bulwarked => _bulwark > 0;
 
     /// <summary>Where the last Phase Blink started.</summary>
     public Vector3 BlinkedFrom { get; private set; }
@@ -93,6 +96,7 @@ public partial class StreetHero : CharacterBody3D
             "Apex Titan" => "character-male-d",
             "Aura Phoenicia" => "character-female-d",
             "Mirage Blade" => "character-male-e",
+            "Surya Prime" => "character-male-f",
             _ => "character-male-a",
         });
 
@@ -116,6 +120,7 @@ public partial class StreetHero : CharacterBody3D
         _swapCooldown = Mathf.Max(0, _swapCooldown - step);
         _abilityCooldown = Mathf.Max(0, _abilityCooldown - step);
         _phase = Mathf.Max(0, _phase - step);
+        _bulwark = Mathf.Max(0, _bulwark - step);
         _sinceHurt += step;
         if (Defeated)
             return;
@@ -211,7 +216,7 @@ public partial class StreetHero : CharacterBody3D
         BuildModel();
     }
 
-    /// <summary>Uses the signature ability: parry, douse, slam, Aura's pulse or Mirage's blink.</summary>
+    /// <summary>Uses the signature ability: parry, douse, slam, Aura's pulse, Mirage's blink or Surya's Bulwark.</summary>
     public void UseAbility()
     {
         string tag = OperativeRoster.AbilityTagOf(Profile.DisplayName);
@@ -222,7 +227,9 @@ public partial class StreetHero : CharacterBody3D
         }
         if (_abilityCooldown > 0 || Defeated)
             return;
-        _abilityCooldown = tag is LevelCatalog.Slam or LevelCatalog.Resonate ? 2.5f : 2.0f;
+        _abilityCooldown = tag == LevelCatalog.Bulwark ? 3.0f : tag is LevelCatalog.Slam or LevelCatalog.Resonate ? 2.5f : 2.0f;
+        if (tag == LevelCatalog.Bulwark)
+            _bulwark = 1.4f;
         if (tag == LevelCatalog.Phase)
         {
             // Walls still stop the blink.
@@ -253,7 +260,7 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>Hurts the hero, shield first. A dodge roll avoids everything.</summary>
     public void TakeDamage(float damage)
     {
-        if (Defeated || Dodging)
+        if (Defeated || Dodging || Bulwarked)
             return;
         _sinceHurt = 0;
         damage *= 1 - Profile.DamageReduction;
@@ -274,7 +281,7 @@ public partial class StreetHero : CharacterBody3D
         Velocity = Vector3.Zero;
         Health = MaxHealth;
         Shield = MaxShield;
-        _dodge = _attack = _parry = _phase = 0;
+        _dodge = _attack = _parry = _phase = _bulwark = _abilityCooldown = 0;
         _body.Rotation = new Vector3(0, Mathf.Pi / 2, 0);
         _animation.Play("idle");
     }

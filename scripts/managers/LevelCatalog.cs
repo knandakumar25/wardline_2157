@@ -25,7 +25,7 @@ public static class LevelCatalog
     /// </summary>
     public sealed record Entry(int Number, string Title, IReadOnlyList<string> Grants, IReadOnlyList<string> Abilities)
     {
-        public string ScenePath => Number <= 3 ? $"res://scenes/prototype3d/mission{Number}.tscn" : $"res://scenes/gameplay/level{Number}.tscn";
+        public string ScenePath => $"res://scenes/prototype3d/mission{Number}.tscn";
         public string NarrativeKey => Number.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 

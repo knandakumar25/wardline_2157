@@ -146,21 +146,18 @@ public class MenuAndSaveFlowTests
     /// <summary>A Level Select button by mission number.</summary>
     private static Button LevelButton(Node menu, int mission) => (Button)Call(menu, "FindLevelButton", "Level" + mission);
 
-    /// <summary>There are twelve missions, and each scene contains the player; Missions 1 to 3 are 3D.</summary>
+    /// <summary>There are twelve missions, and each scene contains the player; Every mission is 3D.</summary>
     [GdUnit4.TestCase]
     public async Task EveryMissionSceneHasAPlayer()
     {
         Assert.That(LevelCatalog.Count, Is.EqualTo(12));
         for (int mission = 1; mission <= 12; mission++)
         {
-            string path = mission <= 3 ? $"res://scenes/prototype3d/mission{mission}.tscn" : $"res://scenes/gameplay/level{mission}.tscn";
+            string path = $"res://scenes/prototype3d/mission{mission}.tscn";
             Assert.That(LevelCatalog.ScenePath(mission), Is.EqualTo(path));
             Node level = Load(path);
             await Frames();
-            if (mission <= 3)
-                Assert.That(level.GetNodeOrNull("Hero"), Is.InstanceOf<StreetHero>(), path);
-            else
-                Assert.That(level.FindChild("CyberShogun", true, false), Is.InstanceOf<CharacterBody2D>(), path);
+            Assert.That(level.GetNodeOrNull("Hero"), Is.InstanceOf<StreetHero>(), path);
             Cleanup();
         }
     }

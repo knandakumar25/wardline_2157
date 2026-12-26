@@ -14,7 +14,7 @@ public partial class VossBoss : Node3D, IReflectable
     /// <summary>Full health.</summary>
     public const float MaxHealth = 300;
 
-    private const float Pixel = 1 / 80f, Hover = 3.6f, StrikeHalfWidth = 210 * Pixel, StrikeDamage = 28;
+    private const float Pixel = 1 / 80f, Hover = 3.6f, StrikeHalfWidth = 210 * Pixel, StrikeDamage = 20, ShotDamage = 13;
 
     /// <summary>The hero he hunts.</summary>
     public StreetHero Hero;
@@ -98,7 +98,7 @@ public partial class VossBoss : Node3D, IReflectable
                 }
                 break;
             case "warning":
-                if (_clock >= 1.05f)
+                if (_clock >= 1.4f)
                 {
                     _strikeWait = 0;
                     SetStage("strike");
@@ -158,19 +158,35 @@ public partial class VossBoss : Node3D, IReflectable
             return;
         }
         Phase++;
-        if (Phase == 2)
-        {
-            foreach (float x in new[] { 22300f, 23800 })
-            {
-                var pylon = new ShieldBeacon { Name = "ArenaPylon" + _pylons.Count, Charges = 0, Integrity = 60, Position = new Vector3(x * Pixel, 0, -2.5f), Scale = Vector3.One * 0.6f };
-                _pylons.Add(pylon);
-                GetParent().AddChild(pylon);
-            }
-            SetStage("lockdown");
-        }
-        else
-            SetStage("aim");
+        BeginPhase();
         PhaseChanged?.Invoke(Phase);
+    }
+
+    /// <summary>Starts again at a phase already reached; call once he is in the scene.</summary>
+    public void Resume(int phase)
+    {
+        if (phase <= 1)
+            return;
+        Phase = phase;
+        Health = MaxHealth - 100 * (phase - 1);
+        BeginPhase();
+    }
+
+    /// <summary>Phase 2 raises the pylons behind a lockdown; the others begin by aiming.</summary>
+    private void BeginPhase()
+    {
+        if (Phase != 2)
+        {
+            SetStage("aim");
+            return;
+        }
+        foreach (float x in new[] { 22300f, 23800 })
+        {
+            var pylon = new ShieldBeacon { Name = "ArenaPylon" + _pylons.Count, Charges = 0, Integrity = 60, Position = new Vector3(x * Pixel, 0, -2.5f), Scale = Vector3.One * 0.6f };
+            _pylons.Add(pylon);
+            GetParent().AddChild(pylon);
+        }
+        SetStage("lockdown");
     }
 
     /// <summary>Removes the boss with his shots and pylons, to start the fight again.</summary>
@@ -191,7 +207,7 @@ public partial class VossBoss : Node3D, IReflectable
         aim = aim.LengthSquared() > 0.01f ? aim.Normalized() : Vector3.Left;
         foreach (float angle in Phase == 3 ? new[] { -0.25f, 0, 0.25f } : new[] { 0f })
         {
-            var shot = new EnergyBolt { Position = new Vector3(Position.X, 0.9f, Position.Z), Direction = aim.Rotated(Vector3.Up, angle), Hero = Hero, Speed = 420 * Pixel, Life = 4 };
+            var shot = new EnergyBolt { Position = new Vector3(Position.X, 0.9f, Position.Z), Direction = aim.Rotated(Vector3.Up, angle), Hero = Hero, Speed = 360 * Pixel, Life = 4, Damage = ShotDamage };
             GetParent().AddChild(shot);
             _shots.Add(shot);
         }

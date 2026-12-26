@@ -9,13 +9,12 @@ namespace Wardline;
 /// <param name="Complete">Records it; false when not due.</param>
 /// <param name="CanStartFormation">Whether a sentry group may appear.</param>
 /// <param name="Reward">True the first time a sentry slot is rewarded.</param>
-/// <param name="ResetArena">Forgets an unfinished boss fight.</param>
 /// <param name="CanExtract">Whether the exit is open.</param>
 /// <param name="Objectives">Every objective in order.</param>
 /// <param name="Formations">Every sentry group.</param>
 public sealed record LaterRules(
     System.Func<string, bool> Has, System.Func<string, bool> CanComplete, System.Func<string, bool> Complete,
-    System.Func<string, bool> CanStartFormation, System.Func<string, bool> Reward, System.Action<string, string[]> ResetArena,
+    System.Func<string, bool> CanStartFormation, System.Func<string, bool> Reward,
     System.Func<bool> CanExtract, IReadOnlyList<string> Objectives, IReadOnlyList<string> Formations);
 
 /// <summary>A mission boss's numbers, from its 2D class; distances are in 2D pixels and times in seconds.</summary>

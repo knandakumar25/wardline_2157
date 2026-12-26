@@ -190,6 +190,14 @@ public partial class AegisStreet : Mission3D
     }
 
     /// <inheritdoc/>
+    public override bool StartAtBoss()
+    {
+        // CompleteEvent takes encounter ids with their prefix here, as the progress record lists them.
+        SkipTo(21550 * Pixel, AegisProgress.Encounters, AegisProgress.Objectives.TakeWhile(o => o != "boss:voss"));
+        return true;
+    }
+
+    /// <inheritdoc/>
     protected override bool HasEvent(string id) => Progress.Has(id);
 
     /// <inheritdoc/>
@@ -257,6 +265,9 @@ public partial class AegisStreet : Mission3D
             Finish(null, "ACT I COMPLETE / CROSSING OPEN. BRING THEM HOME.");
     }
 
+    /// <summary>The phase Voss had reached when the hero last fell.</summary>
+    private int _vossPhase = 1;
+
     /// <summary>Shuts the arena and brings Voss on.</summary>
     private void SpawnBoss()
     {
@@ -275,6 +286,7 @@ public partial class AegisStreet : Mission3D
             Boss = null;
         };
         AddChild(Boss);
+        Boss.Resume(_vossPhase);
         Beat("arena");
     }
 
@@ -301,6 +313,8 @@ public partial class AegisStreet : Mission3D
             return;
         foreach (string beat in new[] { "arena", "phase2", "phase3" })
             Speech.Forget("aegis." + beat);
+        // A beaten phase stays beaten.
+        _vossPhase = Boss.Phase;
         Boss.Withdraw();
         Boss = null;
         Gate("ArenaDoor").Open();

@@ -129,9 +129,9 @@ public partial class StreetHero : CharacterBody3D
         Vector2 stick = Input.GetVector("world_left", "world_right", "world_up", "world_down");
         var wish = new Vector3(stick.X, 0, stick.Y);
 
-        if (Input.IsActionJustPressed("world_dodge"))
+        if (Input.IsActionJustPressed("world_dodge") || Input.IsActionJustPressed("street_dodge"))
             Dodge(wish);
-        if (Input.IsActionJustPressed("world_attack"))
+        if (Input.IsActionJustPressed("world_attack") || Input.IsActionJustPressed("street_attack"))
             Attack();
         if (Input.IsActionJustPressed("world_defend"))
             UseAbility();
@@ -227,7 +227,7 @@ public partial class StreetHero : CharacterBody3D
         }
         if (_abilityCooldown > 0 || Defeated)
             return;
-        _abilityCooldown = tag == LevelCatalog.Bulwark ? 3.0f : tag is LevelCatalog.Slam or LevelCatalog.Resonate ? 2.5f : 2.0f;
+        _abilityCooldown = tag == LevelCatalog.Douse ? 0.3f : tag == LevelCatalog.Bulwark ? 3.0f : tag is LevelCatalog.Slam or LevelCatalog.Resonate ? 2.5f : 2.0f;
         if (tag == LevelCatalog.Bulwark)
             _bulwark = 1.4f;
         if (tag == LevelCatalog.Phase)
@@ -242,7 +242,32 @@ public partial class StreetHero : CharacterBody3D
         foreach (Node node in GetTree().GetNodesInGroup(IAbilityTarget.Group))
             if (node is IAbilityTarget { Alive: true } target && target.Tag == tag && target.DistanceFrom(Position) <= AbilityReach)
                 target.Affect();
+        if (tag == LevelCatalog.Douse)
+            Shoot();
         AbilityUsed?.Invoke(tag);
+    }
+
+    /// <summary>
+    /// Fires Oceanus's water bolt at the nearest sentry or boss in range and roughly ahead or to the side,
+    /// else straight ahead.
+    /// </summary>
+    private void Shoot()
+    {
+        Vector3 ahead = _body.Basis.Z, aim = ahead;
+        float nearest = WaterBolt.Range;
+        foreach (IStrikeable target in Targets())
+        {
+            if (target is not (SentryRobot or IReflectable))
+                continue;
+            Vector3 to = target.Position - Position;
+            to.Y = 0;
+            if (to.Length() > nearest || to.LengthSquared() < 0.01f || ahead.Dot(to.Normalized()) < -0.2f)
+                continue;
+            nearest = to.Length();
+            aim = to.Normalized();
+        }
+        Face(aim);
+        GetParent().AddChild(new WaterBolt { Position = Position + Vector3.Up * 0.9f, Direction = aim });
     }
 
     /// <summary>Opens the parry window.</summary>

@@ -36,6 +36,65 @@ public class AegisStreetTests
         _mission.Free();
     }
 
+    /// <summary>Pad B attacks, so only Start opens the pause menu; B still closes it. The hint follows the pad.</summary>
+    [GdUnit4.TestCase]
+    public void StartPausesAndTheAttackButtonDoesNot()
+    {
+        var menu = (PauseMenu)_mission.GetNode("PauseLayer").GetChild(0);
+        menu._UnhandledInput(new InputEventJoypadButton { ButtonIndex = JoyButton.B, Pressed = true });
+        Assert.That(_mission.GetTree().Paused, Is.False);
+        menu._UnhandledInput(new InputEventJoypadButton { ButtonIndex = JoyButton.Start, Pressed = true });
+        Assert.That(_mission.GetTree().Paused, Is.True);
+        menu._UnhandledInput(new InputEventJoypadButton { ButtonIndex = JoyButton.B, Pressed = true });
+        Assert.That(_mission.GetTree().Paused, Is.False);
+
+        InputPromptService.Instance.ObserveInput(new InputEventJoypadButton { ButtonIndex = JoyButton.X, Pressed = true });
+        Label hint = _mission.GetNode("Hud").GetChildren().OfType<Label>().Last();
+        Assert.That(hint.Text, Does.Contain("L-Stick").And.Not.Contain("WASD"));
+        InputPromptService.Instance.ObserveInput(new InputEventKey { Keycode = Key.W, Pressed = true });
+        Assert.That(hint.Text, Does.Contain("WASD"));
+    }
+
+    /// <summary>Oceanus's bolt reaches a sentry a sword cannot, and hits it once.</summary>
+    [GdUnit4.TestCase]
+    public void OceanusHitsFromRange()
+    {
+        var sentry = new SentryRobot { Position = new Vector3(20, 0, 0), Health = 70, Hero = _mission.Hero };
+        _mission.AddChild(sentry);
+        sentry.ProcessMode = Node.ProcessModeEnum.Disabled;
+        _mission.Hero.Become("Oceanus");
+        _mission.Hero.Restore(new Vector3(12, 0, 0));
+        _mission.Hero.UseAbility();
+        WaterBolt bolt = _mission.GetChildren().OfType<WaterBolt>().Single();
+        for (int i = 0; i < 60 && !bolt.IsQueuedForDeletion(); i++)
+            bolt.Tick(1 / 60f);
+        Assert.That(sentry.Health, Is.EqualTo(70 - WaterBolt.Damage));
+    }
+
+    /// <summary>A defeat in phase 2 brings Voss back in phase 2, pylons and all.</summary>
+    [GdUnit4.TestCase]
+    public void ABeatenPhaseStaysBeaten()
+    {
+        _mission.StartAtBoss();
+        _mission.Collect();
+        _mission.Boss.TakeReflected(100);
+        _mission.Hero.TakeDamage(10000);
+        _mission.Hero.Restore(_mission.Checkpoint with { X = 21550 * Pixel });
+        _mission.Collect();
+        Assert.That(_mission.Boss.Phase, Is.EqualTo(2));
+        Assert.That(_mission.Boss.Health, Is.EqualTo(200));
+        Assert.That(_mission.Boss.Shielded, Is.True);
+    }
+
+    /// <summary>The play-testing shortcut brings Voss on.</summary>
+    [GdUnit4.TestCase]
+    public void ShortcutReachesVoss()
+    {
+        Assert.That(_mission.StartAtBoss(), Is.True);
+        _mission.Collect();
+        Assert.That(_mission.Boss, Is.Not.Null);
+    }
+
     /// <summary>The campaign's Mission 4 opens the 3D scene.</summary>
     [GdUnit4.TestCase]
     public void CampaignOpensTheThreeDimensionalMission() =>

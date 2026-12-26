@@ -23,7 +23,7 @@ public static class LaterMissions
         return new LaterSpec
         {
             Number = 7, Width = 26500,
-            Rules = new LaterRules(p.Has, p.CanComplete, p.Complete, p.CanStartFormation, p.Reward, p.ResetArena, () => p.CanExtract, FoundryProgress.Objectives, FoundryProgress.Formations),
+            Rules = new LaterRules(p.Has, p.CanComplete, p.Complete, p.CanStartFormation, p.Reward, () => p.CanExtract, FoundryProgress.Objectives, FoundryProgress.Formations),
             Intro = ("CYBER_FORGE_INTRO", "AXIOM-7: Sub-surface industrial rift reached. Ambient temperature 4,000 K. Sever primary coolant loops and breach the core."),
             Completion = "THE FOUNDRY FORGE OVERLOADED // PLANETARY SKY-SHIELDS SHATTERED",
             FragmentKey = "CYBER_FORGE_FRAGMENT_",
@@ -84,7 +84,7 @@ public static class LaterMissions
         return new LaterSpec
         {
             Number = 8, Width = 26500,
-            Rules = new LaterRules(p.Has, p.CanComplete, p.Complete, p.CanStartFormation, p.Reward, p.ResetArena, () => p.CanExtract, StratosProgress.Objectives, StratosProgress.Formations),
+            Rules = new LaterRules(p.Has, p.CanComplete, p.Complete, p.CanStartFormation, p.Reward, () => p.CanExtract, StratosProgress.Objectives, StratosProgress.Formations),
             Intro = ("STRATOS_DOCKS_INTRO", "AXIOM-7: Elevation 1,200m. Storm wind shear at maximum. Infiltrate the perimeter and commandeer the Bay 4 VTOL."),
             Completion = "STRATOS DOCKS SECURED // VTOL GUNSHIP COMMANDEERED // ASCENDING TO THE CITADEL SPIRE",
             FragmentKey = "STRATOS_DOCKS_FRAGMENT_",
@@ -145,7 +145,7 @@ public static class LaterMissions
         return new LaterSpec
         {
             Number = 9, Width = 28000,
-            Rules = new LaterRules(p.Has, p.CanComplete, p.Complete, p.CanStartFormation, p.Reward, p.ResetArena, () => p.CanExtract, SpireProgress.Objectives, SpireProgress.Formations),
+            Rules = new LaterRules(p.Has, p.CanComplete, p.Complete, p.CanStartFormation, p.Reward, () => p.CanExtract, SpireProgress.Objectives, SpireProgress.Formations),
             Intro = ("", "SECTOR 09 // SPIRE OUTER HULL // ELEVATION 2,500M"),
             Completion = "SPIRE OUTER HULL BREACHED // CYBER-NEXUS AIRLOCK UNLOCKED",
             FragmentKey = "SPIRE_OUTER_HULL_FRAGMENT_",
@@ -206,7 +206,7 @@ public static class LaterMissions
         return new LaterSpec
         {
             Number = 10, Width = 28000,
-            Rules = new LaterRules(p.Has, p.CanComplete, p.Complete, p.CanStartFormation, p.Reward, p.ResetArena, () => p.CanExtract, NexusProgress.Objectives, NexusProgress.Formations),
+            Rules = new LaterRules(p.Has, p.CanComplete, p.Complete, p.CanStartFormation, p.Reward, () => p.CanExtract, NexusProgress.Objectives, NexusProgress.Formations),
             Intro = ("", "SECTOR 10 // THE CYBER-NEXUS // CITADEL SPIRE CORE"),
             Completion = "CYBER-NEXUS MAIN CORE NEUTRALIZED // APEX BASTION ASCENT UNLOCKED",
             FragmentKey = "CYBER_NEXUS_FRAGMENT_",
@@ -268,7 +268,7 @@ public static class LaterMissions
         return new LaterSpec
         {
             Number = 11, Width = 28500,
-            Rules = new LaterRules(p.Has, p.CanComplete, p.Complete, p.CanStartFormation, p.Reward, p.ResetArena, () => p.CanExtract, ApexBastionProgress.Objectives, ApexBastionProgress.Formations),
+            Rules = new LaterRules(p.Has, p.CanComplete, p.Complete, p.CanStartFormation, p.Reward, () => p.CanExtract, ApexBastionProgress.Objectives, ApexBastionProgress.Formations),
             Intro = ("", "SECTOR 11 // THE APEX BASTION // STRATOSPHERIC SUMMIT 4,000M"),
             Completion = "APEX BASTION DEFENSES SHATTERED // CITADEL THRONE ROOM BREACHED",
             FragmentKey = "APEX_BASTION_FRAGMENT_",
@@ -330,7 +330,7 @@ public static class LaterMissions
         return new LaterSpec
         {
             Number = 12, Width = 28500,
-            Rules = new LaterRules(p.Has, p.CanComplete, p.Complete, p.CanStartFormation, p.Reward, p.ResetArena, () => p.CanExtract, JudgmentDayProgress.Objectives, JudgmentDayProgress.Formations),
+            Rules = new LaterRules(p.Has, p.CanComplete, p.Complete, p.CanStartFormation, p.Reward, () => p.CanExtract, JudgmentDayProgress.Objectives, JudgmentDayProgress.Formations),
             Intro = ("", "AXIOM-7: CITADEL SUMMIT REACHED // ENGAGE THE VOID COMMANDER // LIBERATE THE MACHINE EMPIRE"),
             Completion = "MISSION 12 COMPLETE // SINGULARITY CONTAINED // LIBERATION ACHIEVED",
             FragmentKey = "JUDGMENT_DAY_FRAGMENT_",

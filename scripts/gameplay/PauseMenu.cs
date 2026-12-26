@@ -16,6 +16,7 @@ public partial class PauseMenu : Control
     {
         ProcessMode = ProcessModeEnum.Always;
         GetTree().Paused = false;
+        BlockInput(false);
         if (Panel != null)
             Panel.Visible = false;
         SetText("Title", "SYSTEM PAUSED");
@@ -35,6 +36,18 @@ public partial class PauseMenu : Control
             button.Text = Tr(source);
     }
 
+    /// <summary>
+    /// The menu and its backdrop cover the whole screen even while the panel is hidden, so they take touches and
+    /// clicks only while paused. Otherwise they swallow every press on the on-screen controls beneath.
+    /// </summary>
+    private void BlockInput(bool block)
+    {
+        MouseFilterEnum filter = block ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
+        MouseFilter = filter;
+        if (GetNodeOrNull<Control>("ColorRect") is { } backdrop)
+            backdrop.MouseFilter = filter;
+    }
+
     /// <summary>Unfreezes the game, hides the menu and releases its focus.</summary>
     public void Resume()
     {
@@ -42,6 +55,7 @@ public partial class PauseMenu : Control
         GameManager.Instance?.SetGameState(GameManager.State.Gameplay);
         Global.Instance?.ClearScoreDuck("pause");
         GetTree().Paused = false;
+        BlockInput(false);
         if (Panel != null)
             Panel.Visible = false;
         GetViewport()?.GuiReleaseFocus();
@@ -60,15 +74,18 @@ public partial class PauseMenu : Control
         // The score sits 9 dB lower behind the pause menu.
         Global.Instance?.SetScoreDuck("pause", -9.0f);
         GetTree().Paused = true;
+        BlockInput(true);
         if (Panel != null)
             Panel.Visible = true;
         GetNodeOrNull<Control>("ColorRect2/VBoxContainer/Resume")?.CallDeferred(Control.MethodName.GrabFocus);
     }
 
-    /// <summary>Escape or cancel toggles the pause.</summary>
+    /// <summary>
+    /// Escape or Start toggles the pause. Cancel (which includes pad B, an attack button in play) only closes it.
+    /// </summary>
     public override void _UnhandledInput(InputEvent input)
     {
-        if (!input.IsActionPressed("escape") && !input.IsActionPressed("ui_cancel"))
+        if (!input.IsActionPressed("escape") && !(GetTree().Paused && input.IsActionPressed("ui_cancel")))
             return;
         if (GetTree().Paused)
             Resume();

@@ -127,6 +127,14 @@ public partial class LaterStreet : Mission3D
         Hero.AbilityUsed += OnBlink;
     }
 
+    /// <inheritdoc/>
+    public override bool StartAtBoss()
+    {
+        SkipTo(Arena + 0.5f, Spec.Groups.Where(g => !Spec.Waves.Contains(g.Id)).Select(g => "encounter:" + g.Id),
+            Spec.Rules.Objectives.TakeWhile(o => !o.StartsWith(Spec.BossPrefix)));
+        return true;
+    }
+
     /// <summary>True when every earlier objective is done.</summary>
     private bool Ready(string id) => Spec.Rules.Objectives.TakeWhile(o => o != id).All(Spec.Rules.Has);
 
@@ -145,6 +153,9 @@ public partial class LaterStreet : Mission3D
     /// <summary>Groups appear in mission order; the boss's waves only inside the arena.</summary>
     protected override bool CanSpawn(Encounter encounter) => Spec.Rules.CanStartFormation(encounter.Id)
         && (!Spec.Waves.Contains(encounter.Id) || Hero.Position.X >= Arena);
+
+    /// <summary>The boss's backup arrives however many sentries are already out.</summary>
+    protected override bool Essential(Encounter encounter) => Spec.Waves.Contains(encounter.Id);
 
     /// <summary>Phase Blink across the laser grid.</summary>
     private void OnBlink(string tag)
@@ -172,6 +183,15 @@ public partial class LaterStreet : Mission3D
                 Gate(gate).Open();
         _grid.Offline = rules.Has(Spec.Laser.Event);
         _heat.Offline = rules.Has(Spec.Heat.Event);
+
+        // The boss's backup hits softer than street sentries: with its volleys the fight was too hard.
+        foreach (SentryRobot sentry in Spec.Waves.SelectMany(Defenders))
+            sentry.Power = 0.6f;
+
+        // The boss's backup follows the fight: it arrives just ahead of the hero and is never retired.
+        if (Boss != null)
+            foreach (Encounter wave in Encounters.Where(e => Spec.Waves.Contains(e.Id)))
+                wave.X = wave.Active ? Hero.Position.X : Mathf.Min(Hero.Position.X + 9, 24300 * Pixel);
 
         float x = Hero.Position.X;
         if (Boss == null && !BossBeaten && x >= Arena && Ready(Spec.BossPrefix + ":1"))
@@ -223,6 +243,14 @@ public partial class LaterStreet : Mission3D
         Boss = new GuardianBoss { Name = Spec.Boss.Name, Stats = Spec.Boss, Hero = Hero, Position = new Vector3(21800 * Pixel, 0, -1) };
         Boss.Advance = phase =>
         {
+            // No health left is a kill: the last sentries fail with him instead of holding him up.
+            if (phase == 3)
+            {
+                string last = Spec.Waves[^1];
+                foreach (SentryRobot sentry in Defenders(last).ToArray())
+                    sentry.TakeHit(10000);
+                Spec.Rules.Complete("encounter:" + last);
+            }
             if (!Spec.Rules.Complete($"{Spec.BossPrefix}:{phase}"))
                 return false;
             if (phase == 3)
@@ -230,6 +258,7 @@ public partial class LaterStreet : Mission3D
             return true;
         };
         AddChild(Boss);
+        Boss.Resume(1 + new[] { 1, 2 }.Count(phase => Spec.Rules.Has($"{Spec.BossPrefix}:{phase}")));
     }
 
     /// <inheritdoc/>
@@ -257,7 +286,7 @@ public partial class LaterStreet : Mission3D
         _previousX = current;
     }
 
-    /// <summary>A defeat during the boss fight starts it, and its waves, again.</summary>
+    /// <summary>A defeat during the boss fight removes the boss; the phases already beaten stay beaten.</summary>
     protected override void OnDefeated()
     {
         base.OnDefeated();
@@ -266,12 +295,6 @@ public partial class LaterStreet : Mission3D
             return;
         Boss.Withdraw();
         Boss = null;
-        Spec.Rules.ResetArena(Spec.BossPrefix, Spec.Waves);
-        foreach (Encounter encounter in Encounters.Where(e => Spec.Waves.Contains(e.Id)))
-        {
-            Withdraw(encounter);
-            encounter.Fallen = 0;
-        }
     }
 
     /// <inheritdoc/>
@@ -280,7 +303,8 @@ public partial class LaterStreet : Mission3D
         string current = Spec.Rules.Objectives.FirstOrDefault(id => !Spec.Rules.Has(id)) ?? "extract";
         string text = Spec.Texts.GetValueOrDefault(current, "");
         if (Boss is { Alive: true })
-            text += $"\n{Boss.Title} {Boss.Health:0}/{Spec.Boss.Health:0}";
+            text += $"\n{Boss.Title} {Boss.Health:0}/{Spec.Boss.Health:0}"
+                + (Boss.Waiting ? "\nSHIELDED: DEFEAT THE SENTRIES" : "");
         return text;
     }
 }

@@ -44,7 +44,8 @@ public class LaterStreetTests
             var group = spec.Groups.FirstOrDefault(g => spec.Rules.CanStartFormation(g.Id));
             if (group.Id != null)
             {
-                await Go((group.First + group.Second) / 2 * Pixel);
+                await Go((spec.Waves.Contains(group.Id) ? 21800 : (group.First + group.Second) / 2) * Pixel);
+                _mission.Collect();
                 Assert.That(_mission.Defenders(group.Id), Is.Not.Empty, group.Id);
                 foreach (SentryRobot sentry in _mission.Defenders(group.Id).ToArray())
                     sentry.TakeHit(10000);
@@ -84,6 +85,67 @@ public class LaterStreetTests
         Assert.That(_mission.MissionComplete, Is.True, "stuck at " + spec.Rules.Objectives.FirstOrDefault(id => !spec.Rules.Has(id)));
         await Frames(2);
         Assert.That(_mission.GetChildren().Any(c => c.Name.ToString().EndsWith("Aftermath")), Is.True, "the ending cutscene");
+    }
+
+    /// <summary>The last blow kills him even with that phase's sentries still standing.</summary>
+    [GdUnit4.TestCase]
+    public async Task NoHealthMeansDead()
+    {
+        _mission = GD.Load<PackedScene>(LevelCatalog.ScenePath(7)).Instantiate<LaterStreet>();
+        Root.AddChild(_mission);
+        await Frames(2);
+        _mission.StartAtBoss();
+        _mission.Collect();
+        _mission.Collect();
+        for (int phase = 0; phase < 2; phase++)
+        {
+            _mission.Boss.TakeReflected(10000);
+            Assert.That(_mission.Boss.Waiting, Is.True);
+            foreach (SentryRobot sentry in _mission.Defenders(_mission.Spec.Waves[phase]).ToArray())
+                sentry.TakeHit(10000);
+            _mission.Boss.Tick(0.01f);
+            _mission.Collect();
+        }
+        Assert.That(_mission.Defenders(_mission.Spec.Waves[2]), Is.Not.Empty);
+        _mission.Boss.TakeReflected(10000);
+        _mission.Boss.Tick(0.01f);
+        Assert.That(_mission.Boss.Alive, Is.False);
+    }
+
+    /// <summary>A defeat in phase 2 brings the boss back in phase 2.</summary>
+    [GdUnit4.TestCase]
+    public async Task ABeatenPhaseStaysBeaten()
+    {
+        _mission = GD.Load<PackedScene>(LevelCatalog.ScenePath(7)).Instantiate<LaterStreet>();
+        Root.AddChild(_mission);
+        await Frames(2);
+        _mission.StartAtBoss();
+        _mission.Collect();
+        _mission.Collect();
+        foreach (SentryRobot sentry in _mission.Defenders(_mission.Spec.Waves[0]).ToArray())
+            sentry.TakeHit(10000);
+        _mission.Boss.TakeReflected(10000);
+        _mission.Boss.Tick(0.01f);
+        Assert.That(_mission.Boss.Phase, Is.EqualTo(2));
+        _mission.Hero.TakeDamage(10000);
+        Assert.That(_mission.Boss, Is.Null);
+        _mission.Hero.Restore(_mission.Checkpoint);
+        _mission.Collect();
+        Assert.That(_mission.Boss.Phase, Is.EqualTo(2));
+        Assert.That(_mission.Boss.Health, Is.EqualTo(_mission.Spec.Boss.Health * _mission.Spec.Boss.FirstFloor));
+    }
+
+    /// <summary>The play-testing shortcut brings the boss on.</summary>
+    [GdUnit4.TestCase(7)]
+    [GdUnit4.TestCase(12)]
+    public async Task ShortcutReachesTheBoss(int number)
+    {
+        _mission = GD.Load<PackedScene>(LevelCatalog.ScenePath(number)).Instantiate<LaterStreet>();
+        Root.AddChild(_mission);
+        await Frames(2);
+        Assert.That(_mission.StartAtBoss(), Is.True);
+        _mission.Collect();
+        Assert.That(_mission.Boss, Is.Not.Null);
     }
 
     /// <summary>Raises the Bulwark and carries the hero over the heat vent.</summary>

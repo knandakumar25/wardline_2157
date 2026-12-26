@@ -123,6 +123,9 @@ public static class InputActionDefaults
         Buttons("world_attack", Key.F, new[] { JoyButton.B });
         Buttons("world_dodge", Key.Space, new[] { JoyButton.RightShoulder });
         Buttons("world_defend", Key.Q, new[] { JoyButton.LeftShoulder });
+        // Extra pad buttons for the 3D missions only: the open world already uses X and A.
+        Add("street_attack", Button(JoyButton.X));
+        Add("street_dodge", Button(JoyButton.A));
 
         Buttons("cinematic_skip", Key.Escape, new[] { JoyButton.Start, JoyButton.A });
         Add("cinematic_skip", Keyboard(Key.Space));

@@ -213,7 +213,11 @@ public partial class Global : Node
     /// <summary>Shows a toast when a gamepad is connected or removed.</summary>
     private void OnJoyConnectionChanged(long device, bool connected) =>
         ShowGamepadToast(connected
-            ? "\U0001F3AE GAMEPAD CONNECTED: " + Input.GetJoyName((int)device)
+            ? NintendoControllerBlock.IsNintendo(Input.GetJoyName((int)device), 0)
+                || Input.GetJoyInfo((int)device).TryGetValue("vendor_id", out Variant vendor)
+                    && ControllerGlyphCatalog.ParseId(vendor.ToString()) == NintendoControllerBlock.Vendor
+                ? "\u26a0\ufe0f NINTENDO CONTROLLERS ARE NOT SUPPORTED"
+                : "\U0001F3AE GAMEPAD CONNECTED: " + Input.GetJoyName((int)device)
             : "\u26a0\ufe0f GAMEPAD DISCONNECTED");
 
     /// <summary>"Navigate, Select, Back" with the current bindings.</summary>

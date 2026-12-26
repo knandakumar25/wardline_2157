@@ -21,6 +21,7 @@ public static class InputActionDefaults
     {
         InputMap.LoadFromProjectSettings();
         RegisterDefaults();
+        NintendoControllerBlock.Apply();
         _initialized = true;
     }
 

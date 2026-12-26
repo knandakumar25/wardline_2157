@@ -57,6 +57,8 @@ public partial class InputPromptService : Node
     public override void _Ready()
     {
         Input.Singleton.JoyConnectionChanged += OnConnectionChanged;
+        // The root is still adding the autoloads, so the guard joins it a moment later.
+        GetTree().Root.CallDeferred(Node.MethodName.AddChild, new NintendoControllerBlock { Name = "NintendoControllerBlock" });
         _locale = TranslationServer.GetLocale();
         Callable.From(LoadSettings).CallDeferred();
     }

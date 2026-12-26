@@ -17,6 +17,12 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
     /// <summary>Health left; two sword hits destroy a sentry at the default.</summary>
     public float Health = 70;
 
+    /// <summary>A gunner stands its ground and fires three lighter shots after a longer warning.</summary>
+    public bool Gunner;
+
+    private int _burst;
+    private float _between;
+
     /// <inheritdoc/>
     public bool Alive => Health > 0;
 
@@ -49,6 +55,8 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
         };
         _body.AddChild(_warning);
         _animation.Play("idle");
+        if (Gunner)
+            _body.Scale = new Vector3(1.15f, 0.8f, 1.15f);
     }
 
     /// <summary>Approaches, warns, fires and bumps.</summary>
@@ -75,16 +83,25 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
             Hero.TakeDamage(ContactDamage);
             _contact = ContactEvery;
         }
-        if (_windup > 0)
+        if (_burst > 0)
+        {
+            _between -= step;
+            if (_between <= 0)
+                Fire();
+        }
+        else if (_windup > 0)
         {
             _windup -= step;
             if (_windup <= 0)
+            {
+                _burst = Gunner ? 3 : 1;
                 Fire();
+            }
         }
         else if (distance < Sight && !Hero.Defeated)
         {
             _body.Rotation = new Vector3(0, Mathf.Atan2(to.X, to.Z), 0);
-            if (distance > FiringRange - 1)
+            if (distance > FiringRange - 1 && !Gunner)
             {
                 Velocity = to.Normalized() * Speed;
                 Play("walk");
@@ -92,11 +109,11 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
             else
             {
                 Play("idle");
-                if (_cooldown <= 0)
+                if (_cooldown <= 0 && distance <= FiringRange + 2)
                 {
                     // Aim locks during the warning, so the hero can step or roll out of the way.
                     _aim = to.Normalized();
-                    _windup = Windup;
+                    _windup = Gunner ? 1.1f : Windup;
                     _warning.Visible = true;
                     Play("holding-right-shoot");
                 }
@@ -120,6 +137,7 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
             return;
         }
         _warning.Visible = false;
+        _burst = 0;
         _animation.Play("die");
         NeonCity.PlayOnce(GetParent(), StandInAssets.Explosion, -10);
         GameAchievements.Instance?.EnemyDefeated();
@@ -131,7 +149,9 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
     {
         _warning.Visible = false;
         _cooldown = Cooldown;
-        var bolt = new EnergyBolt { Position = Position + Vector3.Up * 0.9f + _aim * 0.8f, Direction = _aim, Hero = Hero };
+        _burst--;
+        _between = 0.22f;
+        var bolt = new EnergyBolt { Position = Position + Vector3.Up * 0.9f + _aim * 0.8f, Direction = _aim, Hero = Hero, Damage = Gunner ? 12 : 18 };
         GetParent().AddChild(bolt);
         NeonCity.PlayOnce(GetParent(), StandInAssets.BeamShot, -12);
         Fired?.Invoke(bolt);

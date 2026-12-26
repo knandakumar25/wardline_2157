@@ -4,7 +4,7 @@ namespace Wardline;
 
 /// <summary>
 /// A laser barrier or surge plate across part of the street: it hurts while lit, switches on and off on a
-/// cycle (or stays on), and a dodge roll passes through it.
+/// cycle (or stays on). A dodge roll or Phase Blink passes through it, except a curtain only Phase Blink can cross.
 /// </summary>
 public partial class StreetHazard : Node3D
 {
@@ -24,6 +24,9 @@ public partial class StreetHazard : Node3D
 
     /// <summary>Seconds lit and dark; a dark time of zero means always lit.</summary>
     public float OnSeconds = 2, OffSeconds;
+
+    /// <summary>Turns back anyone not phasing, even mid-roll.</summary>
+    public bool PhaseOnly;
 
     /// <summary>True while it can hurt.</summary>
     public bool Active => OffSeconds <= 0 || _time % (OnSeconds + OffSeconds) < OnSeconds;
@@ -47,7 +50,11 @@ public partial class StreetHazard : Node3D
         _hurt -= (float)delta;
         _light.Visible = Active;
         Vector3 to = Hero.Position - Position;
-        if (Active && _hurt <= 0 && Mathf.Abs(to.X) < Size.X / 2 + 0.3f && Mathf.Abs(to.Z) < Size.Y / 2 + 0.3f)
+        if (!Active || Hero.Phased || Mathf.Abs(to.X) >= Size.X / 2 + 0.3f || Mathf.Abs(to.Z) >= Size.Y / 2 + 0.3f)
+            return;
+        if (PhaseOnly)
+            Hero.Position = new Vector3(Position.X + (to.X < 0 ? -1 : 1) * (Size.X / 2 + 0.4f), Hero.Position.Y, Hero.Position.Z);
+        if (_hurt <= 0)
         {
             Hero.TakeDamage(Damage);
             _hurt = HurtEvery;

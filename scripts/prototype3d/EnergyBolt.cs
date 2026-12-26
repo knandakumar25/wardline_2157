@@ -5,10 +5,13 @@ namespace Wardline;
 /// <summary>A sentry's shot. A parry turns it back at the sentries; a dodge roll lets it pass.</summary>
 public partial class EnergyBolt : Node3D
 {
-    private const float Speed = 13, Damage = 18, Life = 2.5f, HitRadius = 0.8f;
+    private const float Speed = 13, Life = 2.5f, HitRadius = 0.8f;
 
     /// <summary>Flight direction on the ground plane.</summary>
     public Vector3 Direction;
+
+    /// <summary>Damage to the hero.</summary>
+    public float Damage = 18;
 
     /// <summary>The hero it threatens.</summary>
     public StreetHero Hero;
@@ -39,6 +42,12 @@ public partial class EnergyBolt : Node3D
             QueueFree();
             return;
         }
+        foreach (Node node in GetTree().GetNodesInGroup(IAbilityTarget.Group))
+            if (node is StreetGate { Solid: true } gate && gate.DistanceFrom(Position) < 0.2f)
+            {
+                QueueFree();
+                return;
+            }
         if (!Deflected)
         {
             if (Flat(Hero.Position - Position).Length() > HitRadius || Hero.Defeated || Hero.Dodging)

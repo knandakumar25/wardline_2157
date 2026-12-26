@@ -5,7 +5,8 @@ namespace Wardline;
 /// <summary>
 /// The prototype's player: moves on the ground plane, faces where it walks, rolls to dodge and swings a
 /// sword, parries shots and can be hurt. Uses the existing world_* actions, so keyboard and Xbox or
-/// PlayStation pads work. Health and shield match Cyber Shogun.
+/// PlayStation pads work. Health, shield and ability follow the active operative's profile; a mission can
+/// let the squad swap, sharing one health and shield ratio so swapping never heals.
 /// </summary>
 public partial class StreetHero : CharacterBody3D
 {
@@ -16,19 +17,33 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>How far a swing reaches, in metres.</summary>
     public const float Reach = 2.2f;
 
-    /// <summary>Full health and shield.</summary>
-    public const float MaxHealth = 100, MaxShield = 50;
+    /// <summary>The active operative.</summary>
+    public OperativeProfile Profile { get; private set; } = OperativeRegistry.GetProfile("Cyber Shogun");
+
+    /// <summary>Full health of the active operative.</summary>
+    public float MaxHealth => Profile.MaxHealth;
+
+    /// <summary>Full shield of the active operative.</summary>
+    public float MaxShield => Profile.MaxShield;
+
+    /// <summary>Raised with the ability tag when the operative uses their signature ability.</summary>
+    public event System.Action<string> AbilityUsed;
 
     /// <summary>Damage of one sword hit.</summary>
     public const float SwordDamage = 35;
 
-    private const float ParrySeconds = 0.35f, ParryCooldown = 0.6f, RegenDelay = 4, RegenPerSecond = 10;
+    private const float ParrySeconds = 0.35f, ParryCooldown = 0.6f, RegenDelay = 4, SwapCooldown = 0.8f;
+
+    /// <summary>How far the abilities that act on barriers reach, in metres.</summary>
+    public const float AbilityReach = 4.0f;
+
+    private const float BlinkDistance = 2.25f;
 
     /// <summary>Health left.</summary>
-    public float Health { get; private set; } = MaxHealth;
+    public float Health { get; private set; } = 100;
 
     /// <summary>Shield left; it takes damage first and refills after a quiet spell.</summary>
-    public float Shield { get; private set; } = MaxShield;
+    public float Shield { get; private set; } = 50;
 
     /// <summary>True during the short window in which a shot is turned back.</summary>
     public bool Parrying => _parry > 0;
@@ -39,7 +54,13 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>Raised once when health runs out.</summary>
     public event System.Action Fell;
 
-    private float _parry, _parryCooldown, _sinceHurt;
+    private float _parry, _parryCooldown, _sinceHurt, _swapCooldown, _abilityCooldown, _phase;
+
+    /// <summary>True for a moment after Phase Blink, while hazards pass through.</summary>
+    public bool Phased => _phase > 0;
+
+    /// <summary>Where the last Phase Blink started.</summary>
+    public Vector3 BlinkedFrom { get; private set; }
 
     /// <summary>True while a dodge roll is carrying the hero.</summary>
     public bool Dodging => _dodge > 0;
@@ -55,7 +76,25 @@ public partial class StreetHero : CharacterBody3D
         AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.45f, Height = 1.8f }, Position = new Vector3(0, 0.9f, 0) });
         _body = new Node3D();
         AddChild(_body);
-        _animation = CharacterModel.Add(_body, "character-male-a");
+        BuildModel();
+    }
+
+    /// <summary>The model of the active operative, with a sword in its right hand.</summary>
+    private void BuildModel()
+    {
+        foreach (Node child in _body.GetChildren())
+        {
+            _body.RemoveChild(child);
+            child.QueueFree();
+        }
+        _animation = CharacterModel.Add(_body, Profile.DisplayName switch
+        {
+            "Oceanus" => "character-female-b",
+            "Apex Titan" => "character-male-d",
+            "Aura Phoenicia" => "character-female-d",
+            "Mirage Blade" => "character-male-e",
+            _ => "character-male-a",
+        });
 
         var skeleton = (Skeleton3D)_body.FindChildren("*", nameof(Skeleton3D), true, false)[0];
         var hand = new BoneAttachment3D { BoneName = "arm-right" };
@@ -74,11 +113,14 @@ public partial class StreetHero : CharacterBody3D
         _cooldown = Mathf.Max(0, _cooldown - step);
         _parry = Mathf.Max(0, _parry - step);
         _parryCooldown = Mathf.Max(0, _parryCooldown - step);
+        _swapCooldown = Mathf.Max(0, _swapCooldown - step);
+        _abilityCooldown = Mathf.Max(0, _abilityCooldown - step);
+        _phase = Mathf.Max(0, _phase - step);
         _sinceHurt += step;
         if (Defeated)
             return;
         if (_sinceHurt > RegenDelay)
-            Shield = Mathf.Min(MaxShield, Shield + RegenPerSecond * step);
+            Shield = Mathf.Min(MaxShield, Shield + Profile.ShieldRegenRate * step);
         Vector2 stick = Input.GetVector("world_left", "world_right", "world_up", "world_down");
         var wish = new Vector3(stick.X, 0, stick.Y);
 
@@ -87,7 +129,9 @@ public partial class StreetHero : CharacterBody3D
         if (Input.IsActionJustPressed("world_attack"))
             Attack();
         if (Input.IsActionJustPressed("world_defend"))
-            Parry();
+            UseAbility();
+        if (Input.IsActionJustPressed("world_swap"))
+            Swap();
 
         if (_dodge > 0)
         {
@@ -107,7 +151,7 @@ public partial class StreetHero : CharacterBody3D
         else
         {
             bool run = Input.IsActionPressed("world_run");
-            Velocity = wish * (run ? RunSpeed : WalkSpeed);
+            Velocity = wish * (run ? RunSpeed : WalkSpeed) * (Profile.MoveSpeed / 400);
             if (wish.LengthSquared() > 0.01f)
             {
                 Face(wish);
@@ -119,10 +163,11 @@ public partial class StreetHero : CharacterBody3D
         MoveAndSlide();
     }
 
-    /// <summary>Left click also attacks.</summary>
+    /// <summary>Left click also attacks; a screen touch, which Godot also reports as a click, does not.</summary>
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+        if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click
+            && click.Device != Godot.InputEvent.DeviceIdEmulation && !TouchControls.IsActive)
             Attack();
     }
 
@@ -140,6 +185,59 @@ public partial class StreetHero : CharacterBody3D
         Play("crouch");
     }
 
+    /// <summary>Swaps to the next operative who has joined; false when there is none or the hero cannot.</summary>
+    public bool Swap()
+    {
+        if (_swapCooldown > 0 || _attack > 0 || _dodge > 0 || Defeated)
+            return false;
+        OperativeRoster roster = OperativeRoster.Current;
+        string before = Profile.DisplayName;
+        roster.SetActive(before);
+        string next = roster.Cycle(1);
+        if (next == before)
+            return false;
+        Become(next);
+        _swapCooldown = SwapCooldown;
+        return true;
+    }
+
+    /// <summary>Takes on another operative's profile and model, keeping the health and shield ratios.</summary>
+    public void Become(string operative)
+    {
+        float health = Health / MaxHealth, shield = Shield / MaxShield;
+        Profile = OperativeRegistry.GetProfile(operative);
+        Health = health * MaxHealth;
+        Shield = shield * MaxShield;
+        BuildModel();
+    }
+
+    /// <summary>Uses the signature ability: parry, douse, slam, Aura's pulse or Mirage's blink.</summary>
+    public void UseAbility()
+    {
+        string tag = OperativeRoster.AbilityTagOf(Profile.DisplayName);
+        if (tag == LevelCatalog.Parry)
+        {
+            Parry();
+            return;
+        }
+        if (_abilityCooldown > 0 || Defeated)
+            return;
+        _abilityCooldown = tag is LevelCatalog.Slam or LevelCatalog.Resonate ? 2.5f : 2.0f;
+        if (tag == LevelCatalog.Phase)
+        {
+            // Walls still stop the blink.
+            BlinkedFrom = Position;
+            _phase = 0.8f;
+            MoveAndCollide(_body.Basis.Z * BlinkDistance);
+        }
+        _animation.Stop();
+        _animation.Play(tag == LevelCatalog.Slam ? "attack-kick-right" : "holding-right-shoot", -1, 1.4f);
+        foreach (Node node in GetTree().GetNodesInGroup(IAbilityTarget.Group))
+            if (node is IAbilityTarget { Alive: true } target && target.Tag == tag && target.DistanceFrom(Position) <= AbilityReach)
+                target.Affect();
+        AbilityUsed?.Invoke(tag);
+    }
+
     /// <summary>Opens the parry window.</summary>
     public void Parry()
     {
@@ -149,6 +247,7 @@ public partial class StreetHero : CharacterBody3D
         _parryCooldown = ParryCooldown;
         _animation.Stop();
         _animation.Play("holding-right", -1, 2.0f);
+        AbilityUsed?.Invoke(LevelCatalog.Parry);
     }
 
     /// <summary>Hurts the hero, shield first. A dodge roll avoids everything.</summary>
@@ -157,6 +256,7 @@ public partial class StreetHero : CharacterBody3D
         if (Defeated || Dodging)
             return;
         _sinceHurt = 0;
+        damage *= 1 - Profile.DamageReduction;
         float absorbed = Mathf.Min(Shield, damage);
         Shield -= absorbed;
         Health = Mathf.Max(0, Health - (damage - absorbed));
@@ -174,7 +274,7 @@ public partial class StreetHero : CharacterBody3D
         Velocity = Vector3.Zero;
         Health = MaxHealth;
         Shield = MaxShield;
-        _dodge = _attack = _parry = 0;
+        _dodge = _attack = _parry = _phase = 0;
         _body.Rotation = new Vector3(0, Mathf.Pi / 2, 0);
         _animation.Play("idle");
     }
@@ -204,7 +304,7 @@ public partial class StreetHero : CharacterBody3D
         {
             Vector3 to = target.Position - Position;
             if (to.Length() <= Reach && _body.Basis.Z.Dot(to.Normalized()) > 0.3f)
-                target.TakeHit(SwordDamage);
+                target.TakeHit(Profile.MeleePrimaryDamage);
         }
     }
 

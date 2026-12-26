@@ -14,7 +14,7 @@ namespace Wardline;
 /// so that all six operatives can make the jumps (a Shogun jump clears ~200 px, the heaviest operative ~177 px).
 /// </para>
 /// </summary>
-public abstract partial class CodeLevel : Node2D
+public abstract partial class CodeLevel : Node2D, ISpeechHost
 {
     private Label? _missionHeading;
     private Label? _missionBriefing;

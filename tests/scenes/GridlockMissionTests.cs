@@ -33,13 +33,62 @@ public class GridlockMissionTests
     public void CampaignOpensTheThreeDimensionalMission() =>
         Assert.That(LevelCatalog.ScenePath(1), Is.EqualTo("res://scenes/prototype3d/mission1.tscn"));
 
+    /// <summary>Touch shows the joystick and buttons, and a screen tap is not a sword swing.</summary>
+    [GdUnit4.TestCase]
+    public async Task TouchControlsAppear()
+    {
+        _mission.Touch.SetWanted(true);
+        await Frames(2);
+        Assert.That(_mission.Touch.IsShown, Is.True);
+        foreach (string action in new[] { "world_attack", "world_dodge", "world_defend", "world_run", "escape" })
+            Assert.That(_mission.Touch.ButtonFor(action), Is.Not.Null, action);
+        Assert.That(TouchLayout.Street3D().Actions().TrueForAll(a => InputMap.HasAction(a)), Is.True);
+    }
+
+    /// <summary>Every new string has a translation in every other language.</summary>
+    [GdUnit4.TestCase]
+    public void NewTextIsTranslated()
+    {
+        string before = TranslationServer.GetLocale();
+        try
+        {
+            foreach (var language in LocaleCatalog.All)
+            {
+                if (language.Key == "english")
+                    continue;
+                TranslationServer.SetLocale(language.Iso);
+                foreach (string key in new[] { "GRIDLOCK3D_SHRINE", "GRIDLOCK3D_VITALS", "GRIDLOCK3D_ALLEY", "GRIDLOCK3D_MARKET",
+                    "GRIDLOCK3D_SIGN_DOJO", "GRIDLOCK3D_SIGN_COURT", "GRIDLOCK3D_SIGN_ALLEY", "GRIDLOCK3D_SIGN_MARKET",
+                    "GRIDLOCK3D_SIGN_ARCHIVE", "GRIDLOCK3D_SIGN_CORE", "GRIDLOCK3D_SIGN_EXIT", "GRIDLOCK3D_HINT" })
+                    Assert.That(TranslationServer.Translate(key).ToString(), Is.Not.EqualTo(key), $"{language.Key} {key}");
+            }
+        }
+        finally
+        {
+            TranslationServer.SetLocale(before);
+        }
+    }
+
+    /// <summary>The opening line is the recorded one, and the pause menu is the shared one.</summary>
+    [GdUnit4.TestCase]
+    public async Task SpeechAndPauseMenuMatchTheCampaign()
+    {
+        await Frames(3);
+        Assert.That(_mission.Speech.CurrentCueId, Is.Not.Empty);
+        var menu = (PauseMenu)_mission.GetNode("PauseLayer").GetChild(0);
+        menu.Pause();
+        Assert.That(menu.GetTree().Paused, Is.True);
+        menu.Resume();
+        Assert.That(menu.GetTree().Paused, Is.False);
+    }
+
     /// <summary>A sentry in range fires, and its shot drains the shield.</summary>
     [GdUnit4.TestCase]
     public async Task SentriesShootAndHurt()
     {
         _mission.Hero.Position = new Vector3(16, 0, 0);
         await Frames(200);
-        Assert.That(_mission.Hero.Shield, Is.LessThan(StreetHero.MaxShield));
+        Assert.That(_mission.Hero.Shield, Is.LessThan(_mission.Hero.MaxShield));
     }
 
     /// <summary>A shot that meets a parry turns back and does no harm.</summary>
@@ -51,7 +100,7 @@ public class GridlockMissionTests
         _mission.AddChild(bolt);
         await Frames(6);
         Assert.That(bolt.Deflected, Is.True);
-        Assert.That(_mission.Hero.Shield, Is.EqualTo(StreetHero.MaxShield));
+        Assert.That(_mission.Hero.Shield, Is.EqualTo(_mission.Hero.MaxShield));
     }
 
     /// <summary>A defeated hero gets up at the checkpoint with full health.</summary>
@@ -62,7 +111,7 @@ public class GridlockMissionTests
         _mission.Hero.TakeDamage(500);
         Assert.That(_mission.Hero.Defeated, Is.True);
         await Frames(150);
-        Assert.That(_mission.Hero.Health, Is.EqualTo(StreetHero.MaxHealth));
+        Assert.That(_mission.Hero.Health, Is.EqualTo(_mission.Hero.MaxHealth));
         Assert.That(_mission.Hero.Position.X, Is.EqualTo(_mission.Checkpoint.X).Within(0.1f));
     }
 
@@ -75,8 +124,8 @@ public class GridlockMissionTests
         _mission.Hero.Position = _mission.DemolitionBeacon.Position + new Vector3(-2.2f, 0, 0);
         _mission.DemolitionBeacon.TakeHit(1000);
         Assert.That(_mission.DemolitionBeacon.Alive, Is.True, "shielded");
-        _mission.OnParried();
-        _mission.OnParried();
+        _mission.ParryAtBeacon();
+        _mission.ParryAtBeacon();
         Assert.That(_mission.DemolitionBeacon.Shielded, Is.False);
         for (int swing = 0; swing < 3; swing++)
         {

@@ -41,6 +41,26 @@ public class StreetPrototypeTests
         Assert.That(_street.Robot.Alive, Is.False);
     }
 
+    /// <summary>Titan's swing lands behind them, where Kaito's does not; Aura's pulse hurts and pushes.</summary>
+    [GdUnit4.TestCase]
+    public async Task OperativesFightDifferently()
+    {
+        StreetHero hero = _street.Hero;
+        // Stand past the robot, facing away from it (the hero starts facing +X).
+        hero.Position = _street.Robot.Position + new Vector3(2.4f, 0, 0);
+        hero.Become("Apex Titan");
+        hero.UseAbility();
+        await Frames(2);
+        float afterSlam = _street.Robot.Health;
+        Assert.That(afterSlam, Is.LessThan(PracticeRobot.MaxHealth), "the slam reaches behind");
+
+        hero.Become("Aura Phoenicia");
+        await Frames(200);
+        hero.UseAbility();
+        await Frames(2);
+        Assert.That(_street.Robot.Health, Is.LessThan(afterSlam), "the pulse reaches too");
+    }
+
     /// <summary>A dodge carries the hero along the held direction and then ends.</summary>
     [GdUnit4.TestCase]
     public async Task DodgeMovesTheHero()

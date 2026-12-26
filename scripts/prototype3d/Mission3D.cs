@@ -482,6 +482,7 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         _pause.ProcessMode = ProcessModeEnum.Disabled;
         Touch.SetSuppressed(true);
         AddChild(intro);
+        Cutscene3D.Dress(intro);
         GetTree().Paused = true;
     }
 
@@ -507,7 +508,16 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         }
         aftermath.ProcessMode = ProcessModeEnum.Always;
         aftermath.Connect("Finished", Callable.From(() => ShowResults(_scorecard, score, combo, operative)));
-        Callable.From(() => { if (IsInsideTree()) AddChild(aftermath); else aftermath.Free(); }).CallDeferred();
+        Callable.From(() =>
+        {
+            if (!IsInsideTree())
+            {
+                aftermath.Free();
+                return;
+            }
+            AddChild(aftermath);
+            Cutscene3D.Dress(aftermath);
+        }).CallDeferred();
     }
 
     /// <summary>Ground, road, buildings, lamps, neon and the invisible side walls.</summary>

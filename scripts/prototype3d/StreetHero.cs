@@ -17,6 +17,32 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>How far a swing reaches, in metres.</summary>
     public const float Reach = 2.2f;
 
+    /// <summary>
+    /// How one operative fights: weapon model (null for bare hands) and whether there is one in each hand,
+    /// swing animation and timing, reach in metres, how far to the side a swing lands (-1 is all around),
+    /// damage as a share of the profile's, and what the signature ability does to enemies around the hero.
+    /// </summary>
+    private sealed record Style(string Weapon, bool Pair, string Swing, float Seconds, float HitAfter, float Reach,
+        float Arc, float Power, float BurstDamage = 0, float BurstRadius = 0, float Shove = 0);
+
+    /// <summary>Kaito's sword and parry, and Oceanus's sword and water bolt; the rest differ from them.</summary>
+    private static readonly Style Sword = new("weapon-sword", false, "attack-melee-right", AttackSeconds, HitAfter, Reach, 0.3f, 1);
+
+    private static Style StyleOf(string operative) => operative switch
+    {
+        // A long, narrow spear thrust; raising the Bulwark burns what stands close.
+        "Surya Prime" => new("weapon-spear", false, "attack-melee-right", 0.55f, 0.24f, 3.2f, 0.75f, 1, 25, 3.5f),
+        // A slow blow that hits everything around; the slam throws a damaging shockwave.
+        "Apex Titan" => new("shield-rectangle", false, "attack-kick-right", 0.75f, 0.35f, 2.6f, -1, 1, 45, 4.0f, 1.0f),
+        // A wide wave of sound from further off; the pulse pushes enemies away.
+        "Aura Phoenicia" => new(null, false, "interact-right", 0.6f, 0.25f, 3.6f, 0, 0.7f, 20, 5.0f, 3.0f),
+        // Two quick blades; the blink cuts whatever it passes through.
+        "Mirage Blade" => new("weapon-sword", true, "attack-melee-right", 0.26f, 0.1f, 1.9f, 0.3f, 0.65f, 40, 1.4f),
+        _ => Sword,
+    };
+
+    private Style _style = Sword;
+
     /// <summary>The active operative.</summary>
     public OperativeProfile Profile { get; private set; } = OperativeRegistry.GetProfile("Cyber Shogun");
 
@@ -100,13 +126,20 @@ public partial class StreetHero : CharacterBody3D
             _ => "character-male-a",
         });
 
-        var skeleton = (Skeleton3D)_body.FindChildren("*", nameof(Skeleton3D), true, false)[0];
-        var hand = new BoneAttachment3D { BoneName = "arm-right" };
-        skeleton.AddChild(hand);
-        var sword = GD.Load<PackedScene>("res://assets/3d/kenney/mini_characters/weapon-sword.glb").Instantiate<Node3D>();
-        sword.Position = new Vector3(-0.14f, -0.06f, 0.03f);
-        sword.RotationDegrees = new Vector3(90, 0, 0);
-        hand.AddChild(sword);
+        _style = StyleOf(Profile.DisplayName);
+        if (_style.Weapon != null)
+        {
+            var skeleton = (Skeleton3D)_body.FindChildren("*", nameof(Skeleton3D), true, false)[0];
+            foreach (string arm in _style.Pair ? new[] { "arm-right", "arm-left" } : new[] { "arm-right" })
+            {
+                var hand = new BoneAttachment3D { BoneName = arm };
+                skeleton.AddChild(hand);
+                var weapon = GD.Load<PackedScene>($"res://assets/3d/kenney/mini_characters/{_style.Weapon}.glb").Instantiate<Node3D>();
+                weapon.Position = new Vector3(arm == "arm-right" ? -0.14f : 0.14f, -0.06f, 0.03f);
+                weapon.RotationDegrees = new Vector3(90, 0, 0);
+                hand.AddChild(weapon);
+            }
+        }
         _animation.Play("idle");
     }
 
@@ -147,7 +180,7 @@ public partial class StreetHero : CharacterBody3D
         {
             _attack = Mathf.Max(0, _attack - step);
             Velocity = Vector3.Zero;
-            if (!_hit && _attack <= AttackSeconds - HitAfter)
+            if (!_hit && _attack <= _style.Seconds - _style.HitAfter)
             {
                 _hit = true;
                 Strike();
@@ -244,6 +277,7 @@ public partial class StreetHero : CharacterBody3D
                 target.Affect();
         if (tag == LevelCatalog.Douse)
             Shoot();
+        Burst(tag == LevelCatalog.Phase ? BlinkedFrom : Position);
         AbilityUsed?.Invoke(tag);
     }
 
@@ -268,6 +302,38 @@ public partial class StreetHero : CharacterBody3D
         }
         Face(aim);
         GetParent().AddChild(new WaterBolt { Position = Position + Vector3.Up * 0.9f, Direction = aim });
+    }
+
+    /// <summary>
+    /// The combat half of an ability: hurts, and may push away, every enemy within the style's radius of the line
+    /// from a point to the hero (a single spot unless the hero just blinked), and flashes a ring of that size.
+    /// </summary>
+    private void Burst(Vector3 from)
+    {
+        if (_style.BurstRadius <= 0)
+            return;
+        foreach (IStrikeable target in new System.Collections.Generic.List<IStrikeable>(Targets()))
+        {
+            Vector3 near = Geometry3D.GetClosestPointToSegment(target.Position, from, Position);
+            Vector3 away = target.Position - near;
+            away.Y = 0;
+            if (away.Length() > _style.BurstRadius)
+                continue;
+            target.TakeHit(_style.BurstDamage);
+            if (_style.Shove > 0 && target is SentryRobot sentry && away.LengthSquared() > 0.01f)
+                sentry.MoveAndCollide(away.Normalized() * _style.Shove);
+        }
+        var ring = new MeshInstance3D
+        {
+            Mesh = new TorusMesh { InnerRadius = 0.85f, OuterRadius = 1 },
+            MaterialOverride = NeonCity.Glow(Profile.ThemeColor),
+            Position = Position + Vector3.Up * 0.2f,
+            Scale = Vector3.One * 0.3f,
+        };
+        GetParent().AddChild(ring);
+        Tween tween = ring.CreateTween();
+        tween.TweenProperty(ring, "scale", Vector3.One * _style.BurstRadius, 0.25);
+        tween.TweenCallback(Callable.From(ring.QueueFree));
     }
 
     /// <summary>Opens the parry window.</summary>
@@ -316,17 +382,17 @@ public partial class StreetHero : CharacterBody3D
     {
         if (_attack > 0 || _dodge > 0 || Defeated)
             return;
-        _attack = AttackSeconds;
+        _attack = _style.Seconds;
         _hit = false;
         IStrikeable nearest = null;
         foreach (IStrikeable target in Targets())
-            if (Position.DistanceTo(target.Position) <= Reach + 0.8f
+            if (Position.DistanceTo(target.Position) <= _style.Reach + 0.8f
                 && (nearest == null || Position.DistanceTo(target.Position) < Position.DistanceTo(nearest.Position)))
                 nearest = target;
         if (nearest != null)
             Face(nearest.Position - Position);
         _animation.Stop();
-        _animation.Play("attack-melee-right", -1, 1.4f);
+        _animation.Play(_style.Swing, -1, 1.4f);
     }
 
     /// <summary>Damages every target within reach and in front.</summary>
@@ -335,8 +401,8 @@ public partial class StreetHero : CharacterBody3D
         foreach (IStrikeable target in Targets())
         {
             Vector3 to = target.Position - Position;
-            if (to.Length() <= Reach && _body.Basis.Z.Dot(to.Normalized()) > 0.3f)
-                target.TakeHit(Profile.MeleePrimaryDamage);
+            if (to.Length() <= _style.Reach && (_style.Arc <= -1 || _body.Basis.Z.Dot(to.Normalized()) > _style.Arc))
+                target.TakeHit(Profile.MeleePrimaryDamage * _style.Power);
         }
     }
 

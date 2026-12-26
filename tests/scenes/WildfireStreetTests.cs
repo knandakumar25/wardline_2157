@@ -150,6 +150,8 @@ public class WildfireStreetTests
         Assert.That(_mission.Defenders(group), Is.Not.Empty, group);
         foreach (SentryRobot sentry in _mission.Defenders(group).ToArray())
             sentry.TakeHit(10000);
+        // As in Go: a drawn frame may not happen before the next assertion.
+        _mission.Collect();
     }
 
     /// <summary>Moves the hero along the street with everyone else held still, then lets the mission react.</summary>

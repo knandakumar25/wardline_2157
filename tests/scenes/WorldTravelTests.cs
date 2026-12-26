@@ -38,7 +38,7 @@ public class WorldTravelTests
     public void Before()
     {
         Node current = SceneTest.Tree.CurrentScene;
-        if (current != null && current.SceneFilePath.StartsWith("res://scenes/gameplay/"))
+        if (current != null && SceneTest.IsLevel(current))
             current.Free();
         Cleanup();
         _session = Sessions.CurrentSessionId;

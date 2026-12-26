@@ -16,6 +16,8 @@ public partial class ConcreteWildfireMission : CodeLevel, IFiniteCombatHost
     public bool HasCombatEvent(string id) => Progress.Has(id);
     /// <inheritdoc/>
     public void CompleteCombatEvent(string id) => Progress.Complete(id);
+    /// <summary>Records a finished encounter; refused while recovering or paused.</summary>
+    public bool TryCompleteCombatEvent(string id) => !GameplaySuspended && Progress.Complete(id);
     /// <summary>Retains Level 2's original activation behavior and authored group sizes.</summary>
     public bool CanActivateEncounter(int members) => true;
     /// <inheritdoc/>

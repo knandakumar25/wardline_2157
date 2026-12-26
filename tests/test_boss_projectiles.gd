@@ -15,13 +15,13 @@ class FakeBoss extends Node2D:
 func test_defaults_and_override() -> void:
 	var a := AeroMissile2D.new()
 	auto_free(a)
-	assert_float(a.speed).is_equal(480.0)
+	assert_float(a.Speed).is_equal(480.0)
 	var v := VoidPlasmaSlash2D.new()
 	auto_free(v)
-	assert_float(v.damage).is_equal(32.0)
-	a.speed = 550.0
+	assert_float(v.Damage).is_equal(32.0)
+	a.Speed = 550.0
 	add_child(a)
-	assert_float(a.speed).is_equal(550.0)
+	assert_float(a.Speed).is_equal(550.0)
 	assert_bool(a.is_in_group("aero_projectiles")).is_true()
 
 
@@ -33,26 +33,26 @@ func test_reflect_points_at_boss() -> void:
 	boss.global_position = Vector2(300, 0)
 	var n := NexusPulseBolt2D.new()
 	auto_free(n)
-	n.owning_boss = boss
+	n.OwningBoss = boss
 	n.direction = Vector2.LEFT
 	add_child(n)
 	n.global_position = Vector2.ZERO
-	n.reflect()
-	assert_bool(n.reflected).is_true()
+	n.Reflect()
+	assert_bool(n.Reflected).is_true()
 	assert_vector(n.direction).is_equal_approx(Vector2.RIGHT, Vector2(0.01, 0.01))
-	assert_float(n.speed).is_equal(680.0)
+	assert_float(n.Speed).is_equal(680.0)
 
 
 ## With a dying boss, reflect cancels instead of redirecting.
 func test_reflect_cancels_when_boss_dying() -> void:
 	var boss := FakeBoss.new()
-	boss.is_dying = true
+	boss.IsDying = true
 	auto_free(boss)
 	add_child(boss)
 	var p := FoundrySlagBall2D.new()
 	auto_free(p)
-	p.owning_boss = boss
+	p.OwningBoss = boss
 	add_child(p)
-	p.reflect()
-	assert_bool(p.reflected).is_false()
+	p.Reflect()
+	assert_bool(p.Reflected).is_false()
 	assert_bool(p._cancelled).is_true()

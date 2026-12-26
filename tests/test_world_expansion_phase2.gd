@@ -1,34 +1,36 @@
 extends GdUnitTestSuite
 
+const ExplorationPlayerCs = preload("res://scripts/world/ExplorationPlayer.cs")
+
 # Test suite for Neo-Kyoto Living Resistance World Phase 2: Urban Expansion.
 # Verifies Utility Boat water traversal, urban safehouse vitals restoration,
 # and inspection state fields.
 
 func test_player_boat_mounting_and_water_restrictions() -> void:
-	var player: CharacterBody2D = preload("res://scripts/world/exploration_player.gd").new()
+	var player: CharacterBody2D = preload("res://scripts/world/ExplorationPlayer.cs").new()
 	add_child(player)
 	
 	assert_bool(player.get("is_riding_boat")).is_false()
 	
 	# Dry land location: mounting boat must fail
-	var land_toggled = player.call("toggle_boat_at", 44000.0, 44000.0, 0)
+	var land_toggled = player.call("ToggleBoatAt", 44000.0, 44000.0, 0)
 	assert_bool(land_toggled).is_false()
 	assert_bool(player.get("is_riding_boat")).is_false()
 	
 	# In interior: mounting boat must fail
 	player.set("in_interior", true)
-	var interior_toggled = player.call("toggle_boat_at", 126000.0, 50000.0, 0)
+	var interior_toggled = player.call("ToggleBoatAt", 126000.0, 50000.0, 0)
 	assert_bool(interior_toggled).is_false()
 	assert_bool(player.get("is_riding_boat")).is_false()
 	player.set("in_interior", false)
 	
 	# Water location (East coastal waters: X > 124000): mounting boat must succeed
-	var water_toggled = player.call("toggle_boat_at", 126000.0, 50000.0, 0)
+	var water_toggled = player.call("ToggleBoatAt", 126000.0, 50000.0, 0)
 	assert_bool(water_toggled).is_true()
 	assert_bool(player.get("is_riding_boat")).is_true()
 	
 	# Cannot mount bike while riding boat
-	var bike_while_boat = player.call("toggle_bike_at", 126000.0, 50000.0, 0)
+	var bike_while_boat = player.call("ToggleBikeAt", 126000.0, 50000.0, 0)
 	assert_bool(bike_while_boat).is_false()
 	assert_bool(player.get("is_riding_bike")).is_false()
 	
@@ -48,7 +50,7 @@ func test_world_inspection_has_phase2_fields() -> void:
 	
 	await get_tree().process_frame
 	
-	var inspection = world.call("inspection_state")
+	var inspection = world.call("InspectionState")
 	assert_object(inspection).is_not_null()
 	assert_bool(inspection.has("riding_boat")).is_true()
 	assert_bool(inspection.has("riding_bike")).is_true()
@@ -58,17 +60,17 @@ func test_world_inspection_has_phase2_fields() -> void:
 	world.free()
 
 func test_urban_safehouse_vitals_restoration() -> void:
-	var player: CharacterBody2D = preload("res://scripts/world/exploration_player.gd").new()
+	var player: CharacterBody2D = preload("res://scripts/world/ExplorationPlayer.cs").new()
 	add_child(player)
 	
 	# Inflict damage
-	player.call("take_damage", 75.0)
-	assert_float(player.get("current_shield")).is_equal(0.0)
-	assert_float(player.get("current_health")).is_less(100.0)
+	player.call("TakeDamage", 75.0)
+	assert_float(player.get("CurrentShield")).is_equal(0.0)
+	assert_float(player.get("CurrentHealth")).is_less(100.0)
 	
 	# Enter safehouse / clinic restoration
-	player.call("restore_full_vitals")
-	assert_float(player.get("current_health")).is_equal(100.0)
-	assert_float(player.get("current_shield")).is_equal(50.0)
+	player.call("RestoreFullVitals")
+	assert_float(player.get("CurrentHealth")).is_equal(100.0)
+	assert_float(player.get("CurrentShield")).is_equal(50.0)
 	
 	player.free()

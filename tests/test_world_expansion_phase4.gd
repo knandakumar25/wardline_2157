@@ -13,7 +13,7 @@ func test_world_inspection_exposes_accessibility_and_endgame_state() -> void:
 	
 	await get_tree().process_frame
 	
-	var inspection = world.call("inspection_state")
+	var inspection = world.call("InspectionState")
 	assert_object(inspection).is_not_null()
 	
 	# Verify accessibility diagnostics
@@ -47,12 +47,12 @@ func test_accessibility_profile_scaling_logic() -> void:
 	await get_tree().process_frame
 	
 	# Test parry timing scale clamping
-	world.call("set_parry_timing_scale", 2.0)
-	var scaled_parry = world.call("calculate_parry_window", 0.2)
+	world.call("SetParryTimingScale", 2.0)
+	var scaled_parry = world.call("CalculateParryWindow", 0.2)
 	assert_float(float(scaled_parry)).is_equal_approx(0.4, 0.01)
 	
 	# Test screen shake scaling
-	var scaled_shake = world.call("calculate_screen_shake", 15.0)
+	var scaled_shake = world.call("CalculateScreenShake", 15.0)
 	assert_float(float(scaled_shake)).is_equal_approx(15.0, 0.01)
 	
 	world.free()

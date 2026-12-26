@@ -15,14 +15,14 @@ func test_shogun_default_operative_profile() -> void:
 	assert_that(shogun).is_not_null()
 	shogun.call("_ready")
 
-	var prof: RefCounted = shogun.get("active_profile")
+	var prof: RefCounted = shogun.get("ActiveProfile")
 	assert_that(prof).is_not_null()
-	assert_str(prof.get("display_name")).is_equal("Cyber Shogun")
+	assert_str(prof.get("DisplayName")).is_equal("Cyber Shogun")
 	assert_str(prof.get("civilian_name")).is_equal("Kaito Kurogane")
 	assert_str(prof.get("class_tag")).is_equal("VANGUARD // STRIKER")
-	assert_float(shogun.get("max_health")).is_equal_approx(100.0, 0.01)
-	assert_float(shogun.get("max_shield")).is_equal_approx(50.0, 0.01)
-	assert_float(shogun.get("dash_cooldown")).is_equal_approx(1.0, 0.01)
+	assert_float(shogun.get("MaxHealth")).is_equal_approx(100.0, 0.01)
+	assert_float(shogun.get("MaxShield")).is_equal_approx(50.0, 0.01)
+	assert_float(shogun.get("DashCooldown")).is_equal_approx(1.0, 0.01)
 
 	shogun.free()
 
@@ -32,18 +32,18 @@ func test_switching_to_surya_prime_solar_tank() -> void:
 	assert_that(shogun).is_not_null()
 	shogun.call("_ready")
 
-	shogun.call("apply_operative_profile", "Surya Prime")
+	shogun.call("ApplyOperativeProfile", "Surya Prime")
 
-	var prof: RefCounted = shogun.get("active_profile")
+	var prof: RefCounted = shogun.get("ActiveProfile")
 	assert_that(prof).is_not_null()
-	assert_str(prof.get("display_name")).is_equal("Surya Prime")
+	assert_str(prof.get("DisplayName")).is_equal("Surya Prime")
 	assert_str(prof.get("civilian_name")).is_equal("Arjun Varma")
 	assert_str(prof.get("primary_ability_name")).is_equal("Solar Shield Bash")
-	assert_float(shogun.get("max_health")).is_equal_approx(140.0, 0.01)
-	assert_float(shogun.get("current_health")).is_equal_approx(140.0, 0.01)
-	assert_float(shogun.get("max_shield")).is_equal_approx(80.0, 0.01)
-	assert_float(shogun.get("current_shield")).is_equal_approx(80.0, 0.01)
-	assert_float(shogun.get("dash_cooldown")).is_equal_approx(1.4, 0.01)
+	assert_float(shogun.get("MaxHealth")).is_equal_approx(140.0, 0.01)
+	assert_float(shogun.get("CurrentHealth")).is_equal_approx(140.0, 0.01)
+	assert_float(shogun.get("MaxShield")).is_equal_approx(80.0, 0.01)
+	assert_float(shogun.get("CurrentShield")).is_equal_approx(80.0, 0.01)
+	assert_float(shogun.get("DashCooldown")).is_equal_approx(1.4, 0.01)
 	assert_float(prof.get("damage_reduction")).is_equal_approx(0.15, 0.01)
 
 	shogun.free()
@@ -54,15 +54,15 @@ func test_switching_to_mirage_blade_phantom_assassin() -> void:
 	assert_that(shogun).is_not_null()
 	shogun.call("_ready")
 
-	shogun.call("apply_operative_profile", "Mirage Blade")
+	shogun.call("ApplyOperativeProfile", "Mirage Blade")
 
-	var prof: RefCounted = shogun.get("active_profile")
+	var prof: RefCounted = shogun.get("ActiveProfile")
 	assert_that(prof).is_not_null()
-	assert_str(prof.get("display_name")).is_equal("Mirage Blade")
+	assert_str(prof.get("DisplayName")).is_equal("Mirage Blade")
 	assert_str(prof.get("civilian_name")).is_equal("Zayd Al-Mansoor")
-	assert_float(shogun.get("max_health")).is_equal_approx(80.0, 0.01)
-	assert_float(shogun.get("max_shield")).is_equal_approx(40.0, 0.01)
-	assert_float(shogun.get("dash_cooldown")).is_equal_approx(0.6, 0.01)
+	assert_float(shogun.get("MaxHealth")).is_equal_approx(80.0, 0.01)
+	assert_float(shogun.get("MaxShield")).is_equal_approx(40.0, 0.01)
+	assert_float(shogun.get("DashCooldown")).is_equal_approx(0.6, 0.01)
 	assert_float(prof.get("dash_speed")).is_equal_approx(1000.0, 0.01)
 
 	shogun.free()
@@ -74,14 +74,14 @@ func test_apex_titan_armor_mitigation_on_damage() -> void:
 	shogun.call("_ready")
 
 	# Apply Apex Titan (20% armor mitigation)
-	shogun.call("apply_operative_profile", "Apex Titan")
-	assert_float(shogun.get("current_shield")).is_equal_approx(60.0, 0.01)
+	shogun.call("ApplyOperativeProfile", "Apex Titan")
+	assert_float(shogun.get("CurrentShield")).is_equal_approx(60.0, 0.01)
 
 	# Deal 50 raw damage -> Net damage = 50 * (1 - 0.20) = 40.
 	# Titan absorbs 40 with 60 shield -> remaining shield is 20!
-	shogun.call("take_damage", 50.0, Vector2.ZERO)
-	assert_float(shogun.get("current_shield")).is_equal_approx(20.0, 0.01)
-	assert_float(shogun.get("current_health")).is_equal_approx(160.0, 0.01)
+	shogun.call("TakeDamage", 50.0, Vector2.ZERO)
+	assert_float(shogun.get("CurrentShield")).is_equal_approx(20.0, 0.01)
+	assert_float(shogun.get("CurrentHealth")).is_equal_approx(160.0, 0.01)
 
 	shogun.free()
 
@@ -100,8 +100,8 @@ func test_combat_hud_reflects_operative_abilities_and_styling() -> void:
 	shogun.call("_ready")
 
 	# Set operative to Oceanus
-	shogun.call("apply_operative_profile", "Oceanus")
-	hud.call("bind_player", shogun)
+	shogun.call("ApplyOperativeProfile", "Oceanus")
+	hud.call("BindPlayer", shogun)
 
 	var katana_badge: Label = hud.get_node_or_null("RootControl/PlayerStatusContainer/VBox/AbilitiesHBox/KatanaBadge")
 	var dash_badge: Label = hud.get_node_or_null("RootControl/PlayerStatusContainer/VBox/AbilitiesHBox/DashBadge")
@@ -129,7 +129,7 @@ func test_scorecard_evaluates_active_operative_title() -> void:
 	var op_label: Label = scorecard.get_node_or_null("RootPanel/MainVBox/StatsGrid/OperativeLabel")
 	assert_that(op_label).is_not_null()
 
-	scorecard.call("show_scorecard", 160, 5, "ARJUN VARMA // SURYA PRIME")
+	scorecard.call("ShowScorecard", 160, 5, "ARJUN VARMA // SURYA PRIME")
 	assert_bool(op_label.text.contains("ARJUN VARMA // SURYA PRIME")).is_true()
 
 	scorecard.free()

@@ -1,17 +1,19 @@
 class_name TestNamesWithoutNumbersAftermath
 extends GdUnitTestSuite
+
+const NamesWithoutNumbersAftermathCs = preload("res://scripts/ui/NamesWithoutNumbersAftermath.cs")
 ## Mission 5 cinematic cleanup and exactly-once results handoff contracts.
 
-const OVERLAY := "res://scripts/ui/names_without_numbers_aftermath.gd"
+const OVERLAY := "res://scripts/ui/NamesWithoutNumbersAftermath.cs"
 
 
 func test_skip_and_natural_finish_stop_owned_audio_and_emit_once() -> void:
 	## The timed line clock and each skip input converge on a single deferred completion signal.
 	for natural in [false, true]:
 		var overlay: Node = load(OVERLAY).new()
-		overlay.set("speech_path", "")
+		overlay.set("SpeechPath", "")
 		var count := [0]
-		overlay.connect("finished", func() -> void: count[0] += 1)
+		overlay.connect("Finished", func() -> void: count[0] += 1)
 		add_child(overlay)
 		overlay.set_process(false)
 		if natural:
@@ -21,8 +23,8 @@ func test_skip_and_natural_finish_stop_owned_audio_and_emit_once() -> void:
 			skip.pressed = true
 			skip.keycode = KEY_ESCAPE
 			overlay.call("_input", skip)
-		overlay.call("finish")
-		assert_bool(overlay.get("has_finished")).is_true()
+		overlay.call("Finish")
+		assert_bool(overlay.get("HasFinished")).is_true()
 		assert_bool(overlay.get_node("Atmosphere").playing).is_false()
 		await get_tree().process_frame
 		assert_int(count[0]).is_equal(1)
@@ -32,10 +34,10 @@ func test_skip_and_natural_finish_stop_owned_audio_and_emit_once() -> void:
 func test_missing_art_uses_results_fallback() -> void:
 	## A missing original district plate safely ends the overlay, while absent voice alone keeps subtitle playback.
 	var overlay: Node = load(OVERLAY).new()
-	overlay.set("speech_path", "")
-	overlay.set("art_path", "res://missing-names-art/")
+	overlay.set("SpeechPath", "")
+	overlay.set("ArtPath", "res://missing-names-art/")
 	var count := [0]
-	overlay.connect("finished", func() -> void: count[0] += 1)
+	overlay.connect("Finished", func() -> void: count[0] += 1)
 	add_child(overlay)
 	await get_tree().process_frame
 	assert_int(count[0]).is_equal(1)
@@ -45,18 +47,18 @@ func test_missing_art_uses_results_fallback() -> void:
 func test_missing_speech_keeps_the_complete_subtitle_timeline() -> void:
 	## Each authored cue remains readable and the clock reaches its 90-second ending without a voice stream.
 	var overlay: Node = load(OVERLAY).new()
-	overlay.set("speech_path", "")
+	overlay.set("SpeechPath", "")
 	add_child(overlay)
 	overlay.set_process(false)
 	for sample in [[0.1, "CIVILIAN AMARA"], [13.0, "CIVILIANS"], [23.0, "MIRAGE"], [32.0, "AURA"], [41.0, "OCEANUS"], [50.0, "TITAN"], [59.0, "SURYA"], [69.0, "KAITO"]]:
-		overlay.call("seek", sample[0])
+		overlay.call("Seek", sample[0])
 		assert_str(overlay.get_node("UI/SubtitlePanel/Subtitle").text).contains(sample[1])
-	assert_bool(overlay.get("has_finished")).is_false()
-	overlay.call("seek", 90.0)
-	assert_bool(overlay.get("has_finished")).is_false()
+	assert_bool(overlay.get("HasFinished")).is_false()
+	overlay.call("Seek", 90.0)
+	assert_bool(overlay.get("HasFinished")).is_false()
 	# Seeking to the end is intentionally inert; natural _Process completion owns the results handoff.
 	overlay.call("_process", 0.1)
-	assert_bool(overlay.get("has_finished")).is_true()
+	assert_bool(overlay.get("HasFinished")).is_true()
 	overlay.free()
 
 
@@ -65,7 +67,7 @@ func test_independent_removal_stops_audio_and_completes_once() -> void:
 	var overlay: Node = load(OVERLAY).new()
 	var count := [0]
 	var audio_stopped := [false]
-	overlay.connect("finished", func() -> void: count[0] += 1)
+	overlay.connect("Finished", func() -> void: count[0] += 1)
 	overlay.tree_exiting.connect(func() -> void: audio_stopped[0] = not overlay.get_node("Atmosphere").playing)
 	add_child(overlay)
 	overlay.queue_free()

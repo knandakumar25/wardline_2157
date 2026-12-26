@@ -322,6 +322,8 @@ public partial class ShatteredAegisMission : CodeLevel, IFiniteCombatHost
     public bool HasCombatEvent(string id)=>Progress.Has(id);
     /// <inheritdoc/>
     public void CompleteCombatEvent(string id)=>Progress.Complete(id);
+    /// <summary>Records a finished encounter; refused while recovering or paused.</summary>
+    public bool TryCompleteCombatEvent(string id) => !GameplaySuspended && Progress.Complete(id);
     /// <inheritdoc/>
     public bool CanActivateEncounter(int members)=>!BossDefeated && !Progress.Has("crossing:open") && Boss==null && _encounters.Sum(e=>e.LivingMembers)+members<=4;
     /// <inheritdoc/>

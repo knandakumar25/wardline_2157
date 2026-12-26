@@ -11,11 +11,11 @@ func _open_world(progress: int = 12) -> Node:
 	## Opens the world with no campaign selected, so no player save can be touched.
 	var sessions: Node = get_node("/root/SessionManager")
 	var global: Node = get_node("/root/Global")
-	_previous_session = sessions.get("current_session_id")
-	_previous_progress = global.get("unlocked_levels")
-	_previous_operative = global.get("selected_character")
-	sessions.set("current_session_id", -1)
-	global.set("unlocked_levels", progress)
+	_previous_session = sessions.get("CurrentSessionId")
+	_previous_progress = global.get("UnlockedLevels")
+	_previous_operative = global.get("SelectedCharacter")
+	sessions.set("CurrentSessionId", -1)
+	global.set("UnlockedLevels", progress)
 	var world: Node = load("res://scenes/world/neo_kyoto.tscn").instantiate()
 	add_child(world)
 	await _wait_ready(world)
@@ -26,24 +26,24 @@ func _close_world(world: Node) -> void:
 	## Frees the scene and restores the global selection for the next suite.
 	world.free()
 	await get_tree().process_frame
-	get_node("/root/SessionManager").set("current_session_id", _previous_session)
+	get_node("/root/SessionManager").set("CurrentSessionId", _previous_session)
 	var global: Node = get_node("/root/Global")
-	global.set("unlocked_levels", _previous_progress)
-	global.set("selected_character", _previous_operative)
-	load("res://scripts/managers/level_catalog_bridge.gd").new().call("prepare_mission", _previous_progress)
+	global.set("UnlockedLevels", _previous_progress)
+	global.set("SelectedCharacter", _previous_operative)
+	load("res://tests/support/LevelCatalogBridge.cs").new().call("PrepareMission", _previous_progress)
 
 
 func _wait_ready(world: Node) -> void:
 	## Waits until all nine chunks around the player exist and movement is enabled.
 	for frame in 240:
 		await get_tree().process_frame
-		if int(world.call("resident_chunks")) == 9 and world.get_node("ExplorationPlayer").get("movement_enabled"):
+		if int(world.get("ResidentChunks")) == 9 and world.get_node("ExplorationPlayer").get("MovementEnabled"):
 			return
 
 
 func _place(world: Node, x: float, y: float) -> void:
 	## Moves the player using the preview-only hook and lets the area stream in.
-	world.call("preview_place", x, y)
+	world.call("PreviewPlace", x, y)
 	await _wait_ready(world)
 
 
@@ -66,7 +66,7 @@ func _read_conversation(world: Node) -> void:
 	## Clicks Continue until the current conversation ends.
 	for step in 12:
 		var next := _button(world, "ConversationContinue")
-		if next == null or not world.call("inspection_state")["conversation_open"]:
+		if next == null or not world.call("InspectionState")["conversation_open"]:
 			return
 		next.pressed.emit()
 		await get_tree().process_frame
@@ -74,7 +74,7 @@ func _read_conversation(world: Node) -> void:
 
 func _face(world: Node, target_x: float, target_y: float) -> void:
 	## Turns the player toward a point with real movement actions. Four directions cover the 90-degree arc.
-	var state: Dictionary = world.call("inspection_state")
+	var state: Dictionary = world.call("InspectionState")
 	var dx: float = target_x - float(state["x"])
 	var dy: float = target_y - float(state["y"])
 	var action := ""
@@ -95,10 +95,10 @@ func _fight_wave(world: Node) -> void:
 		var live := encounters.get_children().filter(func(n): return n is Node2D and not n.is_queued_for_deletion())
 		if live.is_empty():
 			return
-		var state: Dictionary = world.call("inspection_state")
+		var state: Dictionary = world.call("InspectionState")
 		live.sort_custom(func(a, b):
-			return Vector2(a.get("x_metres") - state["x"], a.get("y_metres") - state["y"]).length_squared() < Vector2(b.get("x_metres") - state["x"], b.get("y_metres") - state["y"]).length_squared())
-		await _face(world, live[0].get("x_metres"), live[0].get("y_metres"))
+			return Vector2(a.get("XMetres") - state["x"], a.get("y_metres") - state["y"]).length_squared() < Vector2(b.get("XMetres") - state["x"], b.get("y_metres") - state["y"]).length_squared())
+		await _face(world, live[0].get("XMetres"), live[0].get("y_metres"))
 		await _press(world, "world_attack")
 		await get_tree().physics_frame
 
@@ -108,20 +108,20 @@ func test_resident_step_completes_by_day() -> void:
 	var world: Node = await _open_world()
 	await _place(world, 43820.0, 44210.0)
 	await _press(world, "world_interact")
-	assert_bool(world.call("inspection_state")["conversation_open"]).is_true()
+	assert_bool(world.call("InspectionState")["conversation_open"]).is_true()
 	await _read_conversation(world)
-	assert_int(world.call("objective_index", "quest_ok_01")).is_equal(1)
+	assert_int(world.call("ObjectiveIndex", "quest_ok_01")).is_equal(1)
 	await _close_world(world)
 
 
 func test_resident_is_found_at_evening_position() -> void:
 	## The same objective follows the resident's schedule to the evening location.
 	var world: Node = await _open_world()
-	world.call("preview_set_world_minutes", 30.0)
+	world.call("PreviewSetWorldMinutes", 30.0)
 	await _place(world, 44025.0, 44018.0)
 	await _press(world, "world_interact")
 	await _read_conversation(world)
-	assert_int(world.call("objective_index", "quest_ok_01")).is_equal(1)
+	assert_int(world.call("ObjectiveIndex", "quest_ok_01")).is_equal(1)
 	await _close_world(world)
 
 
@@ -132,44 +132,44 @@ func test_leaving_a_conversation_changes_nothing() -> void:
 	await _press(world, "world_interact")
 	_button(world, "ConversationCancel").pressed.emit()
 	await get_tree().process_frame
-	assert_bool(world.call("inspection_state")["conversation_open"]).is_false()
-	assert_int(world.call("objective_index", "quest_ok_01")).is_equal(0)
+	assert_bool(world.call("InspectionState")["conversation_open"]).is_false()
+	assert_int(world.call("ObjectiveIndex", "quest_ok_01")).is_equal(0)
 	await _close_world(world)
 
 
 func test_resident_and_safehouse_are_both_reachable() -> void:
 	## With no open quest, a resident at a door still offers the building, which heals.
 	var world: Node = await _open_world(1)
-	world.call("preview_set_world_minutes", 30.0)
+	world.call("PreviewSetWorldMinutes", 30.0)
 	await _place(world, 44025.0, 44018.0)
 	await _press(world, "world_interact")
-	assert_bool(world.call("inspection_state")["conversation_open"]).is_true()
+	assert_bool(world.call("InspectionState")["conversation_open"]).is_true()
 	_button(world, "ConversationExtra").pressed.emit()
 	await get_tree().process_frame
-	assert_bool(world.call("inspection_state")["conversation_open"]).is_false()
-	assert_str(str(world.call("inspection_state")["last_toast"])).contains("Lantern Hearth")
+	assert_bool(world.call("InspectionState")["conversation_open"]).is_false()
+	assert_str(str(world.call("InspectionState")["last_toast"])).contains("Lantern Hearth")
 	await _close_world(world)
 
 
 func test_branch_choice_is_picked_by_button_and_completes_quest() -> void:
 	## The real choice buttons set the outcome; the quest finishes on the last step.
 	var world: Node = await _open_world()
-	world.call("preview_complete_quest", "quest_ok_01")
-	world.call("preview_complete_quest", "quest_ok_02")
+	world.call("PreviewCompleteQuest", "quest_ok_01")
+	world.call("PreviewCompleteQuest", "quest_ok_02")
 	await _place(world, 44150.0, 44350.0)
 	await _press(world, "world_interact")
 	await _read_conversation(world)
-	assert_int(world.call("objective_index", "quest_ok_03")).is_equal(1)
+	assert_int(world.call("ObjectiveIndex", "quest_ok_03")).is_equal(1)
 	await _press(world, "world_interact")
 	_button(world, "ConversationContinue").pressed.emit()
 	await get_tree().process_frame
 	assert_object(_button(world, "Choice_choice_wall_defenses")).is_not_null()
 	_button(world, "Choice_choice_artisan_guild").pressed.emit()
 	await get_tree().process_frame
-	assert_int(world.call("objective_index", "quest_ok_03")).is_equal(2)
+	assert_int(world.call("ObjectiveIndex", "quest_ok_03")).is_equal(2)
 	await _press(world, "world_interact")
 	await _read_conversation(world)
-	assert_bool(world.call("is_quest_complete", "quest_ok_03")).is_true()
+	assert_bool(world.call("IsQuestComplete", "quest_ok_03")).is_true()
 	await _close_world(world)
 
 
@@ -178,16 +178,16 @@ func test_all_six_operatives_can_destroy_a_drone() -> void:
 	var world: Node = await _open_world()
 	await _place(world, 43600.0, 44000.0)
 	for operative in 6:
-		var state: Dictionary = world.call("inspection_state")
-		assert_bool(world.call("preview_spawn_hostile", float(state["x"]), float(state["y"]) + 2.0)).is_true()
+		var state: Dictionary = world.call("InspectionState")
+		assert_bool(world.call("PreviewSpawnHostile", float(state["x"]), float(state["y"]) + 2.0)).is_true()
 		await get_tree().process_frame
 		for swing in 8:
-			if world.call("inspection_state")["live_hostiles"] == 0:
+			if world.call("InspectionState")["live_hostiles"] == 0:
 				break
 			await _press(world, "world_attack")
 			for wait in 32:
 				await get_tree().physics_frame
-		assert_int(world.call("inspection_state")["live_hostiles"]).is_equal(0)
+		assert_int(world.call("InspectionState")["live_hostiles"]).is_equal(0)
 		await _press(world, "world_swap")
 	await _close_world(world)
 
@@ -201,13 +201,13 @@ func test_combat_objective_counts_real_kills() -> void:
 	await _place(world, 43860.0, 44240.0)
 	await _press(world, "world_interact")
 	await _read_conversation(world)
-	assert_int(world.call("objective_index", "quest_ok_01")).is_equal(2)
+	assert_int(world.call("ObjectiveIndex", "quest_ok_01")).is_equal(2)
 	await _place(world, 44200.0, 43950.0)
 	for frame in 5:
 		await get_tree().process_frame
-	assert_int(world.call("inspection_state")["live_hostiles"]).is_equal(3)
+	assert_int(world.call("InspectionState")["live_hostiles"]).is_equal(3)
 	await _fight_wave(world)
-	assert_bool(world.call("is_quest_complete", "quest_ok_01")).is_true()
+	assert_bool(world.call("IsQuestComplete", "quest_ok_01")).is_true()
 	await _close_world(world)
 
 
@@ -218,13 +218,13 @@ func test_defeat_returns_to_safe_arrival_and_keeps_progress() -> void:
 	await _press(world, "world_interact")
 	await _read_conversation(world)
 	await _place(world, 44200.0, 43950.0)
-	world.get_node("ExplorationPlayer").call("take_damage", 99999.0)
+	world.get_node("ExplorationPlayer").call("TakeDamage", 99999.0)
 	await _wait_ready(world)
-	var state: Dictionary = world.call("inspection_state")
+	var state: Dictionary = world.call("InspectionState")
 	assert_float(Vector2(float(state["x"]) - 44200.0, float(state["y"]) - 43950.0).length()).is_greater(50.0)
 	assert_int(state["live_hostiles"]).is_equal(0)
 	assert_float(float(state["health"])).is_greater(0.0)
-	assert_int(world.call("objective_index", "quest_ok_01")).is_equal(1)
+	assert_int(world.call("ObjectiveIndex", "quest_ok_01")).is_equal(1)
 	await _close_world(world)
 
 
@@ -240,14 +240,14 @@ func test_pursuit_blocks_transit_until_escape() -> void:
 	await _place(world, 43600.0, 44000.0)
 	await get_tree().process_frame
 	assert_bool(transit.disabled).is_false()
-	var state: Dictionary = world.call("inspection_state")
-	world.call("preview_spawn_hostile", float(state["x"]) + 3.0, float(state["y"]))
+	var state: Dictionary = world.call("InspectionState")
+	world.call("PreviewSpawnHostile", float(state["x"]) + 3.0, float(state["y"]))
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_str(str(world.call("inspection_state")["alert_state"])).is_equal("Pursuit")
+	assert_str(str(world.call("InspectionState")["alert_state"])).is_equal("Pursuit")
 	assert_bool(transit.disabled).is_true()
 	await _place(world, 43400.0, 44000.0)
-	assert_str(str(world.call("inspection_state")["alert_state"])).is_equal("None")
+	assert_str(str(world.call("InspectionState")["alert_state"])).is_equal("None")
 	assert_bool(transit.disabled).is_false()
 	await _close_world(world)
 
@@ -256,6 +256,6 @@ func test_ninth_hostile_is_refused_by_the_budget() -> void:
 	## The shared budget caps live drones at eight.
 	var world: Node = await _open_world()
 	for index in 8:
-		assert_bool(world.call("preview_spawn_hostile", 43000.0 + index, 43000.0)).is_true()
-	assert_bool(world.call("preview_spawn_hostile", 43010.0, 43000.0)).is_false()
+		assert_bool(world.call("PreviewSpawnHostile", 43000.0 + index, 43000.0)).is_true()
+	assert_bool(world.call("PreviewSpawnHostile", 43010.0, 43000.0)).is_false()
 	await _close_world(world)

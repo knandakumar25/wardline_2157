@@ -1,6 +1,8 @@
 class_name TestCharacterSelectionAbilities
 extends GdUnitTestSuite
 
+const CyberShogunCs = preload("res://scripts/actors/CyberShogun.cs")
+
 ## GdUnit4 Test Suite for Character Selection Tactical Ability Buttons and Previews
 
 func test_character_selection_scene_loads() -> void:
@@ -49,9 +51,9 @@ func test_operative_ability_previews() -> void:
 	]
 
 	for op in operatives:
-		instance.call("select_operative", op)
+		instance.call("SelectOperative", op)
 		for ability_idx in range(4):
-			instance.call("preview_ability", ability_idx)
+			instance.call("PreviewAbility", ability_idx)
 
 	instance.free()
 
@@ -91,7 +93,7 @@ func test_all_operatives_use_2d_cards_without_3d_models() -> void:
 	var ids := {"Cyber Shogun": "cyber_shogun", "Oceanus": "oceanus", "Surya Prime": "surya_prime",
 		"Mirage Blade": "mirage_blade", "Apex Titan": "apex_titan", "Aura Phoenicia": "phoenicia"}
 	for operative in ids:
-		instance.call("select_operative", operative)
+		instance.call("SelectOperative", operative)
 		var portrait: String = "res://assets/characters/rendered/%s_portrait.png" % ids[operative]
 		if ResourceLoader.exists(portrait):
 			assert_that(card.texture).is_not_null()

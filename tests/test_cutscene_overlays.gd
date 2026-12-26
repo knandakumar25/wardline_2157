@@ -32,8 +32,8 @@ func test_seek_sets_timeline_without_finishing() -> void:
 		var overlay := _make(file)
 		overlay.set_process(false)
 		overlay.call("seek", 2.0)
-		assert_float(float(overlay.get("elapsed"))).override_failure_message(file).is_equal_approx(2.0, 0.001)
-		assert_bool(bool(overlay.get("has_finished"))).override_failure_message(file).is_false()
+		assert_float(float(overlay.get("Elapsed"))).override_failure_message(file).is_equal_approx(2.0, 0.001)
+		assert_bool(bool(overlay.get("HasFinished"))).override_failure_message(file).is_false()
 		overlay.free()
 
 
@@ -47,7 +47,7 @@ func test_finish_emits_once() -> void:
 		overlay.connect("finished", func() -> void: count[0] += 1)
 		overlay.call("finish")
 		overlay.call("finish")
-		assert_bool(bool(overlay.get("has_finished"))).override_failure_message(file).is_true()
+		assert_bool(bool(overlay.get("HasFinished"))).override_failure_message(file).is_true()
 		await get_tree().process_frame
 		await get_tree().process_frame
 		assert_int(count[0]).override_failure_message(file).is_equal(1)
@@ -61,7 +61,7 @@ func test_seek_backwards_and_clamp() -> void:
 	overlay.set_process(false)
 	overlay.call("seek", 30.0)
 	overlay.call("seek", 5.0)
-	assert_float(float(overlay.get("elapsed"))).is_equal_approx(5.0, 0.001)
+	assert_float(float(overlay.get("Elapsed"))).is_equal_approx(5.0, 0.001)
 	overlay.call("seek", -3.0)
-	assert_float(float(overlay.get("elapsed"))).is_equal_approx(0.0, 0.001)
+	assert_float(float(overlay.get("Elapsed"))).is_equal_approx(0.0, 0.001)
 	overlay.free()

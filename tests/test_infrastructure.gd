@@ -10,7 +10,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_check(ProjectSettings.get_setting("application/config/name") == "Axiom Force", "Project identity")
-	_check(ProjectSettings.get_setting("autoload/GameManager") == "*res://scripts/managers/GameManager.gd", "Autoload registration")
+	_check(ProjectSettings.get_setting("autoload/GameManager") == "*res://scripts/managers/GameManager.cs", "Autoload registration")
 	_check(root.get_node_or_null("GameManager") != null, "Global manager instantiated at startup")
 	var environment := load("res://assets/themes/cyber_glow.tres") as Environment
 	_check(environment != null, "Shared environment loads")

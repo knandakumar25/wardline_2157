@@ -321,6 +321,12 @@ public partial class InputPromptService : Node
         NotifyBindingsChanged();
     }
 
+    /// <summary>The binding label for the active device, callable from GDScript (which cannot see a nullable argument).</summary>
+    public string GetBinding(string action) => Binding(action);
+
+    /// <summary>The binding label for one device family, callable from GDScript.</summary>
+    public string GetBindingForDevice(string action, bool controller) => Binding(action, controller);
+
     /// <summary>Every distinct current binding or "Unbound". A null device means the active one.</summary>
     public string Binding(string action, bool? controller = null) =>
         string.Join(" / ", Tokens(action, controller).Select(token => token.Label).Distinct());

@@ -1,5 +1,10 @@
 extends GdUnitTestSuite
-## Covers the code paths behind StandInAssets.
+
+const PalaceSentryCs = preload("res://scripts/actors/PalaceSentry.cs")
+const StandInAssetsCs = preload("res://scripts/gameplay/StandInAssets.cs")
+const ExplorationPlayerCs = preload("res://scripts/world/ExplorationPlayer.cs")
+const WorldHostileCs = preload("res://scripts/world/WorldHostile.cs")
+## Covers the code paths behind StandInAssetsCs.
 ##
 ## The downloaded CC0 packs in assets/stand_in (Kenney, Foozle, Hormelz) were deleted on 2026-11-11
 ## at the owner's request, together with the Blender art. Each lookup must then return null so the
@@ -28,12 +33,12 @@ func test_present_files_import_and_absent_ones_are_not_referenced() -> void:
 
 func test_robot_direction_matches_the_art() -> void:
 	## The sheets were matched by eye: dir8 south, dir2 west, dir4 north, dir6 east, with +y pointing south.
-	var hostile: Node2D = auto_free(preload("res://scripts/world/world_hostile.gd").new())
+	var hostile: Node2D = auto_free(preload("res://scripts/world/WorldHostile.cs").new())
 	add_child(hostile)
-	assert_int(hostile.call("robot_direction", 0.0, 1.0)).is_equal(8)
-	assert_int(hostile.call("robot_direction", -1.0, 0.0)).is_equal(2)
-	assert_int(hostile.call("robot_direction", 0.0, -1.0)).is_equal(4)
-	assert_int(hostile.call("robot_direction", 1.0, 0.0)).is_equal(6)
+	assert_int(hostile.call("RobotDirection", 0.0, 1.0)).is_equal(8)
+	assert_int(hostile.call("RobotDirection", -1.0, 0.0)).is_equal(2)
+	assert_int(hostile.call("RobotDirection", 0.0, -1.0)).is_equal(4)
+	assert_int(hostile.call("RobotDirection", 1.0, 0.0)).is_equal(6)
 	# The robot body exists only while the Hormelz sheets do.
 	var has_art := ResourceLoader.exists("res://assets/stand_in/hormelz_robot/IdleAim_dir8.png")
 	assert_bool(hostile.get_node_or_null("StandInBody") != null).is_equal(has_art)
@@ -41,7 +46,7 @@ func test_robot_direction_matches_the_art() -> void:
 
 func test_sentry_shows_drone_sprite() -> void:
 	## The sprite draws behind the sentry so the beam and health bar stay readable.
-	var sentry: CharacterBody2D = auto_free(preload("res://scripts/actors/palace_sentry.gd").new())
+	var sentry: CharacterBody2D = auto_free(preload("res://scripts/actors/PalaceSentry.cs").new())
 	add_child(sentry)
 	var body: Sprite2D = sentry.get_node_or_null("StandInBody")
 	if not ResourceLoader.exists(DRONE):
@@ -53,7 +58,7 @@ func test_sentry_shows_drone_sprite() -> void:
 
 func test_bike_uses_art_and_faces_travel_direction() -> void:
 	## With art present the fallback shapes are absent and Facing 0 (south) turns the art 180 degrees.
-	var player: CharacterBody2D = auto_free(preload("res://scripts/world/exploration_player.gd").new())
+	var player: CharacterBody2D = auto_free(preload("res://scripts/world/ExplorationPlayer.cs").new())
 	add_child(player)
 	var bike: Sprite2D = player.get_node("BikeMountSprite")
 	if ResourceLoader.exists(BIKE):
@@ -63,11 +68,11 @@ func test_bike_uses_art_and_faces_travel_direction() -> void:
 		# Without the Kenney art the bike is the code-drawn frame.
 		assert_object(bike.texture).is_null()
 		assert_object(bike.get_node_or_null("BikeFrame")).is_not_null()
-	assert_bool(player.call("toggle_bike_at", 44000.0, 44000.0, 0)).is_true()
+	assert_bool(player.call("ToggleBikeAt", 44000.0, 44000.0, 0)).is_true()
 	# Only the top-down art turns with Facing; the code-drawn side-view frame never rotates.
 	assert_float(bike.rotation).is_equal_approx(PI if ResourceLoader.exists(BIKE) else 0.0, 0.001)
 	assert_bool(bike.visible).is_true()
-	player.call("toggle_bike_at", 44000.0, 44000.0, 0)
+	player.call("ToggleBikeAt", 44000.0, 44000.0, 0)
 	assert_bool(bike.visible).is_false()
 
 
@@ -76,11 +81,11 @@ func test_destroyed_sentry_leaves_explosion_sound_behind() -> void:
 	## parent, whose children encounter code treats as enemies.
 	var arena: Node2D = auto_free(Node2D.new())
 	add_child(arena)
-	var sentry: CharacterBody2D = preload("res://scripts/actors/palace_sentry.gd").new()
+	var sentry: CharacterBody2D = preload("res://scripts/actors/PalaceSentry.cs").new()
 	arena.add_child(sentry)
 	var is_sound := func(n: Node) -> bool: return n is AudioStreamPlayer2D
 	var before := get_tree().root.get_children().filter(is_sound)
-	sentry.call("take_damage", 9999.0)
+	sentry.call("TakeDamage", 9999.0)
 	assert_int(arena.get_children().filter(is_sound).size()).is_equal(0)
 	var added := get_tree().root.get_children().filter(is_sound).filter(func(n: Node) -> bool: return not before.has(n))
 	# Silent (no player at all) once the Kenney sound is deleted.

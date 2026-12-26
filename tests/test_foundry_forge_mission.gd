@@ -7,8 +7,8 @@ const SCENE := "res://scenes/gameplay/level7.tscn"
 
 func _mission() -> Node:
 	## Each test instantiates a clean mission outside saved session state.
-	var catalog = load("res://scripts/managers/level_catalog_bridge.gd").new()
-	catalog.prepare_mission(7)
+	var catalog = load("res://tests/support/LevelCatalogBridge.cs").new()
+	catalog.PrepareMission(7)
 	catalog = null
 	var mission: Node = load(SCENE).instantiate()
 	add_child(mission)
@@ -18,13 +18,13 @@ func _mission() -> Node:
 func test_mission_initializes_with_all_six_operatives_and_mission_header() -> void:
 	## Mission 7 deploys the full 6-operative squad together; title card contains THE FOUNDRY FORGE.
 	var mission := _mission()
-	var bridge = load("res://scripts/managers/level_catalog_bridge.gd").new()
-	assert_int(bridge.unlocked_count()).is_equal(6)
+	var bridge = load("res://tests/support/LevelCatalogBridge.cs").new()
+	assert_int(bridge.UnlockedCount()).is_equal(6)
 	for op_name in ["Cyber Shogun", "Surya Prime", "Oceanus", "Apex Titan", "Aura Phoenicia", "Mirage Blade"]:
-		assert_bool(bridge.is_operative_unlocked(op_name)).is_true()
+		assert_bool(bridge.IsOperativeUnlocked(op_name)).is_true()
 	bridge = null
 
-	assert_int(mission.call("fragment_total")).is_equal(3)
+	assert_int(mission.get("FragmentTotal")).is_equal(3)
 	var title_card: Node = mission.get_node("MissionHUD/HUDRoot/TitleCard")
 	assert_str(title_card.get_node("MissionHeading").text).contains("THE FOUNDRY FORGE")
 	mission.free()
@@ -35,9 +35,9 @@ func test_hazards_and_objectives_registered_correctly() -> void:
 	var mission := _mission()
 	var vent1: Node = mission.get_node("Actors/Vent1")
 	assert_that(vent1).is_not_null()
-	assert_bool(vent1.get("is_neutralized")).is_false()
-	vent1.call("neutralize")
-	assert_bool(vent1.get("is_neutralized")).is_true()
+	assert_bool(vent1.get("IsNeutralized")).is_false()
+	vent1.call("Neutralize")
+	assert_bool(vent1.get("IsNeutralized")).is_true()
 
 	var laser: Node = mission.get_node("Actors/InductionLaserGrid")
 	assert_that(laser).is_not_null()
@@ -57,43 +57,43 @@ func test_boss_and_extraction_gating() -> void:
 	assert_that(exit_beacon).is_not_null()
 
 	# Initial extraction is blocked
-	assert_bool(mission.call("can_extract")).is_false()
+	assert_bool(mission.get("CanExtract")).is_false()
 
 	# Sector 1
 	for id in ["ingress1", "ingress2"]:
-		mission.call("try_complete_combat_event", "encounter:" + id)
-	mission.call("commit_objective", "ingress_breach")
+		mission.call("TryCompleteCombatEvent", "encounter:" + id)
+	mission.call("CommitObjective", "ingress_breach")
 
 	# Sector 2
-	mission.call("try_complete_combat_event", "encounter:coolant1")
-	mission.call("commit_objective", "coolant_douse")
-	mission.call("try_complete_combat_event", "encounter:coolant2")
-	mission.call("commit_objective", "valve_shatter")
-	mission.call("try_complete_combat_event", "encounter:coolant3")
-	mission.call("commit_objective", "turbines_overloaded")
+	mission.call("TryCompleteCombatEvent", "encounter:coolant1")
+	mission.call("CommitObjective", "coolant_douse")
+	mission.call("TryCompleteCombatEvent", "encounter:coolant2")
+	mission.call("CommitObjective", "valve_shatter")
+	mission.call("TryCompleteCombatEvent", "encounter:coolant3")
+	mission.call("CommitObjective", "turbines_overloaded")
 
 	# Sector 3
-	mission.call("try_complete_combat_event", "encounter:induction1")
-	mission.call("commit_objective", "arc_phase")
-	mission.call("try_complete_combat_event", "encounter:induction2")
-	mission.call("commit_objective", "resonance_disable")
-	mission.call("try_complete_combat_event", "encounter:induction3")
-	mission.call("commit_objective", "conduits_severed")
+	mission.call("TryCompleteCombatEvent", "encounter:induction1")
+	mission.call("CommitObjective", "arc_phase")
+	mission.call("TryCompleteCombatEvent", "encounter:induction2")
+	mission.call("CommitObjective", "resonance_disable")
+	mission.call("TryCompleteCombatEvent", "encounter:induction3")
+	mission.call("CommitObjective", "conduits_severed")
 
 	# Sector 4
 	for id in ["containment1", "containment2"]:
-		mission.call("try_complete_combat_event", "encounter:" + id)
-	mission.call("commit_objective", "radiation_bulwark")
-	mission.call("try_complete_combat_event", "encounter:containment3")
-	mission.call("commit_objective", "core_overlook_breach")
+		mission.call("TryCompleteCombatEvent", "encounter:" + id)
+	mission.call("CommitObjective", "radiation_bulwark")
+	mission.call("TryCompleteCombatEvent", "encounter:containment3")
+	mission.call("CommitObjective", "core_overlook_breach")
 
 	# Sector 5: Boss phases
-	mission.call("try_complete_combat_event", "encounter:boss1")
-	mission.call("commit_objective", "boss_phase:1")
-	mission.call("try_complete_combat_event", "encounter:boss2")
-	mission.call("commit_objective", "boss_phase:2")
-	mission.call("try_complete_combat_event", "encounter:boss3")
-	mission.call("commit_objective", "boss_phase:3")
+	mission.call("TryCompleteCombatEvent", "encounter:boss1")
+	mission.call("CommitObjective", "boss_phase:1")
+	mission.call("TryCompleteCombatEvent", "encounter:boss2")
+	mission.call("CommitObjective", "boss_phase:2")
+	mission.call("TryCompleteCombatEvent", "encounter:boss3")
+	mission.call("CommitObjective", "boss_phase:3")
 
-	assert_bool(mission.call("can_extract")).is_true()
+	assert_bool(mission.get("CanExtract")).is_true()
 	mission.free()

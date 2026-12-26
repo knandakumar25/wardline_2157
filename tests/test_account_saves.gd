@@ -8,29 +8,29 @@ var _sessions: Node
 
 func before_test() -> void:
 	_sessions = get_node("/root/SessionManager")
-	_sessions.call("use_in_memory_store_for_tests")
+	_sessions.call("UseInMemoryStoreForTests")
 
 
 func after_test() -> void:
-	_sessions.set("current_session_id", -1)
-	_sessions.call("use_service_store")
+	_sessions.set("CurrentSessionId", -1)
+	_sessions.call("UseServiceStore")
 
 
 ## A slot round-trips across manager instances, and progress adds up without lowering the level.
 func test_campaign_round_trip_across_managers() -> void:
-	var script = load("res://scripts/managers/session_manager.gd")
+	var script = load("res://scripts/managers/SessionManager.cs")
 	var writer = script.new()
 	var reader = script.new()
-	var id: int = writer.create_new_session("store-integration")
+	var id: int = writer.CreateNewSession("store-integration")
 	assert_int(id).is_greater(0)
-	writer.update_session(id, 2, 40, 3)
-	writer.update_session(id, 1, 10, 1)
+	writer.UpdateSession(id, 2, 40, 3)
+	writer.UpdateSession(id, 1, 10, 1)
 	var saved: Dictionary = reader.get_session(id)
-	assert_int(int(saved.get("current_level", 0))).is_equal(2)
-	assert_int(int(saved.get("total_score", 0))).is_equal(50)
-	assert_int(int(saved.get("collectables", 0))).is_equal(4)
-	assert_int(writer.get_all_sessions().size()).is_equal(1)
-	writer.delete_session(id)
+	assert_int(int(saved.get("CurrentLevel", 0))).is_equal(2)
+	assert_int(int(saved.get("TotalScore", 0))).is_equal(50)
+	assert_int(int(saved.get("Collectables", 0))).is_equal(4)
+	assert_int(writer.GetAllSessions().size()).is_equal(1)
+	writer.DeleteSession(id)
 	assert_dict(reader.get_session(id)).is_empty()
 	writer.free()
 	reader.free()
@@ -42,9 +42,9 @@ func test_main_menu_gate_follows_save_readiness() -> void:
 	var runner = scene_runner("res://scenes/main_menu/main_menu.tscn")
 	var menu = runner.scene()
 	await get_tree().process_frame
-	var ready: bool = _sessions.get("account_ready")
-	assert_bool(menu.get_node("ButtonContainer/Play").get("is_disabled")).is_equal(not ready)
-	assert_bool(menu.get_node("ButtonContainer/Roster").get("is_disabled")).is_equal(not ready)
+	var ready: bool = _sessions.get("AccountReady")
+	assert_bool(menu.get_node("ButtonContainer/Play").get("IsDisabled")).is_equal(not ready)
+	assert_bool(menu.get_node("ButtonContainer/Roster").get("IsDisabled")).is_equal(not ready)
 	var hint: Label = menu.get_node("ButtonContainer/SignInHint")
 	assert_bool(hint.visible).is_equal(not ready)
 	assert_str(hint.text).is_not_empty()

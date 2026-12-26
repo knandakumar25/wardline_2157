@@ -1,6 +1,8 @@
 class_name TestCyberDialogueBubble
 extends GdUnitTestSuite
 
+const CyberDialogueBubbleCs = preload("res://scripts/ui/CyberDialogueBubble.cs")
+
 ## GdUnit4 Test Suite for AXIOM-7 Cyber Dialogue Bubble
 
 ## The shader must exist. The frame and pointer images were deleted on 2026-11-12 and await

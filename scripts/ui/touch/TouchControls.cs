@@ -42,6 +42,20 @@ public partial class TouchControls : CanvasLayer
     public static TouchControls Create(TouchLayout layout) =>
         new() { Layout = layout, Name = "TouchControls", Layer = 20, ProcessMode = ProcessModeEnum.Always };
 
+    /// <summary>Sets up a node created without <see cref="Create"/>, choosing the layout by name.</summary>
+    public void UseLayout(string layoutName)
+    {
+        Layout = layoutName switch
+        {
+            "isometric" => TouchLayout.Isometric(),
+            "world" => TouchLayout.World(),
+            _ => TouchLayout.Platformer(),
+        };
+        Name = "TouchControls";
+        Layer = 20;
+        ProcessMode = ProcessModeEnum.Always;
+    }
+
     /// <summary>Builds joystick and buttons and follows window resizes.</summary>
     public override void _Ready()
     {

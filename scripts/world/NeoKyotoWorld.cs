@@ -86,6 +86,9 @@ public partial class NeoKyotoWorld : Node2D
     /// <summary>Chunks cached.</summary>
     public int CachedChunks => _stream.Cache.Count;
 
+    /// <summary>Changes the accessibility scale applied to the parry window.</summary>
+    public void SetParryTimingScale(double scale) => Accessibility.ParryTimingWindowScale = scale;
+
     /// <summary>Read-only diagnostics for tours and measurements.</summary>
     public Dict InspectionState()
     {

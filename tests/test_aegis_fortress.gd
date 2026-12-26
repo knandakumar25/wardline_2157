@@ -116,7 +116,7 @@ func test_all_phases_clamp_large_hits_and_pylons_shield_core() -> void:
 	boss.call("TakeDamage", 10000.0)
 	assert_float(boss.get("CurrentHealth")).is_equal(300.0)
 	_expose(controller)
-	assert_bool(controller.call("is_exposed")).is_true()
+	assert_bool(controller.get("Exposed")).is_true()
 	assert_int(get_tree().get_nodes_in_group("aegis_projectiles").filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()).is_equal(0)
 	boss.call("TakeDamage", 10000.0)
 	assert_float(boss.get("CurrentHealth")).is_equal(200.0)
@@ -128,14 +128,14 @@ func test_all_phases_clamp_large_hits_and_pylons_shield_core() -> void:
 		if node.name.begins_with("ArenaPylon"):
 			node.call("TakeDamage", 10000.0)
 	controller.call("Tick", 0.01)
-	assert_bool(controller.call("is_exposed")).is_true()
+	assert_bool(controller.get("Exposed")).is_true()
 	boss.call("TakeDamage", 10000.0)
 	assert_float(boss.get("CurrentHealth")).is_equal(100.0)
 	assert_int(boss.get("CurrentPhase")).is_equal(3)
 	assert_bool(controller.get("Shielded")).is_false()
 	_expose(controller)
 	boss.call("TakeDamage", 10000.0)
-	assert_bool(mission.call("BossDefeated")).is_true()
+	assert_bool(mission.get("BossDefeated")).is_true()
 	assert_bool(mission.get_node("PalaceGeometry/BorderWall").get("IsOpen")).is_false()
 	mission.get_node("Actors/CrossingControl").call("TakeDamage", 1.0)
 	mission.call("_physics_process", 0.016)
@@ -146,7 +146,7 @@ func test_all_phases_clamp_large_hits_and_pylons_shield_core() -> void:
 	assert_int(mission.get_node("Actors/CrossingControl/Hurtbox").get("collision_layer")).is_equal(0)
 	mission.get_node("Actors/CyberShogun").position.y = 3000
 	mission.call("_physics_process", 0.016)
-	assert_bool(mission.call("BossDefeated")).is_true()
+	assert_bool(mission.get("BossDefeated")).is_true()
 	assert_that(mission.get("Boss")).is_null()
 	await get_tree().process_frame
 	mission.free()
@@ -226,7 +226,7 @@ func test_each_checkpoint_retains_progress_and_defeated_voss_never_respawns() ->
 		player.position.y = 3000
 		mission.call("_physics_process", 0.016)
 		assert_float(player.position.x).is_equal(saved.x)
-		assert_bool(mission.call("BossDefeated")).is_true()
+		assert_bool(mission.get("BossDefeated")).is_true()
 		assert_bool(mission.call("HasCombatEvent", "lesson:bulwark")).is_true()
 		assert_that(mission.get("Boss")).is_null()
 		await get_tree().process_frame

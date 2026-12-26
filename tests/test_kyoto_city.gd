@@ -1,10 +1,23 @@
 class_name TestKyotoCity
 extends GdUnitTestSuite
+
+var probe = preload("res://tests/support/CsProbe.cs").new()
 ## Plays Kyoto through the real world scene in unsaved preview mode, and checks its side-scrolling mission loads.
 
 var _previous_session: int
 var _previous_progress: int
 var _previous_operative: String
+
+
+## An earlier suite can leave a campaign level loaded as the current scene; its floor and walls would
+## push this suite's player, so it is removed first.
+func before_test() -> void:
+	var leftover := get_tree().current_scene
+	if leftover != null and leftover.scene_file_path.begins_with("res://scenes/gameplay/"):
+		leftover.free()
+	for node in get_tree().root.get_children():
+		if node.scene_file_path.begins_with("res://scenes/gameplay/"):
+			node.free()
 
 
 func _open_world() -> Node:
@@ -37,7 +50,7 @@ func _wait_ready(world: Node) -> void:
 	## Waits until all nine chunks around the player exist and movement is enabled.
 	for frame in 240:
 		await get_tree().process_frame
-		if int(world.get("ResidentChunks")) == 9 and world.get_node("ExplorationPlayer").get("MovementEnabled"):
+		if int(world.get("ResidentChunks")) == 9 and probe.Read(world.get_node("ExplorationPlayer"), "MovementEnabled"):
 			return
 
 

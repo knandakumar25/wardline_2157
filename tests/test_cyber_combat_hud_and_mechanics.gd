@@ -1,6 +1,8 @@
 class_name TestCyberCombatHudAndMechanics
 extends GdUnitTestSuite
 
+var probe = preload("res://tests/support/CsProbe.cs").new()
+
 const CyberCombatHudCs = preload("res://scripts/ui/CyberCombatHud.cs")
 
 ## GdUnit4 Test Suite for Phase 3 Cyber Combat HUD, Player Damage/Shields, and Multi-Level Mechanics.
@@ -43,7 +45,7 @@ func test_cyber_shogun_damage_and_shield_mechanics() -> void:
 	assert_float(player.get("CurrentHealth")).is_equal(100.0)
 
 	# Clear invulnerability for unit testing next hit
-	player.set("_invulnerabilityTimer", 0.0)
+	probe.Write(player, "_invulnerabilityTimer", 0.0)
 
 	# Take 30 damage: shield absorbs 20 (Shield -> 0), remaining 10 hits health (Health: 100 -> 90)
 	player.call("TakeDamage", 30.0, Vector2.ZERO)

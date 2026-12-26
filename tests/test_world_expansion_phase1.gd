@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+var probe = preload("res://tests/support/CsProbe.cs").new()
+
 const ExplorationPlayerCs = preload("res://scripts/world/ExplorationPlayer.cs")
 
 # Test suite for Neo-Kyoto Living Resistance World Phase 0 & Phase 1.
@@ -9,28 +11,28 @@ func test_player_bike_mounting_and_restrictions() -> void:
 	var player: CharacterBody2D = preload("res://scripts/world/ExplorationPlayer.cs").new()
 	add_child(player)
 	
-	assert_bool(player.get("is_riding_bike")).is_false()
+	assert_bool(probe.Read(player, "IsRidingBike")).is_false()
 	
 	# Normal ground point: bike can mount
-	var toggled = player.call("ToggleBikeAt", 44000.0, 44000.0, 0)
+	var toggled = probe.Invoke(player, "ToggleBikeAt", [{"X": 44000.0, "Y": 44000.0, "Layer": 0}])
 	assert_bool(toggled).is_true()
-	assert_bool(player.get("is_riding_bike")).is_true()
+	assert_bool(probe.Read(player, "IsRidingBike")).is_true()
 	
 	# Dismounting
-	player.call("toggle_bike")
-	assert_bool(player.get("is_riding_bike")).is_false()
+	probe.Invoke(player, "ToggleBikeAt", [{"X": 0.0, "Y": 0.0, "Layer": 0}])
+	assert_bool(probe.Read(player, "IsRidingBike")).is_false()
 	
 	# In interior: cannot mount bike
-	player.set("in_interior", true)
-	var interior_toggled = player.call("ToggleBikeAt", 44000.0, 44000.0, 0)
+	probe.Write(player, "InInterior", true)
+	var interior_toggled = probe.Invoke(player, "ToggleBikeAt", [{"X": 44000.0, "Y": 44000.0, "Layer": 0}])
 	assert_bool(interior_toggled).is_false()
-	assert_bool(player.get("is_riding_bike")).is_false()
+	assert_bool(probe.Read(player, "IsRidingBike")).is_false()
 	
 	# In water: cannot mount bike (river spine at 62000, 64000)
-	player.set("in_interior", false)
-	var water_toggled = player.call("ToggleBikeAt", 62000.0, 64000.0, 0)
+	probe.Write(player, "InInterior", false)
+	var water_toggled = probe.Invoke(player, "ToggleBikeAt", [{"X": 62000.0, "Y": 64000.0, "Layer": 0}])
 	assert_bool(water_toggled).is_false()
-	assert_bool(player.get("is_riding_bike")).is_false()
+	assert_bool(probe.Read(player, "IsRidingBike")).is_false()
 	
 	player.free()
 
@@ -44,12 +46,12 @@ func test_player_topdown_combat_actions_and_mitigation() -> void:
 	# Attack execution
 	var attacked: bool = player.call("ExecuteAttack")
 	assert_bool(attacked).is_true()
-	assert_bool(player.get("IsAttacking")).is_true()
+	assert_bool(probe.Read(player, "IsAttacking")).is_true()
 	
 	# Dodge execution
 	var dodged: bool = player.call("ExecuteDodge")
 	assert_bool(dodged).is_true()
-	assert_float(player.get("dodge_cooldown")).is_greater(0.0)
+	assert_float(probe.Read(player, "DodgeCooldown")).is_greater(0.0)
 	# The dodge burst ignores damage, then ends after 0.2 seconds.
 	player.call("TakeDamage", 30.0)
 	assert_float(player.get("CurrentShield")).is_equal(50.0)

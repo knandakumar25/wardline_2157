@@ -86,6 +86,25 @@ public partial class NeoKyotoWorld : Node2D
     /// <summary>Chunks cached.</summary>
     public int CachedChunks => _stream.Cache.Count;
 
+    /// <summary>The effective screen shake with the current accessibility settings.</summary>
+    public double CalculateScreenShake(double baseIntensity) => Accessibility.CalculateScreenShake(baseIntensity);
+
+    /// <summary>The effective parry window with the current accessibility settings.</summary>
+    public double CalculateParryWindow(double baseSeconds) => Accessibility.CalculateParryWindow(baseSeconds);
+
+    /// <summary>Evaluates an operation clear for the UI and the scene tests: rank, score, credits, reputation, cosmetic.</summary>
+    public Godot.Collections.Dictionary EvaluateOperationMastery(string operationId, double clearTimeSeconds, double targetGoldTimeSeconds,
+        Godot.Collections.Array<string> activeModifierIds, bool tookDamage)
+    {
+        var result = EndgameContentCatalog.EvaluateMastery(operationId, clearTimeSeconds, targetGoldTimeSeconds,
+            System.Linq.Enumerable.ToList(activeModifierIds), tookDamage);
+        return new()
+        {
+            { "rank", (int)result.Rank }, { "final_score", result.FinalScore }, { "credits", result.CreditsAwarded },
+            { "faction_rep", result.FactionReputationAwarded }, { "unlocked_cosmetic", result.UnlockedCosmetic ?? "" },
+        };
+    }
+
     /// <summary>Changes the accessibility scale applied to the parry window.</summary>
     public void SetParryTimingScale(double scale) => Accessibility.ParryTimingWindowScale = scale;
 

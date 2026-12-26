@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+var probe = preload("res://tests/support/CsProbe.cs").new()
+
 
 func test_both_menus_have_original_layered_2d_art_behind_ui() -> void:
 	for name in ["main_menu", "character_selection"]:
@@ -13,7 +15,7 @@ func test_both_menus_have_original_layered_2d_art_behind_ui() -> void:
 		# (docs/ART_REGENERATION.md): each must be absent or a 1920x1080 texture.
 		backdrop._ready()
 		for suffix in ["base", "structure", "lights"]:
-			var path := "%s%s_%s.png" % [backdrop.LAYER_FOLDER, backdrop.LayerPrefix(), suffix]
+			var path := "%s%s_%s.png" % [probe.Read(backdrop, "LayerFolder"), probe.Invoke(backdrop, "LayerPrefix", []), suffix]
 			var texture: Texture2D = {"base": backdrop.Foundation, "structure": backdrop.Architecture,
 				"lights": backdrop.Illumination}[suffix]
 			if ResourceLoader.exists(path):

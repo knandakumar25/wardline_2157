@@ -43,7 +43,7 @@ func test_every_loadout_button_drives_matching_ability_slot() -> void:
 		for index in range(4):
 			var expected = ROSTER[operative][index + 1]
 			assert_str(buttons.get_child(index).text).contains(expected.to_upper())
-			buttons.get_child(index).emit_signal("Pressed")
+			buttons.get_child(index).emit_signal("pressed")
 			assert_str(preview.get("CurrentAction")).is_equal(expected)
 			assert_int(preview.get("CurrentAbilitySlot")).is_equal(index)
 			menu.call("PreviewStudyAction", "Idle")

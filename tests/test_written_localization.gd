@@ -1,6 +1,8 @@
 class_name TestWrittenLocalization
 extends GdUnitTestSuite
 
+var probe = preload("res://tests/support/CsProbe.cs").new()
+
 const TokyoRemembersCs = preload("res://scripts/ui/TokyoRemembers.cs")
 ## Runtime checks of selector parity, bundled script glyphs and a live English speech owner's locale change.
 
@@ -11,7 +13,7 @@ func test_settings_exposes_all_seventeen_languages() -> void:
 	var settings: Node = load("res://scripts/ui/AudioOptions.cs").new()
 	add_child(settings)
 	assert_int(settings.get("Languages").size()).is_equal(17)
-	assert_int(service.call("get_languages").size()).is_equal(17)
+	assert_int(probe.Invoke("LocaleService", "GetLanguages", []).size()).is_equal(17)
 	settings.free()
 
 
@@ -25,7 +27,7 @@ func test_live_speech_changes_subtitles_without_restarting_timeline_or_stream() 
 	overlay.call("Seek", 16.0)
 	var player: AudioStreamPlayer = overlay.get_node("Speech")
 	var stream := player.stream
-	var languages: Dictionary = service.call("get_languages")
+	var languages: Dictionary = probe.Invoke("LocaleService", "GetLanguages", [])
 	for language: String in languages.values():
 		var position := player.get_playback_position()
 		service.call("ApplyLocale", language)
@@ -36,7 +38,7 @@ func test_live_speech_changes_subtitles_without_restarting_timeline_or_stream() 
 		assert_float(player.get_playback_position()).is_greater_equal(position)
 		assert_str(overlay.get_node("UI/SubtitlePanel/Subtitle").text).is_equal(tr("TOKYO_CUE_3"))
 		assert_bool(overlay.get_node("UI/SubtitlePanel/Subtitle").is_layout_rtl()).is_equal(language in ["arabic", "hebrew"])
-		assert_str(get_node("/root/NarrativeManager").call("get_loaded_locale")).is_equal(language)
+		assert_str(get_node("/root/NarrativeManager").get("LoadedLocale")).is_equal(language)
 		assert_str(get_node("/root/NarrativeManager").call("GetLevelTitle", 12)).is_equal(tr("MISSION_12_TITLE"))
 	overlay.free()
 	service.call("ApplyLocale", previous)
@@ -70,7 +72,7 @@ func test_explicit_script_fonts_have_representative_glyphs() -> void:
 	var samples := {"arabic": "مرحبا", "hebrew": "שלום", "thai": "ภาษาไทย", "japanese": "東京記憶",
 		"korean": "기억", "mandarin": "记忆", "traditionalchinese": "記憶"}
 	for language: String in samples:
-		var font: Font = load(service.call("font_path", language))
+		var font: Font = load(probe.Invoke("LocaleService", "FontPath", [language]))
 		assert_object(font).is_not_null()
 		for character: String in samples[language]:
 			assert_bool(font.has_char(character.unicode_at(0))).is_true()
@@ -102,7 +104,7 @@ func test_roster_nested_ability_fields_refresh_without_replaying_preview() -> vo
 	assert_str(button.text).contains(tr("Tidal Torrent"))
 	# A translated movement button dispatches the retained English animation ID.
 	var walk: Button = roster.get_node("MainLayout/RightShowcasePanel/VBox/ShogunArtStudy/Actions").get_child(1)
-	walk.emit_signal("Pressed")
+	walk.emit_signal("pressed")
 	assert_str(status.text).contains(tr("PREVIEW_WALK"))
 	service.call("ApplyLocale", "german")
 	assert_str(status.text).contains(tr("PREVIEW_WALK"))

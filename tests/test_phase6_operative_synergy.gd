@@ -1,6 +1,8 @@
 class_name TestPhase6OperativeSynergy
 extends GdUnitTestSuite
 
+var probe = preload("res://tests/support/CsProbe.cs").new()
+
 ## GdUnit4 Test Suite for Phase 6: Multi-Operative Deployment & Character Synergy.
 
 const SHOGUN_PATH := "res://scenes/gameplay/cyber_shogun.tscn"
@@ -15,11 +17,11 @@ func test_shogun_default_operative_profile() -> void:
 	assert_that(shogun).is_not_null()
 	shogun.call("_ready")
 
-	var prof: RefCounted = shogun.get("ActiveProfile")
+	var prof: Dictionary = probe.Read(shogun, "ActiveProfile")
 	assert_that(prof).is_not_null()
 	assert_str(prof.get("DisplayName")).is_equal("Cyber Shogun")
-	assert_str(prof.get("civilian_name")).is_equal("Kaito Kurogane")
-	assert_str(prof.get("class_tag")).is_equal("VANGUARD // STRIKER")
+	assert_str(prof.get("CivilianName")).is_equal("Kaito Kurogane")
+	assert_str(prof.get("ClassTag")).is_equal("VANGUARD // STRIKER")
 	assert_float(shogun.get("MaxHealth")).is_equal_approx(100.0, 0.01)
 	assert_float(shogun.get("MaxShield")).is_equal_approx(50.0, 0.01)
 	assert_float(shogun.get("DashCooldown")).is_equal_approx(1.0, 0.01)
@@ -34,17 +36,17 @@ func test_switching_to_surya_prime_solar_tank() -> void:
 
 	shogun.call("ApplyOperativeProfile", "Surya Prime")
 
-	var prof: RefCounted = shogun.get("ActiveProfile")
+	var prof: Dictionary = probe.Read(shogun, "ActiveProfile")
 	assert_that(prof).is_not_null()
 	assert_str(prof.get("DisplayName")).is_equal("Surya Prime")
-	assert_str(prof.get("civilian_name")).is_equal("Arjun Varma")
-	assert_str(prof.get("primary_ability_name")).is_equal("Solar Shield Bash")
+	assert_str(prof.get("CivilianName")).is_equal("Arjun Varma")
+	assert_str(prof.get("PrimaryAbilityName")).is_equal("Solar Shield Bash")
 	assert_float(shogun.get("MaxHealth")).is_equal_approx(140.0, 0.01)
 	assert_float(shogun.get("CurrentHealth")).is_equal_approx(140.0, 0.01)
 	assert_float(shogun.get("MaxShield")).is_equal_approx(80.0, 0.01)
 	assert_float(shogun.get("CurrentShield")).is_equal_approx(80.0, 0.01)
 	assert_float(shogun.get("DashCooldown")).is_equal_approx(1.4, 0.01)
-	assert_float(prof.get("damage_reduction")).is_equal_approx(0.15, 0.01)
+	assert_float(prof.get("DamageReduction")).is_equal_approx(0.15, 0.01)
 
 	shogun.free()
 
@@ -56,14 +58,14 @@ func test_switching_to_mirage_blade_phantom_assassin() -> void:
 
 	shogun.call("ApplyOperativeProfile", "Mirage Blade")
 
-	var prof: RefCounted = shogun.get("ActiveProfile")
+	var prof: Dictionary = probe.Read(shogun, "ActiveProfile")
 	assert_that(prof).is_not_null()
 	assert_str(prof.get("DisplayName")).is_equal("Mirage Blade")
-	assert_str(prof.get("civilian_name")).is_equal("Zayd Al-Mansoor")
+	assert_str(prof.get("CivilianName")).is_equal("Zayd Al-Mansoor")
 	assert_float(shogun.get("MaxHealth")).is_equal_approx(80.0, 0.01)
 	assert_float(shogun.get("MaxShield")).is_equal_approx(40.0, 0.01)
 	assert_float(shogun.get("DashCooldown")).is_equal_approx(0.6, 0.01)
-	assert_float(prof.get("dash_speed")).is_equal_approx(1000.0, 0.01)
+	assert_float(prof.get("DashSpeed")).is_equal_approx(1000.0, 0.01)
 
 	shogun.free()
 

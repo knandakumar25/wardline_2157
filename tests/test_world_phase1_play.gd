@@ -1,10 +1,23 @@
 class_name TestWorldPhase1Play
 extends GdUnitTestSuite
+
+var probe = preload("res://tests/support/CsProbe.cs").new()
 ## Plays the open-world quest slice through the real scene and input handler, in unsaved preview mode.
 
 var _previous_session: int
 var _previous_progress: int
 var _previous_operative: String
+
+
+## An earlier suite can leave a campaign level loaded as the current scene; its floor and walls would
+## push this suite's player, so it is removed first.
+func before_test() -> void:
+	var leftover := get_tree().current_scene
+	if leftover != null and leftover.scene_file_path.begins_with("res://scenes/gameplay/"):
+		leftover.free()
+	for node in get_tree().root.get_children():
+		if node.scene_file_path.begins_with("res://scenes/gameplay/"):
+			node.free()
 
 
 func _open_world(progress: int = 12) -> Node:
@@ -37,7 +50,7 @@ func _wait_ready(world: Node) -> void:
 	## Waits until all nine chunks around the player exist and movement is enabled.
 	for frame in 240:
 		await get_tree().process_frame
-		if int(world.get("ResidentChunks")) == 9 and world.get_node("ExplorationPlayer").get("MovementEnabled"):
+		if int(world.get("ResidentChunks")) == 9 and probe.Read(world.get_node("ExplorationPlayer"), "MovementEnabled"):
 			return
 
 
@@ -97,8 +110,8 @@ func _fight_wave(world: Node) -> void:
 			return
 		var state: Dictionary = world.call("InspectionState")
 		live.sort_custom(func(a, b):
-			return Vector2(a.get("XMetres") - state["x"], a.get("y_metres") - state["y"]).length_squared() < Vector2(b.get("XMetres") - state["x"], b.get("y_metres") - state["y"]).length_squared())
-		await _face(world, live[0].get("XMetres"), live[0].get("y_metres"))
+			return Vector2(probe.Read(a, "XMetres") - state["x"], probe.Read(a, "YMetres") - state["y"]).length_squared() < Vector2(probe.Read(b, "XMetres") - state["x"], probe.Read(b, "YMetres") - state["y"]).length_squared())
+		await _face(world, probe.Read(live[0], "XMetres"), probe.Read(live[0], "YMetres"))
 		await _press(world, "world_attack")
 		await get_tree().physics_frame
 

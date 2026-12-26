@@ -19,7 +19,7 @@ const OVERLAYS := [
 
 ## Builds one overlay by file name and adds it to the test tree.
 func _make(file: String) -> Node:
-	var script := load("res://scripts/ui/%s.gd" % file) as GDScript
+	var script := load("res://scripts/ui/%s.cs" % file.to_pascal_case().replace("ActIi", "ActII")) as Script
 	assert_object(script).is_not_null()
 	var overlay := script.new() as Node
 	add_child(overlay)
@@ -31,7 +31,7 @@ func test_seek_sets_timeline_without_finishing() -> void:
 	for file in OVERLAYS:
 		var overlay := _make(file)
 		overlay.set_process(false)
-		overlay.call("seek", 2.0)
+		overlay.call("Seek", 2.0)
 		assert_float(float(overlay.get("Elapsed"))).override_failure_message(file).is_equal_approx(2.0, 0.001)
 		assert_bool(bool(overlay.get("HasFinished"))).override_failure_message(file).is_false()
 		overlay.free()
@@ -44,9 +44,9 @@ func test_finish_emits_once() -> void:
 		var overlay := _make(file)
 		overlay.set_process(false)
 		var count := [0]
-		overlay.connect("finished", func() -> void: count[0] += 1)
-		overlay.call("finish")
-		overlay.call("finish")
+		overlay.connect("Finished", func() -> void: count[0] += 1)
+		overlay.call("Finish")
+		overlay.call("Finish")
 		assert_bool(bool(overlay.get("HasFinished"))).override_failure_message(file).is_true()
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -59,9 +59,9 @@ func test_finish_emits_once() -> void:
 func test_seek_backwards_and_clamp() -> void:
 	var overlay := _make("concrete_wildfire_intro")
 	overlay.set_process(false)
-	overlay.call("seek", 30.0)
-	overlay.call("seek", 5.0)
+	overlay.call("Seek", 30.0)
+	overlay.call("Seek", 5.0)
 	assert_float(float(overlay.get("Elapsed"))).is_equal_approx(5.0, 0.001)
-	overlay.call("seek", -3.0)
+	overlay.call("Seek", -3.0)
 	assert_float(float(overlay.get("Elapsed"))).is_equal_approx(0.0, 0.001)
 	overlay.free()

@@ -1,6 +1,8 @@
 class_name TestLevel12DCyberShogun
 extends GdUnitTestSuite
 
+var probe = preload("res://tests/support/CsProbe.cs").new()
+
 const CyberShogunCs = preload("res://scripts/actors/CyberShogun.cs")
 
 ## Integration coverage for the side-scrolling Level 1 platformer and the unchanged later campaign scenes.
@@ -56,7 +58,7 @@ func test_all_six_operatives_keep_their_profiles() -> void:
 	var player := mission.get_node("Actors/CyberShogun")
 	for operative in ["Cyber Shogun", "Oceanus", "Surya Prime", "Mirage Blade", "Apex Titan", "Aura Phoenicia"]:
 		player.call("ApplyOperativeProfile", operative)
-		assert_str(player.get("ActiveProfile").get("DisplayName")).is_equal(operative)
+		assert_str(probe.Read(player, "ActiveProfile").get("DisplayName")).is_equal(operative)
 	mission.free()
 
 ## The beacon is shielded: damage is ignored until parried sentry fire overloads it; then the gate and Blade unlock.

@@ -2,6 +2,10 @@
 ## cleanup. Headless; movement and the volley against a live player are not covered.
 extends GdUnitTestSuite
 
+const NexusPulseBoltCs = preload("res://scripts/actors/NexusPulseBolt2D.cs")
+
+var probe = preload("res://tests/support/CsProbe.cs").new()
+
 const AeroCenturionBoss2DCs = preload("res://scripts/actors/AeroCenturionBoss2D.cs")
 const BastionPraetorBoss2DCs = preload("res://scripts/actors/BastionPraetorBoss2D.cs")
 const IgnisColossusBoss2DCs = preload("res://scripts/actors/IgnisColossusBoss2D.cs")
@@ -34,7 +38,7 @@ func test_phase_boundaries() -> void:
 func test_defenders_block_phase() -> void:
 	var b := _boss()
 	var open := [false]
-	b.PhaseAcceptance = func(_phase: int) -> bool: return open[0]
+	probe.Write(b, "PhaseAcceptance", open)
 	b.TakeDamage(10000.0)
 	assert_bool(b.PhaseBlocked).is_true()
 	assert_int(b.CurrentPhase).is_equal(1)
@@ -80,14 +84,14 @@ func test_glide_bosses() -> void:
 	assert_float(nexus.CurrentHealth).is_equal_approx(nexus.MaxHealth * 0.66, 0.01)
 	assert_float(praetor.CurrentHealth).is_equal_approx(praetor.MaxHealth * 0.70, 0.01)
 	# The Praetor's shield turns on at phase 2; the Void Commander's blades thicken at phase 3.
-	assert_bool(praetor._spinner.visible).is_true()
+	assert_bool(praetor.find_child("EnergyShield", true, false).visible).is_true()
 	void_boss.TakeDamage(100000.0)
 	void_boss.TakeDamage(100000.0)
-	assert_float(void_boss._bladeRight.width).is_equal(6.5)
-	var shot := NexusPulseBolt2D.new()
+	assert_float(probe.Read(void_boss, "_bladeRight").width).is_equal(6.5)
+	var shot := NexusPulseBoltCs.new()
 	shot.OwningBoss = nexus
 	add_child(shot)
 	for i in 4:
 		nexus.TakeDamage(100000.0)
 	assert_bool(nexus.IsDying).is_true()
-	assert_bool(shot._cancelled).is_true()
+	assert_bool(probe.Read(shot, "_cancelled")).is_true()

@@ -1,14 +1,16 @@
 extends GdUnitTestSuite
 
+var catalog = preload("res://tests/support/LevelCatalogBridge.cs").new()
+
 const MENU = preload("res://scenes/main_menu/level_selection.tscn")
 
 
 func test_campaign_maps_to_five_2d_missions() -> void:
 	var menu = MENU.instantiate()
-	assert_int(menu.catalog.Count()).is_equal(12)
+	assert_int(catalog.Count()).is_equal(12)
 	for index in range(1, 13):
 		var path = "res://scenes/gameplay/level%d.tscn" % index
-		assert_str(menu.catalog.ScenePath(index)).is_equal(path)
+		assert_str(catalog.ScenePath(index)).is_equal(path)
 		var mission = load(path).instantiate()
 		add_child(mission)
 		await get_tree().process_frame
@@ -53,11 +55,11 @@ func test_prepare_mission_sets_squad_for_that_level() -> void:
 	var menu = MENU.instantiate()
 	var previous_unlocked = Global.UnlockedLevels
 	var previous_character = Global.SelectedCharacter
-	menu.catalog.PrepareMission(1)
+	catalog.PrepareMission(1)
 	assert_str(Global.SelectedCharacter).is_equal("Cyber Shogun")
-	menu.catalog.PrepareMission(3)
+	catalog.PrepareMission(3)
 	assert_int(Global.UnlockedLevels).is_greater_equal(3)
-	menu.catalog.PrepareMission(7)
+	catalog.PrepareMission(7)
 	assert_int(Global.UnlockedLevels).is_greater_equal(7)
 	Global.UnlockedLevels = previous_unlocked
 	Global.SelectedCharacter = previous_character

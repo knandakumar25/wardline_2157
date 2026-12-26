@@ -48,9 +48,9 @@ func _surfaces(mission: Node) -> Array:
 		if node.name == "WorldCeiling":
 			continue
 		# Mission dressing shares the world transform but has no collision surface or platform dimensions.
-		if node.get("size") == null:
+		if node.get("Size") == null:
 			continue
-		var size: Vector2 = node.get("size")
+		var size: Vector2 = node.get("Size")
 		if node.get("Surface") != null:
 			var surface: int = node.get("Surface")
 			# Gates are doors, not floors. Wall tops ARE standable (the gorge's east wall is the rooftop entry);
@@ -140,7 +140,7 @@ func test_gate_walls_reach_the_floor_and_the_ceiling() -> void:
 		for node in mission.get_node("PalaceGeometry").get_children():
 			if node.get("Surface") == null or node.get("Surface") != GATE:
 				continue
-			var size: Vector2 = node.get("size")
+			var size: Vector2 = node.get("Size")
 			var bottom: float = node.position.y + size.y
 			var gate_x: float = node.position.x + size.x * 0.5
 			var meets_floor := false
@@ -218,7 +218,7 @@ func test_level4_arena_requires_objectives_and_crossing_requires_release() -> vo
 	mission.call("_physics_process", 0.016)
 	assert_that(mission.get("Boss")).is_null()
 	assert_bool(mission.get_node("PalaceGeometry/BorderWall").get("IsOpen")).is_false()
-	assert_bool(mission.call("BossDefeated")).is_false()
+	assert_bool(mission.get("BossDefeated")).is_false()
 	mission.free()
 
 func test_each_level_names_the_next_scene_or_ends_the_act() -> void:

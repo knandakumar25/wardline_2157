@@ -1,5 +1,7 @@
 class_name TestAllCities
 extends GdUnitTestSuite
+
+var probe = preload("res://tests/support/CsProbe.cs").new()
 ## Flies to every city in unsaved preview mode and builds every side-scrolling operation.
 
 const CITIES := ["kyoto", "mumbai", "honolulu", "dubai", "luanda", "beirut"]
@@ -16,7 +18,7 @@ func _wait_ready(world: Node) -> void:
 	## Waits until all nine chunks around the player exist and movement is enabled.
 	for frame in 240:
 		await get_tree().process_frame
-		if int(world.get("ResidentChunks")) == 9 and world.get_node("ExplorationPlayer").get("MovementEnabled"):
+		if int(world.get("ResidentChunks")) == 9 and probe.Read(world.get_node("ExplorationPlayer"), "MovementEnabled"):
 			return
 
 
@@ -36,7 +38,7 @@ func test_every_city_loads_and_streams() -> void:
 		var state: Dictionary = world.call("InspectionState")
 		assert_str(state["city"]).is_equal(city)
 		assert_int(int(state["resident"])).is_equal(9)
-		assert_bool(world.get_node("ExplorationPlayer").get("MovementEnabled")).is_true()
+		assert_bool(probe.Read(world.get_node("ExplorationPlayer"), "MovementEnabled")).is_true()
 	world.free()
 	await get_tree().process_frame
 	sessions.set("CurrentSessionId", previous_session)
@@ -58,7 +60,7 @@ func test_destroying_each_beacon_opens_the_way_to_the_results_panel() -> void:
 		var exit_gate: Node2D = mission.find_child("ExtractionGate", true, false)
 		var player: Node2D = null
 		for body in mission.find_children("*", "CharacterBody2D", true, false):
-			if body.get("ActiveProfile") != null:
+			if body.has_method("ApplyOperativeProfile"):
 				player = body
 		player.global_position = exit_gate.global_position + Vector2(-30, -60)
 		for frame in 12:

@@ -11,8 +11,8 @@ func _mission(level: int) -> Node:
 	key.pressed = true
 	get_node("/root/InputPromptService").call("ObserveInput", key)
 	var m := scene_runner("res://scenes/gameplay/level%d.tscn" % level).scene()
-	if level == 2: m.get_node("ConcreteWildfireIntro").call("finish")
-	if level == 3: m.get_node("NeonRustIntro").call("finish")
+	if level == 2: m.get_node("ConcreteWildfireIntro").call("Finish")
+	if level == 3: m.get_node("NeonRustIntro").call("Finish")
 	return m
 
 func _defeat(m: Node, id: String) -> void:
@@ -30,7 +30,7 @@ func test_lantern_instruction_survives_lesson_use_and_requires_deflection() -> v
 	var hint := m.get_node("MissionHUD/HUDRoot/LanternInstruction") as RichTextLabel
 	p.position = Vector2(2100, 450)
 	m.get_node("Actors/ParryLesson").call("Trigger")
-	assert_str(m.call("_promptText")).contains("press Q")
+	assert_str(m.get("PromptText")).contains("press Q")
 	p.call("TriggerSignatureAbility")
 	m.call("_process", 0.1)
 	assert_bool(hint.visible).is_true()
@@ -181,12 +181,12 @@ func test_retirement_releases_budget_and_reactivation_cannot_farm_rewards() -> v
 		p.position = Vector2(800, 554)
 		e.call("Activate")
 		e.get_child(0).call("TakeDamage", 1000.0)
-		var score: int = m.get_node("GameManager").get("points")
+		var score: int = m.get_node("GameManager").get("Points")
 		p.position.x = 8000
 		e.call("_physics_process", 0.016)
 		assert_bool(e.get("Active")).is_false()
-		assert_bool(e.call("completed")).is_false()
-		assert_int(m.get_node("GameManager").get("points")).is_equal(score)
+		assert_bool(e.get("Completed")).is_false()
+		assert_int(m.get_node("GameManager").get("Points")).is_equal(score)
 		assert_bool(m.call("CanActivateEncounter", 4)).is_true()
 		var next := m.get_node("Actors/Encounter_residential-entry" if level == 2 else "Actors/Encounter_s2-1")
 		next.call("Activate")
@@ -198,7 +198,7 @@ func test_retirement_releases_budget_and_reactivation_cannot_farm_rewards() -> v
 		assert_bool(e.get("Active")).is_true()
 		var living := e.get_children().filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
 		living[0].call("TakeDamage", 1000.0)
-		assert_int(m.get_node("GameManager").get("points")).is_equal(score)
+		assert_int(m.get_node("GameManager").get("Points")).is_equal(score)
 		m.free()
 
 func test_neon_optional_seals_absent_and_all_checkpoints_use_objective_milestones() -> void:

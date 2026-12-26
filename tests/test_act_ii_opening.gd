@@ -18,7 +18,7 @@ func _preview(speech: String = "") -> Node:
 func _snapshot() -> Array:
 	## Observe the same campaign, session and operative state without writing to it.
 	var bridge = load("res://tests/support/LevelCatalogBridge.cs").new()
-	var state := [bridge.count(), bridge.UnlockedCount(), bridge.ActiveOperative(),
+	var state := [bridge.Count(), bridge.UnlockedCount(), bridge.ActiveOperative(),
 		get_node("/root/Global").get("UnlockedLevels"), get_node("/root/Global").get("SelectedCharacter"),
 		get_node("/root/SessionManager").get("CurrentSessionId")]
 	bridge = null
@@ -33,7 +33,7 @@ func test_timeline_all_cues_and_preview_leave_progress_unchanged() -> void:
 	for index in range(cues.size()):
 		var cue: Dictionary = cues[index]
 		preview.call("Seek", cue.start + 0.1)
-		assert_str(preview.get_node("UI/SubtitlePanel/Subtitle").text).is_equal(cue._speaker + ": " + cue.text)
+		assert_str(preview.get_node("UI/SubtitlePanel/Subtitle").text).is_equal(cue.speaker + ": " + cue.text)
 	for seconds in [0.0, 7.9, 114.0, 119.9]:
 		preview.call("Seek", seconds)
 		assert_bool(preview.get_node("UI/SubtitlePanel").visible).is_false()

@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+var probe = preload("res://tests/support/CsProbe.cs").new()
+
 const ExplorationPlayerCs = preload("res://scripts/world/ExplorationPlayer.cs")
 
 # Test suite for Neo-Kyoto Living Resistance World Phase 3: Natural & Coastal Expansion.
@@ -47,13 +49,13 @@ func test_reservoir_boat_traversal() -> void:
 	
 	# Cloudstep Reservoir center (Region 1 water geometry)
 	# Coordinates: X ~ 48000, Y ~ 16000
-	var reservoir_mounted = player.call("ToggleBoatAt", 48000.0, 16000.0, 0)
+	var reservoir_mounted = probe.Invoke(player, "ToggleBoatAt", [{"X": 48000.0, "Y": 16000.0, "Layer": 0}])
 	assert_bool(reservoir_mounted).is_true()
-	assert_bool(player.get("is_riding_boat")).is_true()
+	assert_bool(probe.Read(player, "IsRidingBoat")).is_true()
 	
 	# Dismount boat
-	var dismounted = player.call("toggle_boat")
+	var dismounted = probe.Invoke(player, "ToggleBoatAt", [{"X": 0.0, "Y": 0.0, "Layer": 0}])
 	assert_bool(dismounted).is_true()
-	assert_bool(player.get("is_riding_boat")).is_false()
+	assert_bool(probe.Read(player, "IsRidingBoat")).is_false()
 	
 	player.free()

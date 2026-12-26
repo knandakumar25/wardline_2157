@@ -15,7 +15,7 @@ func _combat_pair(boss_name: String) -> Dictionary:
 	player.call("ApplyOperativeProfile", "Cyber Shogun")
 	player.call("ResetAtCheckpoint", Vector2(100, 100))
 	player.set_physics_process(false)
-	var boss: Node2D = load("res://scripts/actors/%s.gd" % ("%sBoss2D" % boss_name).to_snake_case()).new()
+	var boss: Node2D = load("res://scripts/actors/%sBoss2D.cs" % boss_name).new()
 	boss.set("Target", player)
 	boss.position = Vector2(170, 100)
 	holder.add_child(boss)
@@ -29,10 +29,10 @@ func test_actual_melee_contacts_every_later_boss_hurtbox() -> void:
 	## No direct boss damage or milestone injection is used as evidence for contact.
 	for name in BOSSES:
 		var pair := await _combat_pair(name)
-		var before: float = pair._boss.get("CurrentHealth")
-		assert_int(pair._boss.collision_layer).is_equal(2)
-		pair.Player.call("PerformPrimaryAttack")
-		assert_float(pair._boss.get("CurrentHealth")).is_less(before)
+		var before: float = pair.boss.get("CurrentHealth")
+		assert_int(pair.boss.collision_layer).is_equal(2)
+		pair.player.call("PerformPrimaryAttack")
+		assert_float(pair.boss.get("CurrentHealth")).is_less(before)
 		pair.holder.free()
 		await get_tree().process_frame
 
@@ -41,24 +41,24 @@ func test_actual_parry_preserves_projectile_and_returns_to_owning_boss() -> void
 	## A real hostile ray reaches Kaito during his parry window, then the same projectile reaches its boss.
 	for index in BOSSES.size():
 		var pair := await _combat_pair(BOSSES[index])
-		pair._boss.position = Vector2(390, 100)
-		var before: float = pair._boss.get("CurrentHealth")
-		var player_before: float = pair.Player.get("CurrentHealth") + pair.Player.get("CurrentShield")
+		pair.boss.position = Vector2(390, 100)
+		var before: float = pair.boss.get("CurrentHealth")
+		var player_before: float = pair.player.get("CurrentHealth") + pair.player.get("CurrentShield")
 		var reflected := []
-		pair.Player.connect("ParryDeflected", func(source): reflected.append(source.get("Reflected")))
-		var projectile: Node2D = load("res://scripts/actors/%s.gd" % SHOTS[index].trim_suffix("2D").to_snake_case()).new()
-		projectile.set("OwningBoss", pair._boss)
+		pair.player.connect("ParryDeflected", func(source): reflected.append(source.get("Reflected")))
+		var projectile: Node2D = load("res://scripts/actors/%s.cs" % SHOTS[index]).new()
+		projectile.set("OwningBoss", pair.boss)
 		projectile.set("Direction", Vector2.LEFT)
 		projectile.position = Vector2(160, 100)
 		pair.holder.add_child(projectile)
-		pair.Player.call("TriggerSignatureAbility")
+		pair.player.call("TriggerSignatureAbility")
 		for frame in 100:
 			await get_tree().physics_frame
-			if pair._boss.get("CurrentHealth") < before:
+			if pair.boss.get("CurrentHealth") < before:
 				break
 		assert_array(reflected).is_equal([true])
-		assert_float(pair._boss.get("CurrentHealth")).is_less(before)
-		assert_float(pair.Player.get("CurrentHealth") + pair.Player.get("CurrentShield")).is_equal(player_before)
+		assert_float(pair.boss.get("CurrentHealth")).is_less(before)
+		assert_float(pair.player.get("CurrentHealth") + pair.player.get("CurrentShield")).is_equal(player_before)
 		pair.holder.free()
 		await get_tree().process_frame
 
@@ -199,7 +199,7 @@ func _clear_support(mission: Node, id: String) -> void:
 			defender.call("TakeDamage", 10000.0)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	assert_bool(encounter.call("completed")).is_true()
+	assert_bool(encounter.get("Completed")).is_true()
 
 
 func test_phase_hold_sequential_support_checkpoint_retry_and_premature_terminal() -> void:

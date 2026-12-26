@@ -1,6 +1,8 @@
 class_name TestOperativeSwap
 extends GdUnitTestSuite
 
+var probe = preload("res://tests/support/CsProbe.cs").new()
+
 const CyberShogunCs = preload("res://scripts/actors/CyberShogun.cs")
 
 ## Squad swapping on the Level 1 platformer: locked operatives are refused, unlocked ones swap in place while
@@ -21,7 +23,7 @@ func test_locked_operatives_cannot_be_fielded() -> void:
 	assert_int(catalog.UnlockedCount()).is_equal(1)
 	assert_bool(player.call("SwapOperative", "Oceanus")).is_false()
 	assert_bool(player.call("CycleOperative", 1)).is_false()
-	assert_str(player.get("ActiveProfile").get("DisplayName")).is_equal("Cyber Shogun")
+	assert_str(probe.Read(player, "ActiveProfile").get("DisplayName")).is_equal("Cyber Shogun")
 	mission.free()
 
 ## Swapping to a freshly unlocked operative changes the profile and keeps the health ratio instead of healing.
@@ -32,7 +34,7 @@ func test_swap_keeps_health_ratio_and_applies_new_profile() -> void:
 	player.call("TakeDamage", 80.0, Vector2.ZERO)  # 50 shield + 30 health lost from 100/50 -> 70 hp, 0 shield
 	var ratio: float = player.get("CurrentHealth") / player.get("MaxHealth")
 	assert_bool(player.call("SwapOperative", "Oceanus")).is_true()
-	assert_str(player.get("ActiveProfile").get("DisplayName")).is_equal("Oceanus")
+	assert_str(probe.Read(player, "ActiveProfile").get("DisplayName")).is_equal("Oceanus")
 	assert_float(player.get("CurrentHealth") / player.get("MaxHealth")).is_equal_approx(ratio, 0.02)
 	assert_str(Global.SelectedCharacter).is_equal("Oceanus")
 	mission.free()
@@ -56,7 +58,7 @@ func test_cycle_and_squad_strip() -> void:
 	catalog.UnlockOperative("Oceanus")
 	catalog.UnlockOperative("Apex Titan")
 	assert_bool(player.call("CycleOperative", 1)).is_true()
-	assert_str(player.get("ActiveProfile").get("DisplayName")).is_equal("Oceanus")
+	assert_str(probe.Read(player, "ActiveProfile").get("DisplayName")).is_equal("Oceanus")
 	var strip := mission.find_child("SquadStrip", true, false)
 	assert_that(strip).is_not_null()
 	assert_int(strip.get_child_count()).is_equal(6)

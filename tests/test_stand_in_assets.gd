@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+var probe = preload("res://tests/support/CsProbe.cs").new()
+
 const PalaceSentryCs = preload("res://scripts/actors/PalaceSentry.cs")
 const StandInAssetsCs = preload("res://scripts/gameplay/StandInAssets.cs")
 const ExplorationPlayerCs = preload("res://scripts/world/ExplorationPlayer.cs")
@@ -68,11 +70,11 @@ func test_bike_uses_art_and_faces_travel_direction() -> void:
 		# Without the Kenney art the bike is the code-drawn frame.
 		assert_object(bike.texture).is_null()
 		assert_object(bike.get_node_or_null("BikeFrame")).is_not_null()
-	assert_bool(player.call("ToggleBikeAt", 44000.0, 44000.0, 0)).is_true()
+	assert_bool(probe.Invoke(player, "ToggleBikeAt", [{"X": 44000.0, "Y": 44000.0, "Layer": 0}])).is_true()
 	# Only the top-down art turns with Facing; the code-drawn side-view frame never rotates.
 	assert_float(bike.rotation).is_equal_approx(PI if ResourceLoader.exists(BIKE) else 0.0, 0.001)
 	assert_bool(bike.visible).is_true()
-	player.call("ToggleBikeAt", 44000.0, 44000.0, 0)
+	probe.Invoke(player, "ToggleBikeAt", [{"X": 44000.0, "Y": 44000.0, "Layer": 0}])
 	assert_bool(bike.visible).is_false()
 
 

@@ -112,7 +112,7 @@ func test_campaign_bosses_use_spritecook_bodies_without_legacy_chassis() -> void
 		"VoidCommanderBoss2D": "judgment_day",
 	}
 	for actor in families:
-		var boss: Node2D = load("res://scripts/actors/" + actor.to_snake_case() + ".gd").new()
+		var boss: Node2D = load("res://scripts/actors/" + actor + ".cs").new()
 		add_child(boss)
 		boss.set_physics_process(false)
 		var visual: Node2D = boss.get_node_or_null("VisualRoot")

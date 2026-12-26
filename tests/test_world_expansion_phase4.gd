@@ -67,7 +67,7 @@ func test_operation_mastery_evaluator() -> void:
 	await get_tree().process_frame
 	
 	var modifiers: Array = ["op_mod_ironman", "op_mod_glass_vanguard"]
-	var result = world.call("evaluate_operation_mastery", "side_op_harbor_slipway", 95.0, 120.0, modifiers, false)
+	var result = world.call("EvaluateOperationMastery", "side_op_harbor_slipway", 95.0, 120.0, modifiers, false)
 	assert_object(result).is_not_null()
 	
 	# Rank 4 corresponds to Platinum in OperationMasteryRank enum (None=0, Bronze=1, Silver=2, Gold=3, Platinum=4)

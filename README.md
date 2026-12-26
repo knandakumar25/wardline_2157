@@ -1,6 +1,6 @@
 # Wardline 2157
 
-A 2D cyber-action platformer with a twelve-mission campaign and a top-down open world, built in Godot 4.8 (C# and GDScript).
+A 2D cyber-action platformer with a twelve-mission campaign and a top-down open world, built in Godot 4.8 (C#).
 
 The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumentals, including a dedicated gameplay loop for each campaign mission. Continue after the final results to view the skippable campaign credits. The soundtrack record lists the cue assignments, local listening playlists, and 14 passing focused old-engine checks.
 
@@ -12,24 +12,25 @@ The game starts in the operating system's language if it is one of its 17, and i
 
 | Folder | What it holds |
 |---|---|
-| `scripts/` | C# and GDScript: actors, gameplay, managers, menus, UI, the open world and its cities. |
+| `scripts/` | C#: actors, gameplay, managers, menus, UI, the open world and its cities. |
 | `scenes/` | Menus, the twelve missions and operation levels, cutscenes, UI and world scenes. |
 | `assets/` | Art, audio, fonts, translations and the Wardline score. |
 | `addons/` | Godot plugins (`godot_ai` 4.6.4, `gdUnit4`, `phantom_camera` and others). |
-| `tests/` | GdUnit4 tests (`test_*.gd`, `ported/`). |
+| `tests/` | C# tests (`rules/`, `scenes/`) and the GdUnit4 suites not yet translated (`test_*.gd`). |
 | `tools/` | Art, audio, cutscene and screenshot scripts. |
 | `docs/` | Open items, draw order, art list, translation sources and `PORT_BACK_TO_GODOT.md`. |
 | `reference/screenshots/` | Pictures of how each screen should look. Local only, not in Git: keep a backup. |
 
 The last tree of the earlier engine port is commit `d7a613ca` in the Git history.
 
-### C# to GDScript conversion (done 2026-12-20)
+### Language
 
-The game scripts are GDScript. The C# was deleted (last C# tree: any commit before the conversion; recover a file with `git show <commit>:<path>`). Epic Online Services (achievements, stats, optional sign-in and cloud saves) runs through the GDScript EOSG plugin; see `docs/EOS_PLAN.md`. What happened to the NUnit tests: `docs/NUNIT_PORT_STATUS.md`. Progress record: `docs/CONVERSION_TRACKER.md`.
+The game scripts are C# (ported back from GDScript; the GDScript was deleted on 2026-12-25). Epic Online Services (achievements, stats, optional sign-in and cloud saves) runs on Epic's EOS C# SDK; see `docs/EOS_PLAN.md`.
 
 ## Run
 
-- Needs Godot 4.8 (mono build). Open the folder in Godot and run the project (main scene is the main menu). No .NET SDK is needed: the project has no C#.
+- Needs the Godot 4.8 .NET (mono) build and a .NET SDK.
+- Download Epic's EOS C# SDK 1.20.1.3, run `python -I tools/setup_eos_sdk.py <zip>`, then `dotnet build "Wardline 2157.sln"`. Open the folder in Godot and run the project (main scene is the main menu).
 - Use the D-pad or arrow keys to move through the main menu.
 
 ## Saves
@@ -45,8 +46,7 @@ Email sign-in (test, 2026-12-24): a third button for the game's own accounts, ke
 
 ## Test
 
-- Game rules and scenes: GdUnit4 suites in `tests/` and `tests/ported/` (command in `docs/agents/tech.md`).
-- Scene and GDScript tests: `& $G --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/<file>.gd --ignoreHeadlessMode` (`$G` is the Godot console executable). `run_tests.ps1` runs everything.
+- GDScript suites: `& $G --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/<file>.gd --ignoreHeadlessMode` (`$G` is the Godot console executable). `run_tests.ps1` runs the C# tests and the GDScript suites.
 - C# tests (`tests/rules/`, `tests/scenes/`): set `GODOT_BIN` to the .NET console executable, then `dotnet test "Wardline 2157.csproj" --settings .runsettings`. Release builds leave them out.
 - The test runner lives in `addons/gdUnit4/bin/`; `.gitignore` makes an exception for it so clones include it.
 
@@ -58,9 +58,9 @@ After Mission 1, the mission select screen has a **Side missions** button. It li
 
 Opt-in and only on the owner's instruction. Windows is the only export target (the Linux, Android, macOS and iOS targets were removed on 2026-12-18): run `export.ps1 -Target windows` (Godot preset "Windows Desktop").
 
-Each preset's `exclude_filter` leaves `reference/`, `tests/`, `tools/`, `reports/`, `docs/`, `graphify-out/`, `android/`, `spritecook-assets.json` and the development add-ons out of the build. `gohud`, `phantom_camera` and the EOS plugin are used by the game and stay in. A new development folder or add-on must be added to the filter. This has not yet been checked with a real export.
+Each preset's `exclude_filter` leaves `reference/`, `tests/`, `tools/`, `reports/`, `docs/`, `graphify-out/`, `android/`, `spritecook-assets.json` and the development add-ons out of the build. `gohud` and `phantom_camera` are used by the game and stay in. A new development folder or add-on must be added to the filter. This has not yet been checked with a real export.
 
-`THIRD_PARTY_NOTICES.txt` holds the licence notices for Godot, the EOS plugin and SDK, gohud, Phantom Camera and the fonts. `export.ps1` copies it beside the executable; upload it with the game. After upgrading Godot, a shipped add-on or a font, regenerate it: `& $G --headless --path . -s res://tools/licences/make_notices.gd`.
+`THIRD_PARTY_NOTICES.txt` holds the licence notices for Godot, the EOS SDK, gohud, Phantom Camera and the fonts. `export.ps1` copies it beside the executable; upload it with the game. After upgrading Godot, a shipped add-on or a font, regenerate it: `& $G --headless --path . -s res://tools/licences/make_notices.gd`.
 
 ## Website
 
@@ -75,12 +75,3 @@ The game has not been signed off. See [docs/OPEN_ITEMS.md](docs/OPEN_ITEMS.md).
 The open world also has Rio de Janeiro, Reykjavik, Sydney and the Xelthara Mothership, reached from the Skyport once Mission 12 is cleared. They are untested by hand. See [docs/OPEN_WORLD_EXPANSION.md](docs/OPEN_WORLD_EXPANSION.md).
 
 Achievement icons for the Epic portal: `store/eos_achievements/` (`python tools/art/make_eos_icons.py`).
-
-## C# port (branch `csharp-port`, in progress)
-
-The game is moving from GDScript to C#. It still runs on GDScript until the port is finished. The scenes and autoloads now run the C#, which needs the Godot .NET build and a .NET SDK. Rule tests run with `dotnet test "Wardline 2157.csproj" --settings .runsettings` (set `GODOT_BIN` to the .NET console executable); about half of the GDScript scene tests now run against the C# scripts. To build the C# assembly:
-
-1. Use the Godot 4.8 .NET (mono) editor and a .NET SDK.
-2. Download Epic's EOS C# SDK 1.20.1.3 and run `python -I tools/setup_eos_sdk.py <zip>`.
-3. Run `dotnet build "Wardline 2157.sln"`.
-4. To compare the ported C# with the GDScript originals, run `godot --headless --path . res://tools/port_check/port_check.tscn` (exit code 0 means they match).

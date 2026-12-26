@@ -13,7 +13,6 @@ const FONT_DIR := "res://assets/fonts"
 const OFL_TEXT := "res://assets/fonts/NotoSansCJK-LICENSE.txt"
 ## Licence files of shipped add-ons and their bundled assets, as [heading, path] pairs.
 const FILES := [
-	["Epic Online Services Godot plugin (EOSG)", "res://addons/epic-online-services-godot/LICENSE.md"],
 	["gohud", "res://addons/gohud/LICENSE"],
 	["gohud: third-party notices", "res://addons/gohud/THIRD_PARTY_NOTICES.md"],
 	["Cinzel font (bundled with gohud)", "res://addons/gohud/assets/fonts/cinzel/OFL.txt"],

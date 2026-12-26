@@ -9,7 +9,7 @@ plate snapped to the 480x147 working grid with ``snap_pixels.py --key magenta``.
 the plate is cropped to its opaque pixels and fitted (aspect kept, nearest-neighbour) into a
 480x147 working canvas, which is a quarter of the final 1920x588 title size.
 
-For each language in ``scripts/managers/locale_catalog.gd`` the script:
+For each language in ``scripts/managers/LocaleCatalog.cs`` the script:
 
 1. picks the wording: ``TITLES`` for scripts with their own title (the owner's 2026-11-10 wording),
    otherwise the English "AXIOM FORCE";
@@ -67,11 +67,11 @@ def fit_plate(plate: Image.Image) -> Image.Image:
 
 
 def languages() -> list[tuple[str, bool, str]]:
-    """(key, right_to_left, font file) for every language in locale_catalog.gd, in catalog order."""
-    catalog = (ROOT / "scripts/managers/locale_catalog.gd").read_text(encoding="utf-8")
-    found = re.findall(r'Language\.new\("([^"]+)", "([^"]+)", "[^"]+"(?:, (true|false), "([^"]+)")?\)', catalog)
+    """(key, right_to_left, font file) for every language in LocaleCatalog.cs, in catalog order."""
+    catalog = (ROOT / "scripts/managers/LocaleCatalog.cs").read_text(encoding="utf-8")
+    found = re.findall(r'new\("([^"]+)", "([^"]+)", "[^"]+"(?:, (true|false), "([^"]+)")?\)', catalog)
     if not found:
-        raise RuntimeError("no languages found in locale_catalog.gd; has its format changed?")
+        raise RuntimeError("no languages found in LocaleCatalog.cs; has its format changed?")
     out = []
     for key, _iso, rtl, font_name in found:
         # The catalog's Arabic UI font (Cairo) lacks a heavy display weight; the old titles used Noto.

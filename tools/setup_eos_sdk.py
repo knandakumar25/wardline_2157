@@ -16,8 +16,10 @@ from pathlib import Path
 
 # The release the game was built against; another one may rename types.
 SDK_VERSION = "1.20.1.3"
-# Zip entries to keep: the C# sources, the Windows x64 library and its audio redistributable, the notices.
-WANTED_PREFIXES = ("SDK/Source/", "SDK/Bin/x64/", "ThirdPartyNotices/")
+# Zip entries to keep: the C# sources, the native libraries for every platform, and the notices.
+# The samples stay out (their C# would be compiled into the game), as do the tools and debug symbols.
+WANTED_PREFIXES = ("SDK/Source/", "SDK/Bin/", "ThirdPartyNotices/")
+# The Windows library the build copies; a zip without it is not the SDK.
 WANTED_FILES = ("SDK/Bin/EOSSDK-Win64-Shipping.dll",)
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "thirdparty" / "eos_sdk"

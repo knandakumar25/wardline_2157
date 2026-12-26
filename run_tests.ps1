@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
-    Runs the unit test suites for Wardline 2157: GdUnit4 (Godot 4, GDScript rules and scene tests).
+    Runs the unit test suites for Wardline 2157: the C# tests (dotnet test) and the remaining GdUnit4 GDScript suites.
     Run the full set only when the owner asks; for a change, run the affected tests (see docs/agents/tech.md).
 
 .PARAMETER Suite
-    Which test suite to execute: 'all' or 'gdunit'. Default is 'all'.
+    Which tests to run: 'all', 'csharp' or 'gdunit'. Default is 'all'.
 #>
 param(
-    [ValidateSet("all", "gdunit")]
+    [ValidateSet("all", "csharp", "gdunit")]
     [string]$Suite = "all"
 )
 
@@ -20,14 +20,20 @@ Write-Host "======================================================" -ForegroundC
 
 $Results = @{}
 
-# GdUnit4 Unit Tests
-if ($Suite -eq "all" -or $Suite -eq "gdunit") {
-    $CandidateGodotPaths = @(
-        "C:\Users\karthiknk21\Epic Games\GodotEngine\Godot_v4.8-stable_win64_console.exe",
-        "C:\Users\karthiknk21\Epic Games\GodotEngine\Godot_v4.8-stable_win64.exe"
-    )
-    $GodotExe = $CandidateGodotPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+# Only the .NET build of Godot can load the C# scripts, so both suites use it.
+$GodotExe = "C:\Users\karthiknk21\Desktop\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe"
+if ($env:GODOT_BIN) { $GodotExe = $env:GODOT_BIN }
 
+# C# tests
+if ($Suite -eq "all" -or $Suite -eq "csharp") {
+    $env:GODOT_BIN = $GodotExe
+    dotnet test "$ProjectRoot\Wardline 2157.csproj" --settings "$ProjectRoot\.runsettings"
+    $Results["C#"] = if ($LASTEXITCODE -eq 0) { "PASSED" } else { "FAILED" }
+}
+
+# GdUnit4 GDScript suites (they test the C# scripts, so build first)
+if ($Suite -eq "all" -or $Suite -eq "gdunit") {
+    dotnet build "$ProjectRoot\Wardline 2157.sln" -nologo -v q
     if ($GodotExe -and (Test-Path $GodotExe)) {
         # Invoke the console directly so the child engine's diagnostics and exit status reach this runner.
         & $GodotExe --headless --language en --path $ProjectRoot -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/ --ignoreHeadlessMode

@@ -58,7 +58,7 @@ public class TokyoRemembersTests
         int count = 0;
         overlay.Finished += () => count++;
         Add(overlay);
-        await Frames();
+        await Frames(2); // the overlay finishes through a deferred call
         Assert.That(count, Is.EqualTo(1));
     }
 

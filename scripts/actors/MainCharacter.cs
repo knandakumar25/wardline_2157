@@ -125,7 +125,7 @@ public partial class MainCharacter : CharacterBody2D
 
 		// 3. Jump Logic:
 		bool isJumpPressed = Input.IsActionJustPressed("jump");
-		if (!isJumpPressed)
+		if (!isJumpPressed && !NintendoControllerBlock.IsRejected(0))
 		{
 			// Fallback for gamepad buttons.
 			isJumpPressed = Input.IsJoyButtonPressed(0, JoyButton.A) || Input.IsJoyButtonPressed(0, JoyButton.DpadUp);
@@ -139,7 +139,7 @@ public partial class MainCharacter : CharacterBody2D
 
 		// 4. Horizontal Movement:
 		float direction = Input.GetAxis("left", "right");
-		if (Mathf.IsZeroApprox(direction))
+		if (Mathf.IsZeroApprox(direction) && !NintendoControllerBlock.IsRejected(0))
 		{
 			// Handle analog stick input if digital keys are not pressed.
 			float joyX = Input.GetJoyAxis(0, JoyAxis.LeftX);

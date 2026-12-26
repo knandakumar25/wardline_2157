@@ -22,7 +22,7 @@ These images are **not** SpriteCook art and **not** stand-ins. On 2026-11-17 the
 | `xbox_series/` | Xbox Series X\|S pads and any other Microsoft or XInput pad; the "Xbox Series X\|S" style; any build from the "Xbox / Windows GDK" preset (`xbox` feature tag) |
 | `ps5/` | Every Sony pad, DualShock 4 included; the "PlayStation 5" style; the `ps5` feature tag (checked, but no preset sets it yet) |
 
-Unknown controllers, Nintendo pads included (Switch support was removed on 2026-12-26), and the keyboard keep text labels.
+Unknown controllers and the keyboard keep text labels. Nintendo pads are rejected (`scripts/input/NintendoControllerBlock.cs`).
 
 **What actually differs between the three Xbox sets:**
 - Xbox 360 uses the Back and Start buttons.

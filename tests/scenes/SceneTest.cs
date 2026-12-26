@@ -47,6 +47,10 @@ public static class SceneTest
     /// <summary>Instantiates a scene and adds it to the tree.</summary>
     public static Node Load(string path) => Load<Node>(path);
 
+    /// <summary>True for a campaign level, 2D or 3D. A leftover one has solid walls that later tests would hit.</summary>
+    public static bool IsLevel(Node node) => node.SceneFilePath.StartsWith("res://scenes/gameplay/")
+        || node.SceneFilePath.StartsWith("res://scenes/prototype3d/mission");
+
     /// <summary>Frees every node these helpers own, and any campaign level left loaded.</summary>
     public static void Cleanup()
     {
@@ -55,7 +59,7 @@ public static class SceneTest
                 Owned[i].Free();
         Owned.Clear();
         foreach (Node node in Root.GetChildren())
-            if (node.SceneFilePath.StartsWith("res://scenes/gameplay/"))
+            if (IsLevel(node))
                 node.Free();
         Tree.Paused = false;
     }

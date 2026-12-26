@@ -15,7 +15,7 @@ The game starts in the operating system's language if it is one of its 17, and i
 | `scripts/` | C# and GDScript: actors, gameplay, managers, menus, UI, the open world and its cities. |
 | `scenes/` | Menus, the twelve missions and operation levels, cutscenes, UI and world scenes. |
 | `assets/` | Art, audio, fonts, translations and the Wardline score. |
-| `addons/` | Godot plugins (`godot_ai`, `gdUnit4`, `phantom_camera` and others). |
+| `addons/` | Godot plugins (`godot_ai` 4.6.4, `gdUnit4`, `phantom_camera` and others). |
 | `tests/` | GdUnit4 tests (`test_*.gd`, `ported/`). |
 | `tools/` | Art, audio, cutscene and screenshot scripts. |
 | `docs/` | Open items, draw order, art list, translation sources and `PORT_BACK_TO_GODOT.md`. |

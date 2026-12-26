@@ -5,7 +5,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using Wardline;
+namespace AxiomForce.Tests;
+
 /// <summary>Pure objective contract tests: dependencies, exact IDs, branch convergence and nonfarmable rewards.</summary>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class AegisProgressTests
 {
     /// <summary>Completes the minimum defended path; ordinary formations are deliberately omitted.</summary>

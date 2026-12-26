@@ -10,6 +10,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+namespace AxiomForce.Tests;
+
 /// <summary>
 /// Data-level proof that the eight playable slice quests can actually be finished:
 /// each one is reachable through its prerequisites, its targets are on walkable ground,

@@ -9,6 +9,8 @@ using System;
 using System.Buffers.Binary;
 using System.IO;
 
+namespace AxiomForce.Tests;
+
 /// <summary>
 /// Guards the art of the open-world expansion places (Rio de Janeiro, Reykjavik, Sydney and the Xelthara
 /// Mothership). Their images were not made through SpriteCook, so they are not listed in <c>docs/art_regeneration.json</c>;
@@ -18,7 +20,7 @@ using System.IO;
 public class ExpansionArtTests
 {
     /// <summary>The art folder names of the expansion places, matching <see cref="WorldDefinition.Id"/>.</summary>
-    private static readonly string[] Places = { "rio", "reykjavik", "sydney", "mothership" };
+    public static string[] Places => new[] { "rio", "reykjavik", "sydney", "mothership" };
 
     /// <summary>The game folder (the one that holds project.godot), found by walking up from the test output.</summary>
     private static string Root()
@@ -29,7 +31,8 @@ public class ExpansionArtTests
     }
 
     /// <summary>Each place needs 8 landmark images (two per district, in map order) and 8 prop module images.</summary>
-    [TestCaseSource(nameof(Places))]
+    [GdUnit4.TestCase]
+    [GdUnit4.DataPoint(nameof(Places))]
     public void EveryPlaceHasItsSixteenImagesAtTheStandardSize(string place)
     {
         for (int i = 0; i < 8; i++)
@@ -47,7 +50,8 @@ public class ExpansionArtTests
     }
 
     /// <summary>The art folder a city definition points at must be the folder this fixture checks.</summary>
-    [TestCaseSource(nameof(Places))]
+    [GdUnit4.TestCase]
+    [GdUnit4.DataPoint(nameof(Places))]
     public void EveryPlaceDefinitionPointsAtItsArtFolder(string place)
     {
         var city = CityRegistry.ById(place);

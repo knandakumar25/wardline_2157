@@ -10,10 +10,13 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
+namespace AxiomForce.Tests;
+
 /// <summary>
 /// Tests for <see cref="LocalSaveStore"/>, the one-file save store used since 2026-12-16 (no sign-in, no network).
 /// Each test works in its own temporary folder, so the player's real saves are never touched. Engine-free.
 /// </summary>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class LocalSaveStoreTests
 {
     private string _dir = "";

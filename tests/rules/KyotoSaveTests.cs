@@ -9,6 +9,8 @@ using static Wardline.SaveStore;
 using System;
 using System.Threading.Tasks;
 
+namespace AxiomForce.Tests;
+
 /// <summary>
 /// City travel on an account save slot (2026-11-18), against <see cref="InMemorySaveStore"/>
 /// (same commit rules as the server). Each test owns a fresh store and slot.

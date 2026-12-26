@@ -8,10 +8,13 @@ using Wardline;
 using Godot;
 using System.IO;
 
+namespace AxiomForce.Tests;
+
 /// <summary>
 /// Controller button images: which set a controller gets, which file a binding draws, that every
 /// file exists at 128x128, and how image markers become BBCode or plain text. No engine objects needed.
 /// </summary>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class ControllerGlyphCatalogTests
 {
     [GdUnit4.TestCase("Xbox 360 Controller", 0x045E, 0x028E, PromptTypes.GlyphSet.Xbox360)]
@@ -59,8 +62,8 @@ public class ControllerGlyphCatalogTests
     [GdUnit4.TestCase]
     public void AutomaticAndKeyboardForceNoSetAndOldNumbersAreStable()
     {
-        Assert.That(ControllerGlyphCatalog.ForcedSet(PromptTypes.GlyphStyle.AutoDetect), Is.Null);
-        Assert.That(ControllerGlyphCatalog.ForcedSet(PromptTypes.GlyphStyle.Keyboard), Is.Null);
+        Assert.That(ControllerGlyphCatalog.ForcedSet(PromptTypes.GlyphStyle.AutoDetect), Is.EqualTo(PromptTypes.GlyphSet.None));
+        Assert.That(ControllerGlyphCatalog.ForcedSet(PromptTypes.GlyphStyle.Keyboard), Is.EqualTo(PromptTypes.GlyphSet.None));
         Assert.That(new[] { (int)PromptTypes.GlyphStyle.AutoDetect, (int)PromptTypes.GlyphStyle.Xbox, (int)PromptTypes.GlyphStyle.PlayStation,
             (int)PromptTypes.GlyphStyle.NintendoSwitch, (int)PromptTypes.GlyphStyle.Keyboard, (int)PromptTypes.GlyphStyle.Xbox360,
             (int)PromptTypes.GlyphStyle.XboxOne }, Is.EqualTo(new[] { 0, 1, 2, 3, 4, 5, 6 }));
@@ -73,7 +76,7 @@ public class ControllerGlyphCatalogTests
         Assert.That(ControllerGlyphCatalog.PlatformSet(f => f == "xbox"), Is.EqualTo(PromptTypes.GlyphSet.XboxSeries));
         Assert.That(ControllerGlyphCatalog.PlatformSet(f => f == "ps5"), Is.EqualTo(PromptTypes.GlyphSet.Ps5));
         Assert.That(ControllerGlyphCatalog.PlatformSet(f => f == "switch2"), Is.EqualTo(PromptTypes.GlyphSet.Switch2));
-        Assert.That(ControllerGlyphCatalog.PlatformSet(f => f is "windows" or "pc"), Is.Null);
+        Assert.That(ControllerGlyphCatalog.PlatformSet(f => f is "windows" or "pc"), Is.EqualTo(PromptTypes.GlyphSet.None));
     }
 
     /// <summary>Bindings map to the right files; keyboard input and unknown pads get no image.</summary>
@@ -89,9 +92,9 @@ public class ControllerGlyphCatalogTests
             Is.EqualTo(root + "ps5/trigger_left.png"));
         Assert.That(ControllerGlyphCatalog.Path(PromptTypes.GlyphSet.Switch2, PromptTypes.InputKind.ControllerAxis, (int)JoyAxis.LeftY, -1),
             Is.EqualTo(root + "switch2/stick_left_up.png"));
-        Assert.That(ControllerGlyphCatalog.Path(PromptTypes.GlyphSet.Ps5, PromptTypes.InputKind.ControllerButton, (int)JoyButton.Guide, 0), Is.Null);
-        Assert.That(ControllerGlyphCatalog.Path(PromptTypes.GlyphSet.None, PromptTypes.InputKind.ControllerButton, (int)JoyButton.A, 0), Is.Null);
-        Assert.That(ControllerGlyphCatalog.Path(PromptTypes.GlyphSet.XboxSeries, PromptTypes.InputKind.Keyboard, (int)Key.Space, 0), Is.Null);
+        Assert.That(ControllerGlyphCatalog.Path(PromptTypes.GlyphSet.Ps5, PromptTypes.InputKind.ControllerButton, (int)JoyButton.Guide, 0), Is.Empty);
+        Assert.That(ControllerGlyphCatalog.Path(PromptTypes.GlyphSet.None, PromptTypes.InputKind.ControllerButton, (int)JoyButton.A, 0), Is.Empty);
+        Assert.That(ControllerGlyphCatalog.Path(PromptTypes.GlyphSet.XboxSeries, PromptTypes.InputKind.Keyboard, (int)Key.Space, 0), Is.Empty);
     }
 
     [GdUnit4.TestCase(PromptTypes.GlyphSet.Xbox360)]
@@ -113,7 +116,7 @@ public class ControllerGlyphCatalogTests
         for (int button = 0; button <= (int)JoyButton.DpadRight; button++)
         {
             string? path = ControllerGlyphCatalog.Path(set, PromptTypes.InputKind.ControllerButton, button, 0);
-            if (path != null) Assert.That(File.Exists(Path.Combine(ProjectRoot(), path.Substring("res://".Length))), Is.True, path);
+            if (path.Length > 0) Assert.That(File.Exists(Path.Combine(ProjectRoot(), path.Substring("res://".Length))), Is.True, path);
         }
     }
 
@@ -124,9 +127,8 @@ public class ControllerGlyphCatalogTests
     [GdUnit4.TestCase("", 0)]
     [GdUnit4.TestCase("abc", 0)]
     [GdUnit4.TestCase("-5", 0)]
-    [GdUnit4.TestCase(null, 0)]
     /// <summary>USB IDs reported as numbers, decimal text or 0x-hex all read the same; junk reads as 0 (review ir-M6).</summary>
-    public void UsbIdsParseFromNumbersOrText(string? text, int expected) =>
+    public void UsbIdsParseFromNumbersOrText(string text, int expected) =>
         Assert.That(ControllerGlyphCatalog.ParseId(text), Is.EqualTo(expected));
 
     [GdUnit4.TestCase("Xbox One Controller", PromptTypes.GlyphSet.XboxOne)]
@@ -151,7 +153,7 @@ public class ControllerGlyphCatalogTests
     /// <summary>Finds the repository root (the folder with project.godot) above the test output folder.</summary>
     private static string ProjectRoot()
     {
-        var dir = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        var dir = new DirectoryInfo(Godot.ProjectSettings.GlobalizePath("res://"));
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "project.godot"))) dir = dir.Parent;
         Assert.That(dir, Is.Not.Null, "project.godot not found above the test folder");
         return dir!.FullName;

@@ -6,11 +6,14 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 using Wardline;
 using static Wardline.SaveStore;
+namespace AxiomForce.Tests;
+
 /// <summary>
 /// The game-side save layer (2026-11-18): the in-memory store's commit rules match the server's
 /// (backend/test/gameSaves.test.js), and <see cref="SlotTransaction"/> recomputes on a revision
 /// conflict instead of losing a write.
 /// </summary>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class SaveStoreTests
 {
     private InMemorySaveStore _store = null!;
@@ -59,7 +62,7 @@ public class SaveStoreTests
         var slot = (_store.GetSlot(_slot))!.Slot;
         Assert.That(slot.TotalScore, Is.EqualTo(30));
         Assert.That(slot.Collectables, Is.EqualTo(1));
-        Assert.That(WorldStorage.LoadRecord(_slot, 3, _store), Is.EqualTo(la), "unrelated documents survive");
+        Assert.That(WorldStorage.LoadRecord(_slot, 3, _store)!.ValueEquals(la), Is.True, "unrelated documents survive");
     }
 
     /// <summary>A plan that decides not to write returns without committing anything.</summary>

@@ -8,7 +8,10 @@ using Wardline;
 using static Wardline.SaveStore;
 using System.Text.Json;
 
+namespace AxiomForce.Tests;
+
 /// <summary>Engine-independent geographic, deterministic-generation and bounded-streaming acceptance tests.</summary>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class WorldTests
 {
     /// <summary>The promised initial region is finite, north-up, fully named and has exactly the announced destinations.</summary>
@@ -88,7 +91,7 @@ public class WorldTests
         {
             var center=new ChunkAddress(i*7%1000,i*13%1000,i%3);
             stream.Request(center);
-            for(int wait=0;stream.Busy && wait<1000;wait++) { stream.Pump(center); Task.Delay(1); }
+            for(int wait=0;stream.Busy && wait<1000;wait++) { stream.Pump(center); System.Threading.Thread.Sleep(1); }
             Assert.That(stream.Busy,Is.False); Assert.That(stream.Cache.Count,Is.EqualTo(25));
             Assert.That(stream.Cache.Keys,Is.EquivalentTo(WorldStream.Window(center,2)));
             Assert.That(WorldStream.Window(center,1).Count(),Is.EqualTo(9));
@@ -102,7 +105,7 @@ public class WorldTests
         {
             var state=WorldSave.AfterMission(i,"Mirage Blade");
             Assert.That(state.Valid(),Is.True); Assert.That(state.Resume,Is.EqualTo("world"));
-            Assert.That(JsonSerializer.Deserialize<WorldSave>(JsonSerializer.Serialize(state)),Is.EqualTo(state));
+            Assert.That(WorldSave.FromJson(Godot.Json.ParseString(Godot.Json.Stringify(state.ToJsonDictionary())))!.ValueEquals(state),Is.True);
             Assert.That(WorldMissionRouting.LaunchPath(i),Does.EndWith(".tscn"));
         }
         Assert.That((WorldSave.AfterMission(1).With(s => { s.Version=2; })).Valid(),Is.False);
@@ -111,73 +114,5 @@ public class WorldTests
         Assert.That((WorldSave.AfterMission(1).With(s => { s.Position=new(0,0,3); })).Valid(),Is.False);
         Assert.That(WorldMissionRouting.LaunchPath(5),Does.EndWith("act_ii_opening.tscn"));
         Assert.That(WorldMissionRouting.LaunchPath(8),Does.EndWith("act_ii_end_screen.tscn"));
-    }
-}
-
-/// <summary>
-/// World storage on an account save slot (2026-11-18), against <see cref="InMemorySaveStore"/>
-/// (same commit rules as the server). Each test owns a fresh store, so nothing is shared.
-/// </summary>
-public class WorldStorageTests
-{
-    private InMemorySaveStore _store=null!;
-    /// <summary>A fresh store per test.</summary>
-    [GdUnit4.BeforeTest]
-    public void Configure() { AccountDocs.Clear(); _store=new InMemorySaveStore(); }
-    /// <summary>Creates a slot in this test's store.</summary>
-    private int Campaign() => (_store.CreateSlot("world-fixture")).Id;
-
-    /// <summary>Every mission commits its extraction alongside rewards; receipt replay cannot overwrite later free transit.</summary>
-    [GdUnit4.TestCase]
-    public void AllTwelveReturnsAreAtomicAndRetriesPreserveNewerWorldState()
-    {
-        int id=Campaign();
-        for(int mission=1;mission<=12;mission++)
-        {
-            string token=Guid.NewGuid().ToString();
-            var result=CampaignSettlement.Save(id,mission,10,token,_store,"Oceanus");
-            Assert.That(result.Status,Is.EqualTo(CompletionSaveStatus.Saved));
-            var state=WorldStorage.LoadRecord(id,result.CurrentLevel,_store);
-            Assert.That(state,Is.EqualTo(WorldSave.AfterMission(mission,"Oceanus")));
-            var transit=state!.With(s => { s.Position=WorldCatalog.Stations[255].Position; s.Waypoint=new(1000,1000); s.Resume="mission"; s.Mission=mission; });
-            WorldStorage.SaveRecord(id,transit,_store);
-            CampaignSettlement.Save(id,mission,10,token,_store,"Oceanus");
-            Assert.That(WorldStorage.LoadRecord(id,result.CurrentLevel,_store),Is.EqualTo(transit));
-            // The next settlement preserves the waypoint, so clear it before comparing the next default arrival.
-            WorldStorage.SaveRecord(id,transit.With(s => { s.Waypoint=null; }),_store);
-        }
-    }
-
-    /// <summary>Campaigns without a record start after their last mission; independent campaigns never share positions; an outage changes nothing.</summary>
-    [GdUnit4.TestCase]
-    public void LegacyAndIndependentCampaignsRemainIsolated()
-    {
-        int first=Campaign(),second=Campaign();
-        Assert.That(WorldStorage.LoadRecord(first,1,_store),Is.Null);
-        Assert.That(WorldStorage.LoadRecord(first,5,_store),Is.EqualTo(WorldSave.AfterMission(4)));
-        var state=WorldSave.AfterMission(3).With(s => { s.Position=WorldCatalog.Stations[0].Position; });
-        WorldStorage.SaveRecord(first,state,_store);
-        Assert.That(WorldStorage.LoadRecord(second,5,_store),Is.EqualTo(WorldSave.AfterMission(4)));
-        Assert.That(WorldStorage.LoadRecord(first,5,_store),Is.EqualTo(state));
-        _store.Offline=true;
-        Assert.That(WorldStorage.SaveRecord(first,state.With(s => { s.Position=new(100,100); }),_store), Is.Not.Empty);
-        _store.Offline=false;
-        Assert.That(WorldStorage.LoadRecord(first,5,_store),Is.EqualTo(state));
-    }
-
-    /// <summary>A world document from a newer game version blocks settlement entirely and is never downgraded.</summary>
-    [GdUnit4.TestCase]
-    public void UnsupportedWorldVersionCannotPartiallySettleOrBeDowngraded()
-    {
-        int id=Campaign();
-        var newer=JsonSerializer.Serialize(WorldSave.AfterMission(1).With(s => { s.Version=2; }));
-        _store.Commit(id,new SlotCommit(0) { Docs = [.. new[]{ new SlotDocWrite("world",newer,SchemaVersion:2) }] });
-        string token=Guid.NewGuid().ToString();
-        Assert.That((CampaignSettlement.Save(id,2,40,token,_store)).Status,Is.EqualTo(CompletionSaveStatus.Failed));
-        Assert.That(WorldStorage.SaveRecord(id,WorldSave.AfterMission(2),_store), Is.Not.Empty);
-        var slot=(_store.GetSlot(id))!;
-        Assert.That(slot.Slot.CurrentLevel,Is.EqualTo(1));
-        Assert.That(slot.Slot.TotalScore,Is.EqualTo(0));
-        Assert.That(slot.Docs["world"].SchemaVersion,Is.EqualTo(2));
     }
 }

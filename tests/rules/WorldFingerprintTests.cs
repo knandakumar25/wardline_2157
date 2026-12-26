@@ -11,6 +11,8 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 
+namespace AxiomForce.Tests;
+
 /// <summary>
 /// Guards the Los Angeles world against change while worlds become data. The expected value was
 /// recorded from the code as it stood before the multi-city refactor, so any difference in

@@ -38,10 +38,16 @@ public class CloudSyncTests
 
     private static string Real => ProjectSettings.GlobalizePath(Folder);
 
-    /// <summary>Removes the temporary files.</summary>
+    /// <summary>Starts each test with no temporary files.</summary>
     [GdUnit4.BeforeTest]
+    public void Before() => Clean();
+
+    /// <summary>Leaves none behind. A separate method: gdUnit4 rejects both attributes on one.</summary>
     [GdUnit4.AfterTest]
-    public void Clean()
+    public void After() => Clean();
+
+    /// <summary>Removes the temporary files.</summary>
+    private static void Clean()
     {
         if (Directory.Exists(Real))
             foreach (string file in Directory.GetFiles(Real))

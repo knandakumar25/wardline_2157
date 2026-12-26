@@ -8,7 +8,10 @@ using Wardline;
 using System.Security.Cryptography;
 using System.Text.Json;
 
+namespace AxiomForce.Tests;
+
 /// <summary>Checks shipped media evidence, natural cue delivery and original artwork manifests without initializing Godot.</summary>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class LaterCampaignMediaTests
 {
     private static readonly string[] Families = { "cyber_grave", "foundry_forge", "stratos_docks", "spire_outer_hull", "cyber_nexus", "apex_bastion", "judgment_day" };
@@ -16,7 +19,7 @@ public class LaterCampaignMediaTests
     /// <summary>Finds the source repository from the test output directory without depending on the process working directory.</summary>
     private static string Root()
     {
-        var directory = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        var directory = new DirectoryInfo(Godot.ProjectSettings.GlobalizePath("res://"));
         while (directory != null && !File.Exists(Path.Combine(directory.FullName, "project.godot"))) directory = directory.Parent;
         return directory?.FullName ?? throw new DirectoryNotFoundException("Project root is required for media verification.");
     }

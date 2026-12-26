@@ -17,3 +17,5 @@ $env:GODOT_BIN = $G; dotnet test "Wardline 2157.csproj" --settings .runsettings 
 Run only the tests the change affects; the full run (`run_tests.ps1`) only when the owner asks. They must pass and the Godot output must show no script errors. Say which tests ran, and say plainly that a headless scene load or a unit test is not the same as playing the game.
 
 C# tests are in `tests/rules/` and `tests/scenes/`. There are no GDScript suites (the last were translated on 2026-12-26). `tools/convert/` holds the old C# to GDScript translators, kept for the record.
+
+Each test class needs its own file, a `namespace`, and `[GdUnit4.TestSuite]` (add `GdUnit4.RequireGodotRuntime` if it touches Godot). Otherwise `dotnet test` skips it and still reports success. For data-driven tests use `[GdUnit4.DataPoint]`, not NUnit's `TestCaseSource`; do not put `BeforeTest` and `AfterTest` on one method.

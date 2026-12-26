@@ -35,7 +35,8 @@ public sealed class NeonRustProgressTests
         Assert.That(NeonRustProgress.Encounters.Count(), Is.EqualTo(30));
     }
     /// <summary>Missing an exact prerequisite must reject completion, regardless of other completed namespaces.</summary>
-    [TestCaseSource(nameof(Required))]
+    [GdUnit4.TestCase]
+    [GdUnit4.DataPoint(nameof(Required))]
     public void ExtractionRejectsEachMissingEvent(string missing)
     {
         var p = new NeonRustProgress();

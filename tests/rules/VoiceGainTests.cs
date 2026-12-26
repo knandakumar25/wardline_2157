@@ -8,10 +8,13 @@ using Wardline;
 using System.Security.Cryptography;
 using System.Text.Json;
 
+namespace AxiomForce.Tests;
+
 /// <summary>
 /// Checks the per-line voice gain table (assets/audio/voice_gain.json) against the shipped recordings,
 /// without initializing Godot. Parsing tests moved to tests/test_gain_tables.gd (GdUnit4).
 /// </summary>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class VoiceGainTests
 {
     /// <summary>Voice gain limit in dB; the GDScript constant <c>VoiceGain.MAX_GAIN_DB</c> is asserted equal in tests/test_gain_tables.gd.</summary>
@@ -20,7 +23,7 @@ public class VoiceGainTests
     /// <summary>Finds the repository root from the test output directory.</summary>
     private static string Root()
     {
-        var directory = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        var directory = new DirectoryInfo(Godot.ProjectSettings.GlobalizePath("res://"));
         while (directory != null && !File.Exists(Path.Combine(directory.FullName, "project.godot"))) directory = directory.Parent;
         return directory?.FullName ?? throw new DirectoryNotFoundException("Project root is required for voice gain checks.");
     }

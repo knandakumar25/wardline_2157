@@ -6,11 +6,14 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 using Wardline;
 using static Wardline.SaveStore;
+namespace AxiomForce.Tests;
+
 /// <summary>
 /// Mission settlement on an account save slot (2026-11-18). Runs against <see cref="InMemorySaveStore"/>,
 /// which applies the same commit rules as the server (revision, receipts, schema guard); the server
 /// side of those rules is tested in backend/test/gameSaves.test.js.
 /// </summary>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class CampaignSettlementTests
 {
     private InMemorySaveStore _store = null!;

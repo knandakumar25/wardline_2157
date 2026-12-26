@@ -9,11 +9,14 @@ using Godot;
 using System.IO;
 using System.Linq;
 
+namespace AxiomForce.Tests;
+
 /// <summary>
 /// On-screen touch layouts: every action they press exists, the joystick splits into the right
 /// action strengths, and the show/hide rule follows the owner's 2026-11-17 decision.
 /// Engine-free: no native Godot objects are created.
 /// </summary>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class TouchLayoutTests
 {
     private static readonly TouchLayout[] Layouts = { TouchLayout.Platformer(), TouchLayout.Isometric(), TouchLayout.World() };
@@ -85,7 +88,7 @@ public class TouchLayoutTests
     /// <summary>Finds the repository root (the folder with project.godot) above the test output folder.</summary>
     private static string ProjectRoot()
     {
-        var dir = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        var dir = new DirectoryInfo(Godot.ProjectSettings.GlobalizePath("res://"));
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "project.godot"))) dir = dir.Parent;
         Assert.That(dir, Is.Not.Null);
         return dir!.FullName;

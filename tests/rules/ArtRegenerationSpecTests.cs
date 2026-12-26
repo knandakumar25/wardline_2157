@@ -8,6 +8,8 @@ using Wardline;
 using System.Buffers.Binary;
 using System.Text.Json;
 
+namespace AxiomForce.Tests;
+
 /// <summary>
 /// Guards the art regeneration list in <c>docs/art_regeneration.json</c>.
 /// </summary>
@@ -17,12 +19,13 @@ using System.Text.Json;
 /// (still waiting) or present at exactly the listed size. Anything else, such as an image at the
 /// wrong size or a non-PNG file under a listed name, fails here before it reaches the game.
 /// </remarks>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class ArtRegenerationSpecTests
 {
     /// <summary>Finds the repository root from the test output directory.</summary>
     private static string Root()
     {
-        var directory = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        var directory = new DirectoryInfo(Godot.ProjectSettings.GlobalizePath("res://"));
         while (directory != null && !File.Exists(Path.Combine(directory.FullName, "project.godot"))) directory = directory.Parent;
         return directory?.FullName ?? throw new DirectoryNotFoundException("Project root is required for the art spec.");
     }

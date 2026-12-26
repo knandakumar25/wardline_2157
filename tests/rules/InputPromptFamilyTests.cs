@@ -5,7 +5,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using Wardline;
+namespace AxiomForce.Tests;
+
 /// <summary>Controller identity and physical face positions are testable without native Godot objects.</summary>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class InputPromptFamilyTests
 {
     [GdUnit4.TestCase("Xbox Wireless Controller", PromptTypes.ControllerFamily.Xbox)]

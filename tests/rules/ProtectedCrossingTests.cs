@@ -5,7 +5,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using Wardline;
+namespace AxiomForce.Tests;
+
 /// <summary>Spatial evidence requires the entire protected footprint, including expiry and bypass rejection.</summary>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class ProtectedCrossingTests
 {
     /// <summary>A thin laser can be crossed by a real phase blink; merely activating next to it does not count.</summary>

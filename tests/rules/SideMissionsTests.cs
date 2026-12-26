@@ -8,6 +8,8 @@ using Wardline;
 using System.Collections.Generic;
 using System.Linq;
 
+namespace AxiomForce.Tests;
+
 /// <summary>
 /// Proves the optional side missions: which operations exist, that their ids and scenes are consistent, and that the
 /// "Side missions" list offers only what the player can start and has earned access to. Pure data checks; the

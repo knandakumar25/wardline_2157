@@ -10,6 +10,8 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 
+namespace AxiomForce.Tests;
+
 /// <summary>
 /// The save side of the side missions, against <see cref="InMemorySaveStore"/> (same commit rules as the real store):
 /// rewards, which city's record a clear lands in, what the "Side missions" list reads back, and which city the world

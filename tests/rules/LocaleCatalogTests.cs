@@ -8,7 +8,10 @@ using Wardline;
 using System.Collections.Generic;
 using System.Linq;
 
+namespace AxiomForce.Tests;
+
 /// <summary>Pure locale identities and placeholder contracts, independent of Godot's native runtime.</summary>
+[GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class LocaleCatalogTests
 {
     /// <summary>Legacy catalog columns and all ISO names resolve to the same stable identities.</summary>

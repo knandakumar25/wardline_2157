@@ -88,7 +88,7 @@ public class StratosProgressTests
         var entry = LevelCatalog.GetEntry(8);
         Assert.That(entry.Number, Is.EqualTo(8));
         Assert.That(entry.Title, Is.EqualTo("Stratos Docks"));
-        Assert.That(entry.ScenePath, Is.EqualTo("res://scenes/gameplay/level8.tscn"));
+        Assert.That(entry.ScenePath, Is.EqualTo("res://scenes/prototype3d/mission8.tscn"));
 
         var roster = OperativeRoster.ForLevelStart(8);
         Assert.That(roster.Unlocked().Count, Is.EqualTo(6));

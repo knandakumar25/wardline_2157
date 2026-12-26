@@ -47,7 +47,7 @@ public class JudgmentDayIntroTests
 
         Assert.That(entry.Number, Is.EqualTo(12));
         Assert.That(entry.Title, Is.EqualTo("Judgment Day"));
-        Assert.That(entry.ScenePath, Is.EqualTo("res://scenes/gameplay/level12.tscn"));
+        Assert.That(entry.ScenePath, Is.EqualTo("res://scenes/prototype3d/mission12.tscn"));
         Assert.That(entry.Abilities.Count, Is.EqualTo(6));
     }
 

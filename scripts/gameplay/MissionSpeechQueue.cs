@@ -8,7 +8,7 @@ namespace Wardline;
 public partial class MissionSpeechQueue : Node
 {
     /// <summary>Mission supplies subtitles and suspension state; assigned before entering the tree.</summary>
-    public CodeLevel Mission { get; set; } = null!;
+    public ISpeechHost Mission { get; set; } = null!;
     /// <summary>Optional resource root for offline fallback testing; empty uses each catalog recording path.</summary>
     public string AudioDirectoryOverride { get; set; } = "";
     /// <summary>Mission speech player volume (-2 dB, unchanged from before level matching); each line's gain is added to it.</summary>

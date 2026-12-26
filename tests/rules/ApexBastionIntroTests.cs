@@ -47,7 +47,7 @@ public class ApexBastionIntroTests
 
         Assert.That(entry.Number, Is.EqualTo(11));
         Assert.That(entry.Title, Is.EqualTo("The Apex Bastion"));
-        Assert.That(entry.ScenePath, Is.EqualTo("res://scenes/gameplay/level11.tscn"));
+        Assert.That(entry.ScenePath, Is.EqualTo("res://scenes/prototype3d/mission11.tscn"));
         Assert.That(entry.Abilities.Count, Is.EqualTo(6));
     }
 

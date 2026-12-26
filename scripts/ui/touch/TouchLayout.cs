@@ -37,6 +37,13 @@ public sealed record TouchLayout(string Name, string Left, string Right, string 
         new("world_map", "Map", TouchZone.TopRow), new("world_swap", "Squad", TouchZone.TopRow),
     });
 
+    /// <summary>The 3D missions. Run is held; Squad is hidden until a second operative joins.</summary>
+    public static TouchLayout Street3D(string ability = "Parry") => new("street3d", "world_left", "world_right", "world_up", "world_down", new ButtonSpec[]
+    {
+        new("world_attack", "Attack"), new("world_dodge", "Dodge"), new("world_defend", ability), new("world_run", "Run"),
+        new("escape", "Pause", TouchZone.TopRow), new("world_swap", "Squad", TouchZone.TopRow),
+    });
+
     /// <summary>"isometric" or "world"; anything else is the platformer layout.</summary>
     public static TouchLayout ByName(string layoutName) => layoutName switch
     {

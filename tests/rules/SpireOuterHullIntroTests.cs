@@ -47,7 +47,7 @@ public class SpireOuterHullIntroTests
 
         Assert.That(entry.Number, Is.EqualTo(9));
         Assert.That(entry.Title, Is.EqualTo("Spire Outer Hull"));
-        Assert.That(entry.ScenePath, Is.EqualTo("res://scenes/gameplay/level9.tscn"));
+        Assert.That(entry.ScenePath, Is.EqualTo("res://scenes/prototype3d/mission9.tscn"));
         Assert.That(entry.Abilities.Count, Is.EqualTo(6));
     }
 

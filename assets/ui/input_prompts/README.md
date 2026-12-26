@@ -21,9 +21,8 @@ These images are **not** SpriteCook art and **not** stand-ins. On 2026-11-17 the
 | `xbox_one/` | Xbox One pads; the "Xbox One" style |
 | `xbox_series/` | Xbox Series X\|S pads and any other Microsoft or XInput pad; the "Xbox Series X\|S" style; any build from the "Xbox / Windows GDK" preset (`xbox` feature tag) |
 | `ps5/` | Every Sony pad, DualShock 4 included; the "PlayStation 5" style; the `ps5` feature tag (checked, but no preset sets it yet) |
-| `switch2/` | Every Nintendo pad; the "Nintendo Switch 2" style; the `switch2` feature tag (checked, but no preset sets it yet) |
 
-Unknown controllers and the keyboard keep text labels.
+Unknown controllers, Nintendo pads included (Switch support was removed on 2026-12-26), and the keyboard keep text labels.
 
 **What actually differs between the three Xbox sets:**
 - Xbox 360 uses the Back and Start buttons.
@@ -32,22 +31,22 @@ Unknown controllers and the keyboard keep text labels.
 
 ## File mapping (project name → Kenney file)
 
-The face buttons are named by position (`face_south`, `face_east`, `face_west`, `face_north`), following the original's `JoyButton.A`, `B`, `X`, `Y`. A Nintendo pad's south button is therefore its **B** button.
+The face buttons are named by position (`face_south`, `face_east`, `face_west`, `face_north`), following the original's `JoyButton.A`, `B`, `X`, `Y`.
 
-| Project file | Xbox 360 | Xbox One / Series | PS5 | Switch 2 |
-|---|---|---|---|---|
-| face_south | xbox_button_color_a | xbox_button_color_a | playstation_button_cross | switch_button_b |
-| face_east | xbox_button_color_b | xbox_button_color_b | playstation_button_circle | switch_button_a |
-| face_west | xbox_button_color_x | xbox_button_color_x | playstation_button_square | switch_button_y |
-| face_north | xbox_button_color_y | xbox_button_color_y | playstation_button_triangle | switch_button_x |
-| back | xbox_button_back | xbox_button_view | playstation5_button_create | switch_button_minus |
-| start | xbox_button_start | xbox_button_menu | playstation5_button_options | switch_button_plus |
-| guide | xbox_guide | xbox_guide | (none: text) | switch_button_home |
-| shoulder_left / right | xbox_lb / xbox_rb | xbox_lb / xbox_rb | playstation_trigger_l1 / r1 | switch_button_l / r |
-| trigger_left / right | xbox_lt / xbox_rt | xbox_lt / xbox_rt | playstation_trigger_l2 / r2 | switch_button_zl / zr |
-| stick_left_press / stick_right_press | xbox_ls / xbox_rs | xbox_ls / xbox_rs | playstation_button_l3 / r3 | switch_stick_l_press / r_press |
-| dpad_{up,down,left,right} | xbox_dpad_* | xbox_dpad_* | playstation_dpad_* | switch_dpad_* |
-| stick_left_{up,down,left,right} | xbox_stick_l_* | xbox_stick_l_* | playstation_stick_l_* | switch_stick_l_* |
-| stick_right_{up,down,left,right} | xbox_stick_r_* | xbox_stick_r_* | playstation_stick_r_* | switch_stick_r_* |
+| Project file | Xbox 360 | Xbox One / Series | PS5 |
+|---|---|---|---|
+| face_south | xbox_button_color_a | xbox_button_color_a | playstation_button_cross |
+| face_east | xbox_button_color_b | xbox_button_color_b | playstation_button_circle |
+| face_west | xbox_button_color_x | xbox_button_color_x | playstation_button_square |
+| face_north | xbox_button_color_y | xbox_button_color_y | playstation_button_triangle |
+| back | xbox_button_back | xbox_button_view | playstation5_button_create |
+| start | xbox_button_start | xbox_button_menu | playstation5_button_options |
+| guide | xbox_guide | xbox_guide | (none: text) |
+| shoulder_left / right | xbox_lb / xbox_rb | xbox_lb / xbox_rb | playstation_trigger_l1 / r1 |
+| trigger_left / right | xbox_lt / xbox_rt | xbox_lt / xbox_rt | playstation_trigger_l2 / r2 |
+| stick_left_press / stick_right_press | xbox_ls / xbox_rs | xbox_ls / xbox_rs | playstation_button_l3 / r3 |
+| dpad_{up,down,left,right} | xbox_dpad_* | xbox_dpad_* | playstation_dpad_* |
+| stick_left_{up,down,left,right} | xbox_stick_l_* | xbox_stick_l_* | playstation_stick_l_* |
+| stick_right_{up,down,left,right} | xbox_stick_r_* | xbox_stick_r_* | playstation_stick_r_* |
 
 `ControllerGlyphCatalogTests` (NUnit) checks that every mapped file exists and is 128x128.

@@ -1,0 +1,43 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <!-- The game's C# assembly. Godot.NET.Sdk compiles every .cs file under this folder, which includes
+       Epic's SDK sources in thirdparty/eos_sdk (unpack them first: tools/setup_eos_sdk.py). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Wardline</RootNamespace>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- The restored sources mark optional references with "?". -->
+    <Nullable>annotations</Nullable>
+  </PropertyGroup>
+
+  <!-- Epic's sources pick the native library and startup call from these constants. -->
+  <PropertyGroup Condition="'$(GodotTargetPlatform)' == 'windows'">
+    <DefineConstants>$(DefineConstants);EOS_PLATFORM_WINDOWS_64</DefineConstants>
+  </PropertyGroup>
+
+  <!-- On Android the library is Epic's AAR, added to the Gradle build by addons/eos_android. -->
+  <PropertyGroup Condition="'$(GodotTargetPlatform)' == 'android'">
+    <DefineConstants>$(DefineConstants);__ANDROID__</DefineConstants>
+  </PropertyGroup>
+
+  <!-- The native library sits next to the built assembly, where the runtime looks for it. -->
+  <ItemGroup Condition="'$(GodotTargetPlatform)' == 'windows'">
+    <None Include="thirdparty\eos_sdk\SDK\Bin\EOSSDK-Win64-Shipping.dll" Link="EOSSDK-Win64-Shipping.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Tests run inside Godot through gdUnit4; they and the developer tools are left out of exported builds. NUnit is used only for
+       its assertions. -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="gdUnit4.api" Version="5.0.0" />
+    <PackageReference Include="gdUnit4.test.adapter" Version="3.0.0" />
+    <PackageReference Include="NUnit" Version="4.3.2" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' != 'Debug'">
+    <Compile Remove="tests/**/*.cs;tools/**/*.cs;gdunit4_testadapter_v5/**/*.cs;addons/gdUnit4/**/*.cs" />
+  </ItemGroup>
+
+  <!-- Stop with a clear message on a fresh clone. -->
+  <Target Name="CheckEosSdk" BeforeTargets="CoreCompile">
+    <Error Condition="!Exists('thirdparty\eos_sdk\SDK\Source\Core\Helper.cs')" Text="Epic's C# SDK is missing. Run: python -I tools/setup_eos_sdk.py (path to the SDK zip)." />
+  </Target>
+</Project>

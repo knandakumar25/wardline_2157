@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings for `dotnet test`: tests run inside Godot (set GODOT_BIN to the .NET console executable). -->
+<RunSettings>
+  <RunConfiguration>
+    <MaxCpuCount>1</MaxCpuCount>
+    <TestSessionTimeout>1800000</TestSessionTimeout>
+    <EnvironmentVariables>
+      <DOTNET_ROLL_FORWARD>Major</DOTNET_ROLL_FORWARD>
+    </EnvironmentVariables>
+  </RunConfiguration>
+  <GdUnit4>
+    <CompileProcessTimeout>300000</CompileProcessTimeout>
+    <Parameters>--headless --language en</Parameters>
+  </GdUnit4>
+</RunSettings>

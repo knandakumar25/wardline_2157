@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/gameplay/solar_substation_mission.gd" id="1"]
+[ext_resource type="Script" uid="uid://c2oh8ioqnc2kt" path="res://scripts/gameplay/SolarSubstationMission.cs" id="1"]
 
 [node name="solar_station_purge_op" type="Node2D"]
 script = ExtResource("1")

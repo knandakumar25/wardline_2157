@@ -1,6 +1,6 @@
 [gd_scene load_steps=22 format=3 uid="uid://bbge3rhbn4u4x"]
 
-[ext_resource type="Script" uid="uid://hqeoi35qffdn" path="res://scripts/gameplay/collectable.gd" id="1_ybnr2"]
+[ext_resource type="Script" uid="uid://cf75rvp3r6c7y" path="res://scripts/gameplay/Collectable.cs" id="1_ybnr2"]
 [ext_resource type="AudioStream" uid="uid://dx6c57pgkvo46" path="res://assets/music/retro-coin-1-236677.mp3" id="3_rca47"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_digve"]

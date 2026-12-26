@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/gameplay/reservoir_sluice_mission.gd" id="1"]
+[ext_resource type="Script" uid="uid://bm7wax0jpeihv" path="res://scripts/gameplay/ReservoirSluiceMission.cs" id="1"]
 
 [node name="floodgate_sluice_op" type="Node2D"]
 script = ExtResource("1")

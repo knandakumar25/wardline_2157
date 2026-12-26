@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/apex_bastion_intro.gd" id="1"]
+[ext_resource type="Script" uid="uid://cqt2kok3cjhf8" path="res://scripts/ui/ApexBastionIntro.cs" id="1"]
 
 [node name="ApexBastionIntro" type="CanvasLayer"]
 layer = 40

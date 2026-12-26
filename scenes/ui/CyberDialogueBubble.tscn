@@ -1,6 +1,6 @@
 [gd_scene load_steps=7 format=3 uid="uid://cyber_dialogue_bubble_01"]
 
-[ext_resource type="Script" path="res://scripts/ui/cyber_dialogue_bubble.gd" id="1_bubble_script"]
+[ext_resource type="Script" uid="uid://ccxfqsudyfkng" path="res://scripts/ui/CyberDialogueBubble.cs" id="1_bubble_script"]
 [ext_resource type="Shader" path="res://assets/shaders/cyber_dialogue_bubble.gdshader" id="2_bubble_shader"]
 [ext_resource type="FontFile" path="res://assets/fonts/Orbitron-VariableFont.ttf" id="6_orbitron"]
 [ext_resource type="FontFile" path="res://assets/fonts/Rajdhani-Medium.ttf" id="7_rajdhani_med"]

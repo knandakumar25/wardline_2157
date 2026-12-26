@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scripts/gameplay/cyber_hazard_floor_2d.gd" id="1_hazard_script"]
+[ext_resource type="Script" uid="uid://8mxr0mmmk7t8" path="res://scripts/gameplay/CyberHazardFloor2D.cs" id="1_hazard_script"]
 
 [sub_resource type="Curve" id="Curve_sparks_scale"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]

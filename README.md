@@ -1,6 +1,6 @@
 # Wardline 2157
 
-A 2D cyber-action platformer with a twelve-mission campaign and a top-down open world, built in Godot 4.8 (C# and GDScript).
+A 2D cyber-action platformer with a twelve-mission campaign and a top-down open world, built in Godot 4.8 (C#).
 
 The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumentals, including a dedicated gameplay loop for each campaign mission. Continue after the final results to view the skippable campaign credits. The soundtrack record lists the cue assignments, local listening playlists, and 14 passing focused old-engine checks.
 
@@ -12,37 +12,45 @@ The game starts in the operating system's language if it is one of its 17, and i
 
 | Folder | What it holds |
 |---|---|
-| `scripts/` | C# and GDScript: actors, gameplay, managers, menus, UI, the open world and its cities. |
+| `scripts/` | C#: actors, gameplay, managers, menus, UI, the open world and its cities. |
 | `scenes/` | Menus, the twelve missions and operation levels, cutscenes, UI and world scenes. |
 | `assets/` | Art, audio, fonts, translations and the Wardline score. |
-| `addons/` | Godot plugins (`godot_ai`, `gdUnit4`, `phantom_camera` and others). |
-| `tests/` | GdUnit4 tests (`test_*.gd`, `ported/`). |
+| `addons/` | Godot plugins (`godot_ai` 4.6.4, `gdUnit4`, `phantom_camera` and others). |
+| `tests/` | C# tests (`rules/`, `scenes/`). |
 | `tools/` | Art, audio, cutscene and screenshot scripts. |
 | `docs/` | Open items, draw order, art list, translation sources and `PORT_BACK_TO_GODOT.md`. |
 | `reference/screenshots/` | Pictures of how each screen should look. Local only, not in Git: keep a backup. |
 
 The last tree of the earlier engine port is commit `d7a613ca` in the Git history.
 
-### C# to GDScript conversion (done 2026-12-20)
+### Language
 
-The game scripts are GDScript. The C# was deleted (last C# tree: any commit before the conversion; recover a file with `git show <commit>:<path>`). Epic Online Services (achievements and stats only) runs through the GDScript EOSG plugin; see `docs/EOS_PLAN.md`. What happened to the NUnit tests: `docs/NUNIT_PORT_STATUS.md`. Progress record: `docs/CONVERSION_TRACKER.md`.
+The game scripts are C# (ported back from GDScript; the GDScript was deleted on 2026-12-25). Epic Online Services (achievements, stats, optional sign-in and cloud saves) runs on Epic's EOS C# SDK; see `docs/EOS_PLAN.md`.
 
 ## Run
 
-- Needs Godot 4.8 (mono build). Open the folder in Godot and run the project (main scene is the main menu). No .NET SDK is needed: the project has no C#.
+- Needs the Godot 4.8 .NET (mono) build and a .NET SDK.
+- Download Epic's EOS C# SDK 1.20.1.3, run `python -I tools/setup_eos_sdk.py <zip>`, then `dotnet build "Wardline 2157.sln"`. Open the folder in Godot and run the project (main scene is the main menu).
 - Use the D-pad or arrow keys to move through the main menu.
 
 ## Saves
 
-- There is no sign-in screen and the game needs no connection. Saves never leave this computer.
+- Signing in is optional and the game needs no connection. A guest's saves never leave the computer.
 - Saves are one signed JSON file, `user://saves/local/saves.json` (`%APPDATA%\Godot\app_userdata\Wardline 2157\` on Windows). The previous write is kept as `saves.json.bak`; a damaged or edited file is set aside as `.corrupt`.
 - Saves from the earlier engine port are not imported.
 - Saved games can be deleted one at a time or all at once from Continue on the main menu.
 
+Signing in with Google or Amazon is optional (Windows, Settings, Account). It ties achievements to the account and keeps campaigns, settings and progression in EOS Player Data Storage (cloud saves). It needs `[google]`, `[amazon]` and an `[eos] encryption_key` in `eos_config.cfg`; never change that key once players have saves. The saves are compared at start, about every 30 seconds after a change, every 5 minutes otherwise, and when the account panel opens; they are only replaced while a menu is open. If both the cloud and the computer changed, the player chooses. The replaced copy is kept in `saves/local/` (`saves.json.before-cloud` or `cloud-replaced.json`). Upload and read-back have been tried on one computer; download to a second computer and the conflict choice have only been tested with a fake cloud. The account panel also asks for the account to be deleted (after signing in again) and links the privacy policy; nothing is deleted until the developer does it, using the website's admin page and Epic's Developer Portal. The steps are in the `delete-player-account` skill (`.claude/skills/` and `.agents/skills/`). See `docs/EOS_PLAN.md`. A Google or Amazon sign-in also reports the player to the website's AWS API (`[email] api` in `eos_config.cfg`), with the email address; one who has not yet given a username, phone number and country is sent to the website to do so.
+
+Email sign-in (test, 2026-12-24): a third button for the game's own accounts, kept by the website's AWS stack (no Cognito). The game opens the website, you sign in there, and the browser returns a one-time code to `localhost:8765`; `eos_config.cfg` names the addresses in `[email]` (`page`, `api`). A sign-in from the game worked on one computer on 2026-12-24. Not released.
+
 ## Test
 
-- Game rules and scenes: GdUnit4 suites in `tests/` and `tests/ported/` (command in `docs/agents/tech.md`).
-- Scene and GDScript tests: `& $G --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/<file>.gd --ignoreHeadlessMode` (`$G` is the Godot console executable). `run_tests.ps1` runs everything.
+- C# tests (`tests/rules/`, `tests/scenes/`): set `GODOT_BIN` to the .NET console executable, then `dotnet test "Wardline 2157.csproj" --settings .runsettings`. Release builds leave them and the C# developer tools in `tools/` out. All tests are C#; `run_tests.ps1` runs them all.
+- Release targets: itch.io, Windows, macOS, iOS, Linux and Android, with Steam and the Epic Games Store for Windows (no consoles). Xbox and PlayStation controllers show their own button images; Nintendo Switch support was removed. Only Windows is set up for export; Epic features run on Windows and, untested, on Android.
+- Title images: `python tools/art/render_titles.py <plate.png>` rewrites `assets/images/axiom_force_title_2d*.png`. Many other scripts under `tools/` still point at the old Unity folder and need their paths fixed before use.
+- Android startup library: `python -I tools/build_eos_android_plugin.py` builds `addons/eos_android/bin/eos-startup.aar` (needs JDK 17, Android platform 36, build-tools 36.1.0 and Epic's SDK; it does not export the game). The `eos_android` editor plugin adds it to Android exports. On Android the game uses the silent device login (achievements and stats); account sign-in and cloud saves stay Windows-only. No Android export or device has been tried.
+- The test runner lives in `addons/gdUnit4/bin/`; `.gitignore` makes an exception for it so clones include it.
 
 ## Side missions
 
@@ -51,6 +59,10 @@ After Mission 1, the mission select screen has a **Side missions** button. It li
 ## Export
 
 Opt-in and only on the owner's instruction. Windows is the only export target (the Linux, Android, macOS and iOS targets were removed on 2026-12-18): run `export.ps1 -Target windows` (Godot preset "Windows Desktop").
+
+Each preset's `exclude_filter` leaves `reference/`, `tests/`, `tools/`, `reports/`, `docs/`, `graphify-out/`, `android/`, `spritecook-assets.json` and the development add-ons out of the build. `gohud` and `phantom_camera` are used by the game and stay in. A new development folder or add-on must be added to the filter. This has not yet been checked with a real export.
+
+`THIRD_PARTY_NOTICES.txt` holds the licence notices for Godot, the EOS SDK, gohud, Phantom Camera and the fonts. `export.ps1` copies it beside the executable; upload it with the game. After upgrading Godot, a shipped add-on or a font, build and regenerate it: `& $G --headless --path . -s res://tools/licences/MakeNotices.cs`.
 
 ## Website
 

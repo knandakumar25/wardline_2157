@@ -1,0 +1,25 @@
+// The EOS startup library: one Godot Android plugin class. The versions match Godot 4.8's Android
+// build template (config.gradle). Godot and Epic's SDK are compile-only: the game's build supplies them.
+plugins {
+    id 'com.android.library' version '8.13.2'
+}
+
+android {
+    namespace 'org.wardline.eos'
+    compileSdk 36
+    buildToolsVersion '36.1.0'
+
+    defaultConfig {
+        minSdk 24
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    compileOnly 'org.godotengine:godot:4.8.0.stable'
+    compileOnly files('../../../thirdparty/eos_sdk/SDK/Bin/Android/static-stdc++/aar/eossdk-StaticSTDC-release.aar')
+}

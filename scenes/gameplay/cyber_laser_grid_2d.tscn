@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://scripts/gameplay/cyber_laser_grid_2d.gd" id="1_laser_script"]
+[ext_resource type="Script" uid="uid://dblb8tpa33iu6" path="res://scripts/gameplay/CyberLaserGrid2D.cs" id="1_laser_script"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/laser_hum.wav" id="2_laser_hum"]
 
 [sub_resource type="Gradient" id="Gradient_laser_light"]

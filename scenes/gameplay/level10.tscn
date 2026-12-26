@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://cybernexusmission01"]
 
-[ext_resource type="Script" path="res://scripts/gameplay/cyber_nexus_mission.gd" id="1_nexus"]
+[ext_resource type="Script" uid="uid://dh3qt3b6x4o84" path="res://scripts/gameplay/CyberNexusMission.cs" id="1_nexus"]
 
 [node name="level10" type="Node2D"]
 script = ExtResource("1_nexus")

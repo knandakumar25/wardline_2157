@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/cyber_grave_aftermath.gd" id="1"]
+[ext_resource type="Script" uid="uid://05l80ny3kqf7" path="res://scripts/ui/CyberGraveAftermath.cs" id="1"]
 
 [node name="CyberGraveAftermath" type="CanvasLayer"]
 layer = 40

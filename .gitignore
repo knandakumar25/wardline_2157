@@ -18,6 +18,8 @@ __pycache__/
 # .NET build output
 [Bb]in/
 [Oo]bj/
+# GdUnit4 keeps its command-line runner in bin/; without it a fresh clone cannot run tests
+!addons/gdUnit4/bin/
 *.TMP
 nuget.config
 
@@ -57,3 +59,8 @@ reports/
 
 # Epic Online Services ids and client secret (see docs/EOS_PLAN.md)
 eos_config.cfg
+
+# Epic EOS C# SDK, unpacked by tools/setup_eos_sdk.py; public repo, so never commit it
+thirdparty/eos_sdk/
+# Written by the gdUnit4 test adapter during `dotnet test`.
+gdunit4_testadapter_v5/

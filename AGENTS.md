@@ -1,6 +1,6 @@
 # Wardline 2157 (game)
 
-A 2D cyber-action platformer in Godot (GDScript only). Project facts are in `docs/agents/`; open work is in `docs/OPEN_ITEMS.md`.
+A 2D cyber-action platformer in Godot (C#). Project facts are in `docs/agents/`; open work is in `docs/OPEN_ITEMS.md`.
 
 ## Skills (mandatory before every edit)
 

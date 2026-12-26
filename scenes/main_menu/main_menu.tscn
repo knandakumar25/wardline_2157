@@ -2,15 +2,15 @@
 
 [ext_resource type="Environment" path="res://assets/themes/cyber_glow.tres" id="11_cyber_glow"]
 [ext_resource type="Theme" path="res://assets/themes/cyber_shogun.tres" id="10_cyber_theme"]
-[ext_resource type="Script" uid="uid://dwb0oa2hwjy3o" path="res://scripts/main_menu/main_menu.gd" id="1_hgd46"]
-[ext_resource type="Script" uid="uid://bgvgm3bikc78v" path="res://scripts/ui/audio_options.gd" id="3_audio_options"]
+[ext_resource type="Script" uid="uid://dyit1esx8e0wh" path="res://scripts/main_menu/MainMenu.cs" id="1_hgd46"]
+[ext_resource type="Script" uid="uid://3cgkgdc81kvp" path="res://scripts/ui/AudioOptions.cs" id="3_audio_options"]
 [ext_resource type="FontFile" path="res://assets/fonts/Orbitron-VariableFont.ttf" id="3_orbitron"]
 [ext_resource type="FontFile" path="res://assets/fonts/Rajdhani-Bold.ttf" id="4_rajdhani_bold"]
 [ext_resource type="FontFile" path="res://assets/fonts/Rajdhani-Regular.ttf" id="6_rajdhani_regular"]
-[ext_resource type="Script" path="res://scripts/ui/cyber_button.gd" id="4_cyber_btn_script"]
-[ext_resource type="Script" path="res://scripts/ui/cyber_dropdown.gd" id="4_cyber_dropdown"]
+[ext_resource type="Script" uid="uid://codsdhapi5gpa" path="res://scripts/ui/CyberButton.cs" id="4_cyber_btn_script"]
+[ext_resource type="Script" uid="uid://mgdda20474cl" path="res://scripts/ui/CyberDropdown.cs" id="4_cyber_dropdown"]
 
-[ext_resource type="Script" path="res://scripts/ui/animated_menu_backdrop.gd" id="20_backdrop"]
+[ext_resource type="Script" uid="uid://1awr3pnrf2v0" path="res://scripts/ui/AnimatedMenuBackdrop.cs" id="20_backdrop"]
 
 [node name="MainMenu" type="Control" unique_id=529692672]
 layout_mode = 3
@@ -31,7 +31,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("20_backdrop")
-setting = 0
+Setting = 0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1000000001]
 environment = ExtResource("11_cyber_glow")
@@ -69,50 +69,50 @@ theme_override_constants/separation = 16
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 script = ExtResource("4_cyber_btn_script")
-index_text = "01"
-main_text = "PLAY"
-sub_text = "// DEPLOY MISSION"
+IndexText = "01"
+MainText = "PLAY"
+SubText = "// DEPLOY MISSION"
 
 [node name="ContinueButton" type="Control" parent="ButtonContainer" unique_id=1219863040]
 visible = false
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 script = ExtResource("4_cyber_btn_script")
-index_text = "02"
-main_text = "CONTINUE"
-sub_text = "// RESUME OPERATION"
+IndexText = "02"
+MainText = "CONTINUE"
+SubText = "// RESUME OPERATION"
 
 [node name="Roster" type="Control" parent="ButtonContainer"]
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 script = ExtResource("4_cyber_btn_script")
-index_text = "03"
-main_text = "SQUAD ROSTER"
-sub_text = "// OPERATIVES & UPGRADES"
+IndexText = "03"
+MainText = "SQUAD ROSTER"
+SubText = "// OPERATIVES & UPGRADES"
 
 [node name="Instructions" type="Control" parent="ButtonContainer" unique_id=2063356946]
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 script = ExtResource("4_cyber_btn_script")
-index_text = "04"
-main_text = "HOW TO PLAY"
-sub_text = "// TACTICAL MANUAL"
+IndexText = "04"
+MainText = "HOW TO PLAY"
+SubText = "// TACTICAL MANUAL"
 
 [node name="Settings" type="Control" parent="ButtonContainer" unique_id=1423822794]
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 script = ExtResource("4_cyber_btn_script")
-index_text = "05"
-main_text = "SETTINGS"
-sub_text = "// SYSTEM CALIBRATION"
+IndexText = "05"
+MainText = "SETTINGS"
+SubText = "// SYSTEM CALIBRATION"
 
 [node name="QuitButton" type="Control" parent="ButtonContainer" unique_id=1176693379]
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 script = ExtResource("4_cyber_btn_script")
-index_text = "06"
-main_text = "QUIT"
-sub_text = "// EXIT TO SYSTEM"
+IndexText = "06"
+MainText = "QUIT"
+SubText = "// EXIT TO SYSTEM"
 
 [node name="ProfileContainer" type="Control" parent="."]
 layout_mode = 1
@@ -811,11 +811,9 @@ layout_mode = 2
 
 [connection signal="pressed" from="QuitPopup/VBoxContainer/ButtonContainer/YesButton" to="." method="_on_yes_pressed"]
 [connection signal="pressed" from="QuitPopup/VBoxContainer/ButtonContainer/NoButton" to="." method="_on_no_pressed"]
-[connection signal="pressed" from="SettingsPopup/VBoxContainer/AudioOptions/VBoxContainer/LanguageButton" to="." method="_on_language_button_pressed"]
 [connection signal="pressed" from="SettingsPopup/VBoxContainer/ButtonContainer/ApplyButton" to="." method="_on_apply_settings_pressed"]
 [connection signal="pressed" from="SettingsPopup/VBoxContainer/ButtonContainer/CloseButton" to="." method="_on_close_settings_pressed"]
 [connection signal="pressed" from="InstructionsPopup/VBoxContainer/CloseButton" to="." method="_on_close_instructions_pressed"]
-[connection signal="pressed" from="LanguagePopup/VBoxContainer/CloseButton" to="." method="_on_close_language_popup_pressed"]
 [connection signal="pressed" from="NewGamePopup/VBoxContainer/ButtonContainer/ConfirmButton" to="." method="_on_new_game_confirm_pressed"]
 [connection signal="pressed" from="NewGamePopup/VBoxContainer/ButtonContainer/CancelButton" to="." method="_on_new_game_cancel_pressed"]
 [connection signal="pressed" from="ContinuePopup/VBoxContainer/BackButton" to="." method="_on_continue_back_pressed"]

@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://bfh5vtjxuvdbx"]
 
-[ext_resource type="Script" path="res://scripts/actors/main_character.gd" id="1_de1be"]
+[ext_resource type="Script" uid="uid://cw5tj7xh62q70" path="res://scripts/actors/MainCharacter.cs" id="1_de1be"]
 [ext_resource type="AudioStream" uid="uid://b1fqj13jg2ww1" path="res://assets/music/arcade-game-jump-epic-stock-media-1-00-00.mp3" id="5_je6mw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y3844"]

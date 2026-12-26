@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
-    Runs the unit test suites for Wardline 2157: the C# tests (dotnet test) and the remaining GdUnit4 GDScript suites.
+    Runs the C# unit tests for Wardline 2157 (dotnet test).
     Run the full set only when the owner asks; for a change, run the affected tests (see docs/agents/tech.md).
 
 .PARAMETER Suite
-    Which tests to run: 'all', 'csharp' or 'gdunit'. Default is 'all'.
+    'all' or 'csharp'; both run the C# tests, which are the only tests in the suite.
 #>
 param(
-    [ValidateSet("all", "csharp", "gdunit")]
+    [ValidateSet("all", "csharp")]
     [string]$Suite = "all"
 )
 
@@ -20,33 +20,14 @@ Write-Host "======================================================" -ForegroundC
 
 $Results = @{}
 
-# Only the .NET build of Godot can load the C# scripts, so both suites use it.
+# Only the .NET build of Godot can load the C# scripts.
 $GodotExe = "C:\Users\karthiknk21\Desktop\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe"
 if ($env:GODOT_BIN) { $GodotExe = $env:GODOT_BIN }
 
 # C# tests
-if ($Suite -eq "all" -or $Suite -eq "csharp") {
-    $env:GODOT_BIN = $GodotExe
-    dotnet test "$ProjectRoot\Wardline 2157.csproj" --settings "$ProjectRoot\.runsettings"
-    $Results["C#"] = if ($LASTEXITCODE -eq 0) { "PASSED" } else { "FAILED" }
-}
-
-# GdUnit4 GDScript suites (they test the C# scripts, so build first)
-if ($Suite -eq "all" -or $Suite -eq "gdunit") {
-    dotnet build "$ProjectRoot\Wardline 2157.sln" -nologo -v q
-    if ($GodotExe -and (Test-Path $GodotExe)) {
-        # Invoke the console directly so the child engine's diagnostics and exit status reach this runner.
-        & $GodotExe --headless --language en --path $ProjectRoot -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/ --ignoreHeadlessMode
-        if ($LASTEXITCODE -eq 0) {
-            $Results["GdUnit4"] = "PASSED"
-        } else {
-            $Results["GdUnit4"] = "FAILED"
-        }
-    } else {
-        Write-Warning "Godot binary not found at $GodotExe. Skipping GdUnit4 tests."
-        $Results["GdUnit4"] = "SKIPPED"
-    }
-}
+$env:GODOT_BIN = $GodotExe
+dotnet test "$ProjectRoot\Wardline 2157.csproj" --settings "$ProjectRoot\.runsettings"
+$Results["C#"] = if ($LASTEXITCODE -eq 0) { "PASSED" } else { "FAILED" }
 
 Write-Host "`n======================================================" -ForegroundColor Cyan
 Write-Host "                 Test Suite Summary                   " -ForegroundColor Cyan

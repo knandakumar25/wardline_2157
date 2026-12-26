@@ -65,4 +65,33 @@ public class GameManagerTests
         _manager.SetGameState((GameManager.State)999);
         Assert.That(_manager.CurrentState, Is.EqualTo(initial));
     }
+
+    /// <summary>Each change raises one signal, in order, and repeating a state raises none, even while paused.</summary>
+    [GdUnit4.TestCase]
+    public void TransitionsSignalOnceEvenWhilePaused()
+    {
+        var emitted = new List<GameManager.State>();
+        _manager.Connect("StateChanged", Callable.From((int state) =>
+        {
+            Assert.That((int)_manager.CurrentState, Is.EqualTo(state), "state must change before the signal");
+            emitted.Add((GameManager.State)state);
+        }));
+        _manager.SetGameState(GameManager.State.MainMenu);
+        Assert.That(emitted, Is.Empty);
+        GameManager.State[] states =
+        {
+            GameManager.State.StoryIntro, GameManager.State.Gameplay, GameManager.State.Paused,
+            GameManager.State.Gameplay, GameManager.State.GameOver, GameManager.State.MainMenu,
+        };
+        foreach (var state in states)
+        {
+            _manager.SetGameState(state);
+            _manager.SetGameState(state);
+        }
+        Assert.That(emitted, Is.EqualTo(states));
+        SceneTest.Tree.Paused = true;
+        Assert.That(_manager.CanProcess(), Is.True);
+        _manager.SetGameState(GameManager.State.Paused);
+        Assert.That(_manager.CurrentState, Is.EqualTo(GameManager.State.Paused));
+    }
 }

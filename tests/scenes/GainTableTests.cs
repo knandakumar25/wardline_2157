@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Godot;
 using NUnit.Framework;
@@ -62,5 +63,24 @@ public class GainTableTests
         var table = new GainTable(MusicGain.TablePath, MusicGain.MaxGainDb);
         string first = MusicGain.Parse(Godot.FileAccess.GetFileAsString(MusicGain.TablePath)).Keys.First();
         Assert.That(table.Contains(first), Is.True);
+    }
+
+    /// <summary>
+    /// Each of the twelve campaign missions names its own score as a literal (docs/agents/godot.md), and every
+    /// score has a gain row, so nothing plays at the raw file level.
+    /// </summary>
+    [GdUnit4.TestCase]
+    public void EveryCampaignScoreIsLiteralAndHasAGain()
+    {
+        var literal = new Regex("MusicPath => \"(res://assets/music/wardline/mission-\\d\\d\\.ogg)\"");
+        var scores = DirAccess.GetFilesAt("res://scripts/gameplay")
+            .Where(file => file.EndsWith(".cs"))
+            .SelectMany(file => literal.Matches(Godot.FileAccess.GetFileAsString("res://scripts/gameplay/" + file)))
+            .Select(match => match.Groups[1].Value)
+            .ToList();
+        var expected = Enumerable.Range(1, 12).Select(number => $"res://assets/music/wardline/mission-{number:00}.ogg").ToList();
+        Assert.That(scores, Is.EquivalentTo(expected));
+        var gains = MusicGain.Parse(Godot.FileAccess.GetFileAsString(MusicGain.TablePath));
+        Assert.That(expected.Where(score => !gains.ContainsKey(score)), Is.Empty);
     }
 }

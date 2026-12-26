@@ -16,7 +16,7 @@ The game starts in the operating system's language if it is one of its 17, and i
 | `scenes/` | Menus, the twelve missions and operation levels, cutscenes, UI and world scenes. |
 | `assets/` | Art, audio, fonts, translations and the Wardline score. |
 | `addons/` | Godot plugins (`godot_ai` 4.6.4, `gdUnit4`, `phantom_camera` and others). |
-| `tests/` | C# tests (`rules/`, `scenes/`) and the GdUnit4 suites not yet translated (`test_*.gd`). |
+| `tests/` | C# tests (`rules/`, `scenes/`). |
 | `tools/` | Art, audio, cutscene and screenshot scripts. |
 | `docs/` | Open items, draw order, art list, translation sources and `PORT_BACK_TO_GODOT.md`. |
 | `reference/screenshots/` | Pictures of how each screen should look. Local only, not in Git: keep a backup. |
@@ -46,8 +46,7 @@ Email sign-in (test, 2026-12-24): a third button for the game's own accounts, ke
 
 ## Test
 
-- GDScript suites: `& $G --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/<file>.gd --ignoreHeadlessMode` (`$G` is the Godot console executable). `run_tests.ps1` runs the C# tests and the GDScript suites.
-- C# tests (`tests/rules/`, `tests/scenes/`): set `GODOT_BIN` to the .NET console executable, then `dotnet test "Wardline 2157.csproj" --settings .runsettings`. Release builds leave them out.
+- C# tests (`tests/rules/`, `tests/scenes/`): set `GODOT_BIN` to the .NET console executable, then `dotnet test "Wardline 2157.csproj" --settings .runsettings`. Release builds leave them and the C# developer tools in `tools/` out. All tests are C#; `run_tests.ps1` runs them all.
 - The test runner lives in `addons/gdUnit4/bin/`; `.gitignore` makes an exception for it so clones include it.
 
 ## Side missions
@@ -60,7 +59,7 @@ Opt-in and only on the owner's instruction. Windows is the only export target (t
 
 Each preset's `exclude_filter` leaves `reference/`, `tests/`, `tools/`, `reports/`, `docs/`, `graphify-out/`, `android/`, `spritecook-assets.json` and the development add-ons out of the build. `gohud` and `phantom_camera` are used by the game and stay in. A new development folder or add-on must be added to the filter. This has not yet been checked with a real export.
 
-`THIRD_PARTY_NOTICES.txt` holds the licence notices for Godot, the EOS SDK, gohud, Phantom Camera and the fonts. `export.ps1` copies it beside the executable; upload it with the game. After upgrading Godot, a shipped add-on or a font, regenerate it: `& $G --headless --path . -s res://tools/licences/make_notices.gd`.
+`THIRD_PARTY_NOTICES.txt` holds the licence notices for Godot, the EOS SDK, gohud, Phantom Camera and the fonts. `export.ps1` copies it beside the executable; upload it with the game. After upgrading Godot, a shipped add-on or a font, build and regenerate it: `& $G --headless --path . -s res://tools/licences/MakeNotices.cs`.
 
 ## Website
 

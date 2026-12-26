@@ -9,9 +9,14 @@
     <Nullable>annotations</Nullable>
   </PropertyGroup>
 
-  <!-- Epic's sources pick the native library name from this constant. Android is stage 6 of the port. -->
+  <!-- Epic's sources pick the native library and startup call from these constants. -->
   <PropertyGroup Condition="'$(GodotTargetPlatform)' == 'windows'">
     <DefineConstants>$(DefineConstants);EOS_PLATFORM_WINDOWS_64</DefineConstants>
+  </PropertyGroup>
+
+  <!-- On Android the library is Epic's AAR, added to the Gradle build by addons/eos_android. -->
+  <PropertyGroup Condition="'$(GodotTargetPlatform)' == 'android'">
+    <DefineConstants>$(DefineConstants);__ANDROID__</DefineConstants>
   </PropertyGroup>
 
   <!-- The native library sits next to the built assembly, where the runtime looks for it. -->

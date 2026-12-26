@@ -25,11 +25,12 @@ public sealed class EosPlatform
 
     /// <summary>
     /// Loads the native library from beside the game (an export) or the build output (the editor, where
-    /// assemblies are loaded from memory). Returns false when it cannot be found.
+    /// assemblies are loaded from memory). Returns false when it cannot be found. On Android there is
+    /// nothing to do: the startup plugin (addons/eos_android) loaded it before the game started.
     /// </summary>
     private static bool LoadLibrary()
     {
-        if (_libraryLoaded)
+        if (_libraryLoaded || OS.HasFeature("android"))
             return true;
         string[] folders =
         {
@@ -53,19 +54,14 @@ public sealed class EosPlatform
     {
         if (Handle != null)
             return true;
-        if (!OS.HasFeature("windows") || !LoadLibrary())
+        if (!(OS.HasFeature("windows") || OS.HasFeature("android")) || !LoadLibrary())
         {
             GD.Print("EOS: the SDK is not available here, playing offline.");
             return false;
         }
         if (!_initialized)
         {
-            var init = new InitializeOptions
-            {
-                ProductName = ProjectSettings.GetSetting("application/config/name", "Wardline 2157").AsString(),
-                ProductVersion = "1.0",
-            };
-            Result started = PlatformInterface.Initialize(ref init);
+            Result started = InitializeSdk();
             if (started is not (Result.Success or Result.AlreadyConfigured))
             {
                 GD.Print($"EOS: could not start ({started}), playing offline.");
@@ -88,6 +84,24 @@ public sealed class EosPlatform
         if (Handle == null)
             GD.Print("EOS: the platform was not created, playing offline.");
         return Handle != null;
+    }
+
+    /// <summary>
+    /// Initializes the SDK with the game's name. Android has its own options type; its directories are
+    /// left to the SDK's defaults.
+    /// </summary>
+    private static Result InitializeSdk()
+    {
+#if __ANDROID__
+        var options = new AndroidInitializeOptions
+#else
+        var options = new InitializeOptions
+#endif
+        {
+            ProductName = ProjectSettings.GetSetting("application/config/name", "Wardline 2157").AsString(),
+            ProductVersion = "1.0",
+        };
+        return PlatformInterface.Initialize(ref options);
     }
 
     /// <summary>Runs pending SDK work and callbacks; call once a frame.</summary>

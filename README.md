@@ -48,6 +48,7 @@ Email sign-in (test, 2026-12-24): a third button for the game's own accounts, ke
 
 - C# tests (`tests/rules/`, `tests/scenes/`): set `GODOT_BIN` to the .NET console executable, then `dotnet test "Wardline 2157.csproj" --settings .runsettings`. Release builds leave them and the C# developer tools in `tools/` out. All tests are C#; `run_tests.ps1` runs them all.
 - Title images: `python tools/art/render_titles.py <plate.png>` rewrites `assets/images/axiom_force_title_2d*.png`. Many other scripts under `tools/` still point at the old Unity folder and need their paths fixed before use.
+- Android startup library: `python -I tools/build_eos_android_plugin.py` builds `addons/eos_android/bin/eos-startup.aar` (needs JDK 17, Android platform 36, build-tools 36.1.0 and Epic's SDK; it does not export the game). The `eos_android` editor plugin adds it to Android exports. On Android the game uses the silent device login (achievements and stats); account sign-in and cloud saves stay Windows-only. No Android export or device has been tried.
 - The test runner lives in `addons/gdUnit4/bin/`; `.gitignore` makes an exception for it so clones include it.
 
 ## Side missions

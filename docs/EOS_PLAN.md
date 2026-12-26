@@ -40,6 +40,7 @@ Achievement icons (locked and unlocked, 512x512) are in `store/eos_achievements/
 ## Notes
 
 - Android: the plugin requires **Use Gradle Build** in the Android export preset and a minimum SDK it states in the export dialog. EOS sends a device identifier to Epic, so declare it in the Play Store data safety form.
+- Android (2026-12-26, C# SDK): `addons/eos_android/` replaces the removed add-on's Android code. Build its library with `python -I tools/build_eos_android_plugin.py`, then export with the Android build template installed. The C# side (`__ANDROID__` in the `.csproj`, `EosPlatform`) compiles for Android; device login only, account sign-in stays Windows-only. Not done: any export or device test.
 - Headless tests while the editor is open: the editor locks the plugin's temporary library copy and a second Godot cannot load the plugin. Close the editor first.
 - First blood means the first enemy defeated (Mission 1 has no encounters).
 

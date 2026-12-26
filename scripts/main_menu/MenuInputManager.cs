@@ -170,8 +170,8 @@ public partial class MenuInputManager : Node
 	}
 
 	/// <summary>
-	/// Prompt styles in menu order with their saved numbers. The original Xbox, PlayStation and
-	/// Nintendo numbers (1-3) now mean the newest consoles; Xbox 360 and Xbox One were appended (5, 6).
+	/// Prompt styles in menu order with their saved numbers. The original Xbox and PlayStation
+	/// numbers (1, 2) now mean the newest consoles; Xbox 360 and Xbox One were appended (5, 6).
 	/// </summary>
 	private static readonly (string Name, PromptTypes.GlyphStyle Value)[] StyleChoices = {
 		("Automatic", PromptTypes.GlyphStyle.AutoDetect),
@@ -179,7 +179,6 @@ public partial class MenuInputManager : Node
 		("Xbox One", PromptTypes.GlyphStyle.XboxOne),
 		("Xbox Series X|S", PromptTypes.GlyphStyle.Xbox),
 		("PlayStation 5", PromptTypes.GlyphStyle.PlayStation),
-		("Nintendo Switch 2", PromptTypes.GlyphStyle.NintendoSwitch),
 		("Keyboard", PromptTypes.GlyphStyle.Keyboard),
 	};
 

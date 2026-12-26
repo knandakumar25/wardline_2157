@@ -96,7 +96,7 @@ public class InputPromptServiceTests
         var south = Button(JoyButton.A);
         Bind(south);
         See(south);
-        foreach (var (style, label) in new[] { (GlyphStyle.Xbox, "A"), (GlyphStyle.PlayStation, "Cross"), (GlyphStyle.NintendoSwitch, "B") })
+        foreach (var (style, label) in new[] { (GlyphStyle.Xbox, "A"), (GlyphStyle.PlayStation, "Cross") })
         {
             Style(style);
             Assert.That(_service.GetBinding(Scratch), Is.EqualTo(label));
@@ -384,7 +384,7 @@ public class InputPromptServiceTests
         foreach (string language in new[] { "english", "arabic", "german" })
         {
             Language(language);
-            foreach (GlyphStyle style in new[] { GlyphStyle.Xbox, GlyphStyle.PlayStation, GlyphStyle.NintendoSwitch })
+            foreach (GlyphStyle style in new[] { GlyphStyle.Xbox, GlyphStyle.PlayStation })
             {
                 Style(style);
                 See(Press(Key.R));
@@ -403,7 +403,6 @@ public class InputPromptServiceTests
     [GdUnit4.TestCase(GlyphStyle.XboxOne, "xbox_one")]
     [GdUnit4.TestCase(GlyphStyle.Xbox, "xbox_series")]
     [GdUnit4.TestCase(GlyphStyle.PlayStation, "ps5")]
-    [GdUnit4.TestCase(GlyphStyle.NintendoSwitch, "switch2")]
     public void ConsoleStylesDrawImages(GlyphStyle style, string folder)
     {
         Bind(Button(JoyButton.A));

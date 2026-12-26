@@ -26,10 +26,9 @@ public class ControllerGlyphCatalogTests
     [GdUnit4.TestCase("DualSense Wireless Controller", 0x054C, 0x0CE6, PromptTypes.GlyphSet.Ps5)]
     [GdUnit4.TestCase("DualSense Edge", 0x054C, 0x0DF2, PromptTypes.GlyphSet.Ps5)]
     [GdUnit4.TestCase("PS4 Controller", 0x054C, 0x09CC, PromptTypes.GlyphSet.Ps5)]
-    [GdUnit4.TestCase("Nintendo Switch Pro Controller", 0x057E, 0x2009, PromptTypes.GlyphSet.Switch2)]
-    [GdUnit4.TestCase("Joy-Con 2 (R)", 0x057E, 0x2066, PromptTypes.GlyphSet.Switch2)]
+    [GdUnit4.TestCase("Nintendo Switch Pro Controller", 0x057E, 0x2009, PromptTypes.GlyphSet.None)]
     [GdUnit4.TestCase("Logitech F310", 0x046D, 0xC216, PromptTypes.GlyphSet.None)]
-    /// <summary>USB IDs choose the closest set; DualShock 4 shows PS5 and every Nintendo pad shows Switch 2.</summary>
+    /// <summary>USB IDs choose the closest set; DualShock 4 shows PS5 other brands keep text.</summary>
     public void VendorAndProductIdsPickTheClosestSet(string name, int vendor, int product, PromptTypes.GlyphSet expected) =>
         Assert.That(ControllerGlyphCatalog.Detect(name, vendor, product), Is.EqualTo(expected));
 
@@ -40,8 +39,6 @@ public class ControllerGlyphCatalogTests
     [GdUnit4.TestCase("XInput Controller", PromptTypes.GlyphSet.XboxSeries)]
     [GdUnit4.TestCase("Sony DualSense Wireless Controller", PromptTypes.GlyphSet.Ps5)]
     [GdUnit4.TestCase("DualShock 4", PromptTypes.GlyphSet.Ps5)]
-    [GdUnit4.TestCase("Nintendo Switch 2 Pro Controller", PromptTypes.GlyphSet.Switch2)]
-    [GdUnit4.TestCase("Joy-Con (L)", PromptTypes.GlyphSet.Switch2)]
     [GdUnit4.TestCase("Retro Series Arcade Stick", PromptTypes.GlyphSet.None)]
     [GdUnit4.TestCase("Generic USB Joystick", PromptTypes.GlyphSet.None)]
     [GdUnit4.TestCase("", PromptTypes.GlyphSet.None)]
@@ -51,10 +48,9 @@ public class ControllerGlyphCatalogTests
 
     [GdUnit4.TestCase(PromptTypes.GlyphStyle.Xbox, PromptTypes.GlyphSet.XboxSeries)]
     [GdUnit4.TestCase(PromptTypes.GlyphStyle.PlayStation, PromptTypes.GlyphSet.Ps5)]
-    [GdUnit4.TestCase(PromptTypes.GlyphStyle.NintendoSwitch, PromptTypes.GlyphSet.Switch2)]
     [GdUnit4.TestCase(PromptTypes.GlyphStyle.Xbox360, PromptTypes.GlyphSet.Xbox360)]
     [GdUnit4.TestCase(PromptTypes.GlyphStyle.XboxOne, PromptTypes.GlyphSet.XboxOne)]
-    /// <summary>Saved style numbers 1-3 keep loading and now mean the newest consoles; 5 and 6 were appended.</summary>
+    /// <summary>Saved style numbers 1 and 2 keep loading and now mean the newest consoles; 5 and 6 were appended.</summary>
     public void SavedStylesForceTheirSet(PromptTypes.GlyphStyle style, PromptTypes.GlyphSet expected) =>
         Assert.That(ControllerGlyphCatalog.ForcedSet(style), Is.EqualTo(expected));
 
@@ -65,8 +61,8 @@ public class ControllerGlyphCatalogTests
         Assert.That(ControllerGlyphCatalog.ForcedSet(PromptTypes.GlyphStyle.AutoDetect), Is.EqualTo(PromptTypes.GlyphSet.None));
         Assert.That(ControllerGlyphCatalog.ForcedSet(PromptTypes.GlyphStyle.Keyboard), Is.EqualTo(PromptTypes.GlyphSet.None));
         Assert.That(new[] { (int)PromptTypes.GlyphStyle.AutoDetect, (int)PromptTypes.GlyphStyle.Xbox, (int)PromptTypes.GlyphStyle.PlayStation,
-            (int)PromptTypes.GlyphStyle.NintendoSwitch, (int)PromptTypes.GlyphStyle.Keyboard, (int)PromptTypes.GlyphStyle.Xbox360,
-            (int)PromptTypes.GlyphStyle.XboxOne }, Is.EqualTo(new[] { 0, 1, 2, 3, 4, 5, 6 }));
+            (int)PromptTypes.GlyphStyle.Keyboard, (int)PromptTypes.GlyphStyle.Xbox360,
+            (int)PromptTypes.GlyphStyle.XboxOne }, Is.EqualTo(new[] { 0, 1, 2, 4, 5, 6 }));
     }
 
     /// <summary>Console export feature tags pick their set; a desktop build picks none.</summary>
@@ -75,7 +71,6 @@ public class ControllerGlyphCatalogTests
     {
         Assert.That(ControllerGlyphCatalog.PlatformSet(f => f == "xbox"), Is.EqualTo(PromptTypes.GlyphSet.XboxSeries));
         Assert.That(ControllerGlyphCatalog.PlatformSet(f => f == "ps5"), Is.EqualTo(PromptTypes.GlyphSet.Ps5));
-        Assert.That(ControllerGlyphCatalog.PlatformSet(f => f == "switch2"), Is.EqualTo(PromptTypes.GlyphSet.Switch2));
         Assert.That(ControllerGlyphCatalog.PlatformSet(f => f is "windows" or "pc"), Is.EqualTo(PromptTypes.GlyphSet.None));
     }
 
@@ -90,8 +85,8 @@ public class ControllerGlyphCatalogTests
             Is.EqualTo(root + "xbox_360/back.png"));
         Assert.That(ControllerGlyphCatalog.Path(PromptTypes.GlyphSet.Ps5, PromptTypes.InputKind.ControllerAxis, (int)JoyAxis.TriggerLeft, 1),
             Is.EqualTo(root + "ps5/trigger_left.png"));
-        Assert.That(ControllerGlyphCatalog.Path(PromptTypes.GlyphSet.Switch2, PromptTypes.InputKind.ControllerAxis, (int)JoyAxis.LeftY, -1),
-            Is.EqualTo(root + "switch2/stick_left_up.png"));
+        Assert.That(ControllerGlyphCatalog.Path(PromptTypes.GlyphSet.XboxOne, PromptTypes.InputKind.ControllerAxis, (int)JoyAxis.LeftY, -1),
+            Is.EqualTo(root + "xbox_one/stick_left_up.png"));
         Assert.That(ControllerGlyphCatalog.Path(PromptTypes.GlyphSet.Ps5, PromptTypes.InputKind.ControllerButton, (int)JoyButton.Guide, 0), Is.Empty);
         Assert.That(ControllerGlyphCatalog.Path(PromptTypes.GlyphSet.None, PromptTypes.InputKind.ControllerButton, (int)JoyButton.A, 0), Is.Empty);
         Assert.That(ControllerGlyphCatalog.Path(PromptTypes.GlyphSet.XboxSeries, PromptTypes.InputKind.Keyboard, (int)Key.Space, 0), Is.Empty);
@@ -101,7 +96,6 @@ public class ControllerGlyphCatalogTests
     [GdUnit4.TestCase(PromptTypes.GlyphSet.XboxOne)]
     [GdUnit4.TestCase(PromptTypes.GlyphSet.XboxSeries)]
     [GdUnit4.TestCase(PromptTypes.GlyphSet.Ps5)]
-    [GdUnit4.TestCase(PromptTypes.GlyphSet.Switch2)]
     /// <summary>Every file a set names exists as a 128x128 PNG, and every mapped binding resolves to one of them.</summary>
     public void EveryFileExistsAt128Pixels(PromptTypes.GlyphSet set)
     {

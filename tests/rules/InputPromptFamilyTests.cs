@@ -17,8 +17,7 @@ public class InputPromptFamilyTests
     [GdUnit4.TestCase("Sony DualSense Wireless Controller", PromptTypes.ControllerFamily.PlayStation)]
     [GdUnit4.TestCase("DualShock 4", PromptTypes.ControllerFamily.PlayStation)]
     [GdUnit4.TestCase("PS5 Controller", PromptTypes.ControllerFamily.PlayStation)]
-    [GdUnit4.TestCase("Nintendo Switch Pro Controller", PromptTypes.ControllerFamily.Nintendo)]
-    [GdUnit4.TestCase("Joy-Con (L)", PromptTypes.ControllerFamily.Nintendo)]
+    [GdUnit4.TestCase("Nintendo Switch Pro Controller", PromptTypes.ControllerFamily.Unknown)]
     [GdUnit4.TestCase("Logitech F310", PromptTypes.ControllerFamily.Unknown)]
     [GdUnit4.TestCase("Generic USB Joystick", PromptTypes.ControllerFamily.Unknown)]
     [GdUnit4.TestCase("", PromptTypes.ControllerFamily.Unknown)]
@@ -28,7 +27,6 @@ public class InputPromptFamilyTests
 
     [GdUnit4.TestCase(PromptTypes.ControllerFamily.Xbox, "A", "B", "X", "Y")]
     [GdUnit4.TestCase(PromptTypes.ControllerFamily.PlayStation, "Cross", "Circle", "Square", "Triangle")]
-    [GdUnit4.TestCase(PromptTypes.ControllerFamily.Nintendo, "B", "A", "Y", "X")]
     [GdUnit4.TestCase(PromptTypes.ControllerFamily.Unknown, "South face", "East face", "West face", "North face")]
     /// <summary>Family naming changes never move the four physical face-button functions.</summary>
     public void LabelsFollowPhysicalPositionsAcrossFamilies(PromptTypes.ControllerFamily family, string south, string east, string west, string north)

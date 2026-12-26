@@ -18,7 +18,7 @@ public static class ControllerGlyphCatalog
     public const string Root = "res://assets/ui/input_prompts/";
 
     /// <summary>USB vendor IDs used to pick a set before falling back to the reported name.</summary>
-    public const int Microsoft = 0x045E, Sony = 0x054C, Nintendo = 0x057E;
+    public const int Microsoft = 0x045E, Sony = 0x054C;
 
     /// <summary>Folder name for a set, or "" for none.</summary>
     public static string Folder(GlyphSet set) => set switch
@@ -27,7 +27,6 @@ public static class ControllerGlyphCatalog
         GlyphSet.XboxOne => "xbox_one",
         GlyphSet.XboxSeries => "xbox_series",
         GlyphSet.Ps5 => "ps5",
-        GlyphSet.Switch2 => "switch2",
         _ => "",
     };
 
@@ -36,7 +35,6 @@ public static class ControllerGlyphCatalog
     {
         GlyphSet.Xbox360 or GlyphSet.XboxOne or GlyphSet.XboxSeries => ControllerFamily.Xbox,
         GlyphSet.Ps5 => ControllerFamily.PlayStation,
-        GlyphSet.Switch2 => ControllerFamily.Nintendo,
         _ => ControllerFamily.Unknown,
     };
 
@@ -130,8 +128,6 @@ public static class ControllerGlyphCatalog
                 };
             case Sony:
                 return GlyphSet.Ps5;
-            case Nintendo:
-                return GlyphSet.Switch2;
             default:
                 return FromName(name, GlyphSet.None);
         }
@@ -170,7 +166,6 @@ public static class ControllerGlyphCatalog
         {
             ControllerFamily.Xbox => GlyphSet.XboxSeries,
             ControllerFamily.PlayStation => GlyphSet.Ps5,
-            ControllerFamily.Nintendo => GlyphSet.Switch2,
             _ => fallback,
         };
     }
@@ -180,7 +175,6 @@ public static class ControllerGlyphCatalog
     {
         GlyphStyle.Xbox => GlyphSet.XboxSeries,
         GlyphStyle.PlayStation => GlyphSet.Ps5,
-        GlyphStyle.NintendoSwitch => GlyphSet.Switch2,
         GlyphStyle.Xbox360 => GlyphSet.Xbox360,
         GlyphStyle.XboxOne => GlyphSet.XboxOne,
         _ => GlyphSet.None,
@@ -190,6 +184,5 @@ public static class ControllerGlyphCatalog
     public static GlyphSet PlatformSet(Func<string, bool> hasFeature) =>
         hasFeature("xbox") ? GlyphSet.XboxSeries
         : hasFeature("ps5") ? GlyphSet.Ps5
-        : hasFeature("switch2") ? GlyphSet.Switch2
         : GlyphSet.None;
 }

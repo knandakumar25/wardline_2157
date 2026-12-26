@@ -194,7 +194,7 @@ public partial class InputPromptService : Node
     /// <summary>Changes labels without disabling devices; optionally persists the style.</summary>
     public void SetStyle(int value, bool persist = true)
     {
-        Style = value >= 0 && value <= (int)GlyphStyle.XboxOne ? (GlyphStyle)value : GlyphStyle.AutoDetect;
+        Style = Enum.IsDefined((GlyphStyle)value) ? (GlyphStyle)value : GlyphStyle.AutoDetect;
         if (persist && IsInsideTree() && SessionManager.Instance != null
             && !SessionManager.Instance.WriteState("input_prompt_settings", new Dict { { "glyph_style", (int)Style } }))
             GD.PushWarning("Input prompt settings were not saved: sign in to keep them on your account.");

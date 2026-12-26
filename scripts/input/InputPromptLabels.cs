@@ -15,8 +15,6 @@ public static class InputPromptLabels
         bool Has(params string[] words) => words.Any(word => name.Contains(word, StringComparison.Ordinal));
         if (Has("playstation", "dualshock", "dualsense", "sony", "ps4", "ps5"))
             return ControllerFamily.PlayStation;
-        if (Has("nintendo", "switch", "joy-con"))
-            return ControllerFamily.Nintendo;
         return Has("xbox", "xinput", "microsoft") ? ControllerFamily.Xbox : ControllerFamily.Unknown;
     }
 
@@ -29,23 +27,21 @@ public static class InputPromptLabels
             {
                 ControllerFamily.Xbox => new[] { "A", "B", "X", "Y" },
                 ControllerFamily.PlayStation => new[] { "Cross", "Circle", "Square", "Triangle" },
-                ControllerFamily.Nintendo => new[] { "B", "A", "Y", "X" },
                 _ => new[] { "South face", "East face", "West face", "North face" },
             };
             return faces[code];
         }
         bool ps = family == ControllerFamily.PlayStation;
-        bool nintendo = family == ControllerFamily.Nintendo;
         bool xbox = family == ControllerFamily.Xbox;
         return (JoyButton)code switch
         {
-            JoyButton.Back => ps ? "Create / Share" : nintendo ? "Minus" : "Back / View",
-            JoyButton.Start => ps ? "Options" : nintendo ? "Plus" : "Start / Menu",
+            JoyButton.Back => ps ? "Create / Share" : "Back / View",
+            JoyButton.Start => ps ? "Options" : "Start / Menu",
             JoyButton.Guide => "Guide",
             JoyButton.LeftStick => "Left stick press",
             JoyButton.RightStick => "Right stick press",
-            JoyButton.LeftShoulder => ps ? "L1" : nintendo ? "L" : xbox ? "LB" : "Left shoulder",
-            JoyButton.RightShoulder => ps ? "R1" : nintendo ? "R" : xbox ? "RB" : "Right shoulder",
+            JoyButton.LeftShoulder => ps ? "L1" : xbox ? "LB" : "Left shoulder",
+            JoyButton.RightShoulder => ps ? "R1" : xbox ? "RB" : "Right shoulder",
             JoyButton.DpadUp => "D-pad up",
             JoyButton.DpadDown => "D-pad down",
             JoyButton.DpadLeft => "D-pad left",
@@ -58,7 +54,6 @@ public static class InputPromptLabels
     public static string AxisLabel(JoyAxis axis, float direction, ControllerFamily family)
     {
         bool ps = family == ControllerFamily.PlayStation;
-        bool nintendo = family == ControllerFamily.Nintendo;
         bool xbox = family == ControllerFamily.Xbox;
         switch (axis)
         {
@@ -66,8 +61,8 @@ public static class InputPromptLabels
             case JoyAxis.LeftY: return direction < 0 ? "Left stick up" : "Left stick down";
             case JoyAxis.RightX: return direction < 0 ? "Right stick left" : "Right stick right";
             case JoyAxis.RightY: return direction < 0 ? "Right stick up" : "Right stick down";
-            case JoyAxis.TriggerLeft: return ps ? "L2" : nintendo ? "ZL" : xbox ? "LT" : "Left trigger";
-            case JoyAxis.TriggerRight: return ps ? "R2" : nintendo ? "ZR" : xbox ? "RT" : "Right trigger";
+            case JoyAxis.TriggerLeft: return ps ? "L2" : xbox ? "LT" : "Left trigger";
+            case JoyAxis.TriggerRight: return ps ? "R2" : xbox ? "RT" : "Right trigger";
             default:
                 int sign = Math.Sign((int)direction);
                 return $"Axis {(int)axis} {(direction > 0 ? "+" : "")}{sign}";

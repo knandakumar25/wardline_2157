@@ -1,0 +1,101 @@
+# Compiles the game and runs its C# tests on Windows, macOS and Linux.
+#
+# It runs only when started by hand (Actions > Check > Run workflow). It does not export, sign or upload
+# anything, and uses no Epic account settings.
+#
+# Epic's C# SDK may not be redistributed, so it is not in this public repository. Set up once:
+#   1. A private repository with a release that has the SDK zip (EOS-SDK-CSharp-*.zip) attached.
+#   2. Repository variable EOS_SDK_REPO: that repository, as owner/name.
+#   3. Repository secret EOS_SDK_TOKEN: a fine-grained token with read access to that repository's
+#      contents and nothing else.
+name: Check
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_filter:
+        description: "dotnet test filter, for example FullyQualifiedName~PlatformBuildTests (empty runs every test)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.8-stable"
+
+jobs:
+  check:
+    strategy:
+      # One system failing must not hide the results of the others.
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            godot: Godot_v4.8-stable_mono_win64.zip
+            exe: Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe
+          - os: macos-latest
+            godot: Godot_v4.8-stable_mono_macos.arm64.zip
+            exe: Godot_mono.app/Contents/MacOS/Godot
+          - os: ubuntu-latest
+            godot: Godot_v4.8-stable_mono_linux_x86_64.zip
+            exe: Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Get Epic's SDK
+        env:
+          GH_TOKEN: ${{ secrets.EOS_SDK_TOKEN }}
+          EOS_SDK_REPO: ${{ vars.EOS_SDK_REPO }}
+        run: |
+          if [ -z "$GH_TOKEN" ] || [ -z "$EOS_SDK_REPO" ]; then
+            echo "::error::Set the EOS_SDK_REPO variable and the EOS_SDK_TOKEN secret (see the top of check.yml)."
+            exit 1
+          fi
+          gh release download --repo "$EOS_SDK_REPO" --pattern 'EOS-SDK-CSharp-*.zip' --dir "$RUNNER_TEMP/eos"
+          python=python3
+          if [ "$RUNNER_OS" = "Windows" ]; then python=python; fi
+          "$python" -I tools/setup_eos_sdk.py "$RUNNER_TEMP"/eos/EOS-SDK-CSharp-*.zip
+
+      - name: Get Godot
+        env:
+          ARCHIVE: ${{ matrix.godot }}
+          EXECUTABLE: ${{ matrix.exe }}
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION"
+          mkdir "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          curl -fsSL -O "$base/$ARCHIVE" -O "$base/SHA512-SUMS.txt"
+          grep " $ARCHIVE\$" SHA512-SUMS.txt > expected.txt
+          if command -v sha512sum > /dev/null; then sha512sum -c expected.txt; else shasum -a 512 -c expected.txt; fi
+          unzip -q "$ARCHIVE"
+          godot="$RUNNER_TEMP/godot/$EXECUTABLE"
+          if [ "$RUNNER_OS" = "Windows" ]; then godot="$(cygpath -w "$godot")"; fi
+          echo "GODOT_BIN=$godot" >> "$GITHUB_ENV"
+
+      - name: Compile
+        run: dotnet build "Wardline 2157.sln"
+
+      - name: Import assets
+        run: '"$GODOT_BIN" --headless --path . --import'
+
+      - name: Test
+        env:
+          TEST_FILTER: ${{ inputs.test_filter }}
+        run: |
+          filter=()
+          if [ -n "$TEST_FILTER" ]; then filter=(--filter "$TEST_FILTER"); fi
+          # The full run is longer than the 30-minute limit in .runsettings.
+          dotnet test "Wardline 2157.csproj" --settings .runsettings ${filter[@]+"${filter[@]}"} -- RunConfiguration.TestSessionTimeout=5400000

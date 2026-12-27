@@ -14,6 +14,17 @@
     <DefineConstants>$(DefineConstants);EOS_PLATFORM_WINDOWS_64</DefineConstants>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(GodotTargetPlatform)' == 'linuxbsd'">
+    <DefineConstants>$(DefineConstants);EOS_PLATFORM_LINUX_64</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(GodotTargetPlatform)' == 'macos'">
+    <DefineConstants>$(DefineConstants);EOS_PLATFORM_OSX</DefineConstants>
+  </PropertyGroup>
+  <!-- The iOS library is Epic's framework, added to the Xcode project by addons/eos_ios. -->
+  <PropertyGroup Condition="'$(GodotTargetPlatform)' == 'ios'">
+    <DefineConstants>$(DefineConstants);__IOS__</DefineConstants>
+  </PropertyGroup>
+
   <!-- On Android the library is Epic's AAR, added to the Gradle build by addons/eos_android. -->
   <PropertyGroup Condition="'$(GodotTargetPlatform)' == 'android'">
     <DefineConstants>$(DefineConstants);__ANDROID__</DefineConstants>
@@ -22,6 +33,12 @@
   <!-- The native library sits next to the built assembly, where the runtime looks for it. -->
   <ItemGroup Condition="'$(GodotTargetPlatform)' == 'windows'">
     <None Include="thirdparty\eos_sdk\SDK\Bin\EOSSDK-Win64-Shipping.dll" Link="EOSSDK-Win64-Shipping.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(GodotTargetPlatform)' == 'linuxbsd'">
+    <None Include="thirdparty\eos_sdk\SDK\Bin\libEOSSDK-Linux-Shipping.so" Link="libEOSSDK-Linux-Shipping.so" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(GodotTargetPlatform)' == 'macos'">
+    <None Include="thirdparty\eos_sdk\SDK\Bin\libEOSSDK-Mac-Shipping.dylib" Link="libEOSSDK-Mac-Shipping.dylib" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Tests run inside Godot through gdUnit4; they and the developer tools are left out of exported builds. NUnit is used only for

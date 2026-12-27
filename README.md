@@ -65,11 +65,12 @@ Email sign-in (test, 2026-12-24): a third button for the game's own accounts, ke
 ## Test
 
 - C# tests (`tests/rules/`, `tests/scenes/`): set `GODOT_BIN` to the .NET console executable, then `dotnet test "Wardline 2157.csproj" --settings .runsettings`. Release builds leave them and the C# developer tools in `tools/` out. All tests are C#; `run_tests.ps1` runs them all.
-- Release targets: itch.io, Windows, macOS, iOS, Linux and Android, with Steam and the Epic Games Store for Windows (no consoles). Xbox and PlayStation controllers show their own button images; Nintendo controllers are rejected: their input is ignored (not yet tried with a real one). Only Windows is set up for export; Epic features run on Windows and, untested, on Android.
+- GitHub check (`.github/workflows/check.yml`): compiles and tests on Windows, macOS and Linux, only when started by hand (Actions > Check > Run workflow). It does not export. Its one-time setup for Epic's SDK is described at the top of the file. Not yet run.
+- Release targets: itch.io, Windows, macOS, iOS, Linux and Android, with Steam and the Epic Games Store for Windows (no consoles). Xbox and PlayStation controllers show their own button images; Nintendo controllers are rejected: their input is ignored (not yet tried with a real one). Export presets exist for all five systems (no export has been run); Epic's achievements and stats are built for all five but have only run on Windows.
 - The game's version is `config/version` in `project.godot` (now 0.1.0); the main menu and game home show it. Raise it before each release. The game has no updater of its own; Steam and Epic deliver updates to their copies.
 - Controls in the 3D missions: WASD move, Shift run, F or left click attack, Q parry or ability, R special move, Space dodge, Tab change operative, Escape pause. left stick or D-pad move, stick click run, X or B attack, A or RB dodge, LB parry or ability (Oceanus's also fires a 16 m water bolt), right trigger special move, Y squad, Start pause. There is no jump.
 - Title images: `python tools/art/render_titles.py <plate.png>` rewrites `assets/images/axiom_force_title_2d*.png`. Many other scripts under `tools/` still point at the old Unity folder and need their paths fixed before use.
-- Android startup library: `python -I tools/build_eos_android_plugin.py` builds `addons/eos_android/bin/eos-startup.aar` (needs JDK 17, Android platform 36, build-tools 36.1.0 and Epic's SDK; it does not export the game). The `eos_android` editor plugin adds it to Android exports. On Android the game uses the silent device login (achievements and stats); account sign-in and cloud saves stay Windows-only. No Android export or device has been tried.
+- Android startup library: `python -I tools/build_eos_android_plugin.py` builds `addons/eos_android/bin/eos-startup.aar` (needs JDK 17, Android platform 36, build-tools 36.1.0 and Epic's SDK; it does not export the game). The `eos_android` editor plugin adds it to Android exports. On Android the game uses the silent device login (achievements and stats); account sign-in and cloud saves are on Windows, macOS and Linux only (tried on Windows only). No Android export or device has been tried.
 - The test runner lives in `addons/gdUnit4/bin/`; `.gitignore` makes an exception for it so clones include it.
 
 ## Side missions
@@ -78,7 +79,7 @@ After Mission 1, the mission select screen has a **Side missions** button. It li
 
 ## Export
 
-Opt-in and only on the owner's instruction. Windows is the only export target (the Linux, Android, macOS and iOS targets were removed on 2026-12-18): run `export.ps1 -Target windows` (Godot preset "Windows Desktop").
+Opt-in and only on the owner's instruction: `export.ps1 -Target windows|linux|macos|ios` writes to `build/<target>/`. Windows, Linux and macOS can be exported from Windows; a macOS release still needs signing and notarizing on a Mac. iOS can only be exported on a Mac, after a bundle identifier and signing are set. Android is not handled by the script. No export has been run.
 
 Each preset's `exclude_filter` leaves `reference/`, `tests/`, `tools/`, `reports/`, `docs/`, `graphify-out/`, `android/`, `spritecook-assets.json` and the development add-ons out of the build. `gohud` and `phantom_camera` are used by the game and stay in. A new development folder or add-on must be added to the filter. This has not yet been checked with a real export.
 

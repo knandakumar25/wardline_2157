@@ -117,13 +117,13 @@ public partial class MainMenu : Control
 	}
 
 	/// <summary>
-	/// Puts an Account button between Apply and Close in the settings popup. Windows only: the sign-in
-	/// returns to a listener on this computer, which has not been built or tried for other systems.
+	/// Puts an Account button between Apply and Close in the settings popup. Desktop only
+	/// (<see cref="OAuthSignIn.Available"/>): the sign-in returns to a listener on this computer.
 	/// </summary>
 	private void AddAccountButton()
 	{
 		var row = GetNodeOrNull<HBoxContainer>("SettingsPopup/VBoxContainer/ButtonContainer");
-		if (row == null || !OS.HasFeature("windows"))
+		if (row == null || !OAuthSignIn.Available)
 			return;
 		var button = new Button { Name = "AccountButton", Text = Tr("Account"), CustomMinimumSize = new Vector2(180, 60) };
 		MenuSettingsManager.StyleCyberButton(button, GD.Load<Font>("res://assets/fonts/Orbitron-VariableFont.ttf"), new Color(0f, 0.94f, 1f, 0.85f));
@@ -138,7 +138,7 @@ public partial class MainMenu : Control
 	/// <summary>Opens the account panel when cloud saves need the player's choice, now or later.</summary>
 	private void WatchCloudSaves()
 	{
-		if (!OS.HasFeature("windows") || GameAchievements.Instance == null)
+		if (!OAuthSignIn.Available || GameAchievements.Instance == null)
 			return;
 		GameAchievements.Instance.CloudConflict += OnAccountPressed;
 		TreeExiting += () => GameAchievements.Instance.CloudConflict -= OnAccountPressed;

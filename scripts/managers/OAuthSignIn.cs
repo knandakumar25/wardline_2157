@@ -46,6 +46,16 @@ public class OAuthSignIn
     private bool _cancelled;
 
     /// <summary>
+    /// Whether this system can sign in, and so keep cloud saves: the desktop systems only. The browser answers
+    /// a listener on this computer, which Google does not allow for Android or iOS apps.
+    /// </summary>
+    public static bool Supports(System.Func<string, bool> hasFeature) =>
+        hasFeature("windows") || hasFeature("macos") || hasFeature("linux");
+
+    /// <summary><see cref="Supports"/> for the system the game is running on.</summary>
+    public static bool Available => Supports(feature => OS.HasFeature(feature));
+
+    /// <summary>
     /// client_id and client_secret (email adds page and api, with an empty id) for the provider from the
     /// first path that has what it needs, or an empty dictionary.
     /// </summary>

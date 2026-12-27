@@ -27,12 +27,12 @@ public class ProjectSetupTests
         Assert.That(Root.GetNodeOrNull("GameManager"), Is.Not.Null);
     }
 
-    /// <summary>The briefing has no 3D nodes and keeps a slot for the robot portrait.</summary>
+    /// <summary>The briefing has a 3D backdrop, as the menus do, and keeps a slot for the robot portrait.</summary>
     [GdUnit4.TestCase]
-    public void BriefingCreatesNo3DNodes()
+    public void BriefingHasA3DBackdropAndAPortraitSlot()
     {
         Node briefing = Load("res://scenes/main_menu/story_intro.tscn");
-        Assert.That(briefing.FindChildren("*", "Node3D", true, false), Is.Empty);
+        Assert.That(briefing.FindChildren("*", "Node3D", true, false), Is.Not.Empty);
         Assert.That(briefing.GetNodeOrNull<TextureRect>("HBoxContainer/RobotPortrait"), Is.Not.Null);
     }
 

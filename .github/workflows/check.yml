@@ -86,6 +86,14 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then godot="$(cygpath -w "$godot")"; fi
           echo "GODOT_BIN=$godot" >> "$GITHUB_ENV"
 
+      # gdUnit4 writes this helper on first use, then builds with a fixed 30-second limit, too short on the
+      # macOS runner. With the file already there it is compiled by the step below and not built again.
+      # The copy is gdUnit4.api 5.0.0's (MIT); refresh it from gdunit4_testadapter_v5/ after upgrading.
+      - name: Put the test runner in place
+        run: |
+          mkdir -p gdunit4_testadapter_v5
+          cp tools/ci/GdUnit4TestRunnerScene.cs.txt gdunit4_testadapter_v5/GdUnit4TestRunnerScene.cs
+
       - name: Compile
         run: dotnet build "Wardline 2157.sln"
 
@@ -99,4 +107,10 @@ jobs:
           filter=()
           if [ -n "$TEST_FILTER" ]; then filter=(--filter "$TEST_FILTER"); fi
           # The full run is longer than the 30-minute limit in .runsettings.
-          dotnet test "Wardline 2157.csproj" --settings .runsettings ${filter[@]+"${filter[@]}"} -- RunConfiguration.TestSessionTimeout=5400000
+          dotnet test "Wardline 2157.csproj" --settings .runsettings ${filter[@]+"${filter[@]}"} -- RunConfiguration.TestSessionTimeout=5400000 | tee "$RUNNER_TEMP/test.log"
+          # dotnet test can report success after running only a few tests, so a full run must reach this many.
+          total=$(sed -n 's/.*Total: *\([0-9]*\).*/\1/p' "$RUNNER_TEMP/test.log" | tail -1)
+          if [ -z "$TEST_FILTER" ] && [ "${total:-0}" -lt 1000 ]; then
+            echo "::error::Only ${total:-0} tests ran; a full run has over 1,000."
+            exit 1
+          fi

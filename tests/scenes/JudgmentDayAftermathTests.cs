@@ -36,7 +36,8 @@ public class JudgmentDayAftermathTests
             overlay.Finish();
             Assert.That(overlay.HasFinished, Is.True);
             Assert.That(overlay.GetNode<AudioStreamPlayer>("Atmosphere").Playing, Is.False);
-            await Frames();
+            // The signal is deferred, and the first frame signal can come before deferred calls run.
+            await Frames(2);
             Assert.That(count, Is.EqualTo(1));
             Cleanup();
         }

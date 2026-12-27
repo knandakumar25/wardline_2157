@@ -27,6 +27,7 @@ public partial class WorldView3D : CanvasLayer
     private string _operative = "";
     private Godot.Environment _environment;
     private CpuParticles3D _rain;
+    private MeshInstance3D _clouds;
     // One material for every kerb, so the district's era can recolour them all at once.
     private readonly StandardMaterial3D _kerb = NeonCity.Glow(EraColour(DistrictEra.Aftermath));
 
@@ -84,14 +85,10 @@ public partial class WorldView3D : CanvasLayer
             _bike.AddChild(Box(new Vector3(0.2f, 0.7f, 0.7f), new Vector3(0, 0.35f, z), Matte(new Color("1b2433"))));
         _hero.AddChild(_bike);
         _environment = _root.GetChildren().OfType<WorldEnvironment>().First().Environment;
-        _rain = new CpuParticles3D
-        {
-            Amount = 900, Lifetime = 1.0, Emitting = false, LocalCoords = false,
-            EmissionShape = CpuParticles3D.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(34, 0.5f, 30),
-            Direction = new Vector3(0.1f, -1, 0), Spread = 2, Gravity = Vector3.Zero, InitialVelocityMin = 22, InitialVelocityMax = 28,
-            Mesh = new BoxMesh { Size = new Vector3(0.03f, 0.8f, 0.03f), Material = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = new Color(0.6f, 0.75f, 1.0f, 0.35f) } },
-        };
+        _rain = Nature.Rain();
         _root.AddChild(_rain);
+        _clouds = Nature.CloudShadows();
+        _root.AddChild(_clouds);
         // This view covers the 2D picture, so stop drawing it. Physics and the HUD layers are unaffected.
         World.Visible = false;
         Sync();
@@ -112,7 +109,13 @@ public partial class WorldView3D : CanvasLayer
         SyncDrones(player);
         _camera.Position = _hero.Position + CameraOffset;
         _camera.LookAt(_hero.Position + Vector3.Up, Vector3.Up);
-        _sun.LightEnergy = WorldQuestRules.IsDay(World.WorldTimeMinutes) ? 1.1f : 0.45f;
+        bool day = WorldQuestRules.IsDay(World.WorldTimeMinutes);
+        _sun.LightEnergy = day ? 1.3f : 0.45f;
+        _sun.LightColor = day ? new Color(1.0f, 0.94f, 0.82f) : new Color(0.65f, 0.7f, 1.0f);
+        _environment.AmbientLightColor = day ? new Color(0.75f, 0.8f, 0.95f) : new Color(0.45f, 0.45f, 0.75f);
+        _environment.AmbientLightEnergy = day ? 0.55f : 0.3f;
+        ((ShaderMaterial)_environment.Sky.SkyMaterial).SetShaderParameter("day", day ? 1f : 0f);
+        _clouds.Position = _hero.Position with { Y = 0.3f };
         SyncSky();
     }
 
@@ -219,21 +222,33 @@ public partial class WorldView3D : CanvasLayer
         var chunk = new Node3D();
         var surface = new SurfaceTool();
         surface.Begin(Mesh.PrimitiveType.Triangles);
+        var water = new SurfaceTool();
+        water.Begin(Mesh.PrimitiveType.Triangles);
+        bool anyWater = false;
+        string biome = view.City.RegionAt(new WorldPoint(view.Data.Address.X * 128 + 64, view.Data.Address.Y * 128 + 64)).Biome;
+        bool outdoors = view.Data.Address.Z == 0;
         for (int y = 0; y < 16; y++)
             for (int x = 0; x < 16; x++)
             {
-                Color colour = view.CellColour(view.Data.Terrain[y * 16 + x]);
+                int kind = view.Data.Terrain[y * 16 + x];
+                Color colour = kind == 0 && outdoors ? GroundColour(biome) : view.CellColour(kind);
                 float left = x * Cell, top = y * Cell;
                 Vector3[] corners = { new(left, 0, top), new(left + Cell, 0, top), new(left + Cell, 0, top + Cell), new(left, 0, top + Cell) };
                 foreach (int i in new[] { 0, 1, 2, 0, 2, 3 })
                 {
-                    surface.SetColor(colour);
-                    surface.SetNormal(Vector3.Up);
-                    surface.AddVertex(corners[i]);
+                    SurfaceTool target = kind == 2 ? water : surface;
+                    anyWater |= kind == 2;
+                    target.SetColor(colour);
+                    target.SetNormal(Vector3.Up);
+                    target.AddVertex(corners[i]);
                 }
             }
         var paint = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 1 };
         chunk.AddChild(new MeshInstance3D { Mesh = surface.Commit(), MaterialOverride = paint, Position = new Vector3(0, ChunkHeight, 0) });
+        if (anyWater)
+            chunk.AddChild(new MeshInstance3D { Mesh = water.Commit(), MaterialOverride = Nature.Water(), Position = new Vector3(0, ChunkHeight, 0) });
+        if (outdoors)
+            Nature.Scatter(chunk, Vegetation(view.Data, biome));
         AddKerbs(chunk, view.Data.Terrain, _kerb);
         AddStreetFurniture(chunk, view.Data);
 
@@ -251,6 +266,58 @@ public partial class WorldView3D : CanvasLayer
             foreach (float offset in new[] { -1.2f, 1.2f })
                 chunk.AddChild(Box(new Vector3(128, 0.15f, 0.25f), new Vector3(64, 0.15f, (float)railY + offset), Matte(new Color("b0b8bd"))));
         return chunk;
+    }
+
+    /// <summary>The colour of open ground in a district: green where things grow, sand where they do not.</summary>
+    public static Color GroundColour(string biome) => new(biome switch
+    {
+        "desert" or "solar" => "8a7349",
+        "forest" => "2f6a3c",
+        "highland" or "wetland" => "3f6e45",
+        "mountain" => "566458",
+        "coast" => "5d7f58",
+        _ => "33503c",
+    });
+
+    /// <summary>
+    /// The grass, trees, bushes, flowers and rocks of one chunk's open cells, chosen by district and by
+    /// position so a chunk always looks the same. Trees keep back from roads.
+    /// </summary>
+    private static List<(string, Transform3D)> Vegetation(WorldChunkData data, string biome)
+    {
+        // The large things of a district, the small ones, and how many cells in ten get a large one.
+        (string[] large, string[] small, int density) = biome switch
+        {
+            "forest" => (new[] { "tree_default", "tree_oak", "tree_detailed", "tree_pineRoundA" }, new[] { "grass_large", "plant_bush", "grass_leafs" }, 8),
+            "highland" or "mountain" => (new[] { "tree_pineTallA", "tree_pineRoundA", "rock_largeA" }, new[] { "grass_large", "grass_leafs", "plant_bush" }, 6),
+            "wetland" => (new[] { "tree_default", "plant_bushLarge" }, new[] { "grass_large", "grass_leafs", "lily_large" }, 3),
+            "coast" => (new[] { "tree_palmTall", "tree_palmBend" }, new[] { "grass", "rock_smallA", "flower_yellowA" }, 2),
+            "desert" or "solar" => (new[] { "cactus_tall", "rock_largeA" }, new[] { "rock_smallA", "grass" }, 1),
+            _ => (new[] { "tree_default", "tree_oak" }, new[] { "grass", "plant_bush", "flower_redA", "flower_purpleA" }, 1),
+        };
+        var plants = new List<(string, Transform3D)>();
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                if (data.Terrain[y * 16 + x] != 0)
+                    continue;
+                bool road = false;
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                        road |= x + dx is >= 0 and < 16 && y + dy is >= 0 and < 16 && data.Terrain[(y + dy) * 16 + x + dx] == 1;
+                for (int k = 0; k < 4; k++)
+                {
+                    long pick = System.Math.Abs((long)WorldGeneration.HashCell(data.Address.X * 48 + x * 3 + k, data.Address.Y * 16 + y, 31));
+                    var at = new Vector3((x + 0.15f + pick % 71 / 100f) * Cell, 0, (y + 0.15f + pick / 71 % 71 / 100f) * Cell);
+                    if (data.Props.Any(p => System.Math.Abs(p.X - at.X) < p.Width / 2 + 1.5 && System.Math.Abs(p.Y - at.Z) < p.Depth / 2 + 1.5))
+                        continue;
+                    if (k == 0 && !road && pick / 5041 % 10 < density)
+                        plants.Add((large[pick / 7 % large.Length], Nature.At(at, 4.2f + pick % 3 * 0.7f, pick % 63 / 10f)));
+                    else if (k > 0)
+                        plants.Add((small[pick / 7 % small.Length], Nature.At(at, 4.5f, pick % 63 / 10f)));
+                }
+            }
+        return plants;
     }
 
     /// <summary>A thin glowing kerb wherever a road cell meets open ground inside the chunk.</summary>

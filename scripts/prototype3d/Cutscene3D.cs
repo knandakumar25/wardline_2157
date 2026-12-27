@@ -224,6 +224,28 @@ public partial class Cutscene3D : SubViewportContainer
         world.AddChild(new OmniLight3D { Position = new Vector3(-3, 3, 3), LightColor = accent, LightEnergy = 1.2f, OmniRange = 14 });
         world.AddChild(new OmniLight3D { Position = new Vector3(2, 4, 4), LightColor = Colors.White, LightEnergy = 0.8f, OmniRange = 14 });
 
+        // Grass, bushes and trees at the edges wherever the story is outdoors on Earth.
+        if (set is "street" or "registry" or "dojo" or "industry" or "docks" or "summit" or "fortress")
+        {
+            var plants = new List<(string, Transform3D)>();
+            string tree = set == "dojo" ? "tree_detailed" : set == "summit" ? "tree_pineTallA" : set == "docks" ? "tree_palmTall" : "tree_default";
+            foreach (float x in new[] { -10.5f, -7.0f, 7.5f, 11.0f })
+                plants.Add((tree, Nature.At(new Vector3(x, 0, -5.8f), 3, x)));
+            for (int i = 0; i < 26; i++)
+                plants.Add((new[] { "grass_large", "plant_bush", "grass_leafs" }[i % 3], Nature.At(new Vector3(i - 13, 0, -5.2f - i * 7 % 3 * 0.3f), 1.8f, i)));
+            Nature.Scatter(world, plants);
+        }
+        if (set == "docks")
+            world.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(60, 9) }, MaterialOverride = Nature.Water(), Position = new Vector3(0, 0.02f, -15.5f) });
+        if (set is "industry" or "registry")
+        {
+            CpuParticles3D rain = Nature.Rain();
+            rain.Position = new Vector3(0, 12, 0);
+            rain.Emitting = true;
+            rain.Preprocess = 1;
+            world.AddChild(rain);
+        }
+
         // A back line of large shapes, then smaller things in front of it.
         string[] back = set switch
         {

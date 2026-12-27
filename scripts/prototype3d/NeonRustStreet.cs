@@ -13,6 +13,9 @@ namespace Wardline;
 /// </summary>
 public partial class NeonRustStreet : Mission3D
 {
+    /// <inheritdoc/>
+    protected override bool Rainy => true;
+
     private const float Pixel = 1 / 80f;
     private const float PracticeBeam = 40500 * Pixel, Exit = 47700 * Pixel;
 

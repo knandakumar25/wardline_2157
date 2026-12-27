@@ -296,6 +296,9 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         PrepareSquad();
         NeonCity.Night(this);
         BuildStreet();
+        PlantStreet();
+        if (Rainy)
+            AddChild(_rain = Nature.Rain());
         Hero = new StreetHero { Name = "Hero", Position = Checkpoint };
         Hero.Fell += () =>
         {
@@ -346,6 +349,11 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
     {
         float step = (float)delta;
         _camera.Position = _camera.Position.Lerp(Hero.Position + CameraOffset, 1.0f - Mathf.Exp(-8.0f * step));
+        if (_rain != null)
+        {
+            _rain.Position = Hero.Position + Vector3.Up * 14;
+            _rain.Emitting = true;
+        }
         if (MissionComplete || Arriving)
             return;
         if (_respawn > 0)
@@ -532,6 +540,32 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
             AddChild(aftermath);
             Cutscene3D.Dress(aftermath);
         }).CallDeferred();
+    }
+
+    /// <summary>Whether it rains on this mission.</summary>
+    protected virtual bool Rainy => false;
+
+    /// <summary>Whether trees and grass grow along the street; false off the Earth.</summary>
+    protected virtual bool Planted => true;
+
+    private CpuParticles3D _rain;
+
+    /// <summary>Street trees behind the walkway, and low grass and bushes that cannot hide the fight in front.</summary>
+    private void PlantStreet()
+    {
+        if (!Planted)
+            return;
+        var plants = new System.Collections.Generic.List<(string, Transform3D)>();
+        string[] trees = { "tree_default", "tree_oak", "tree_detailed" }, low = { "grass_large", "plant_bush", "grass_leafs", "flower_yellowA", "plant_bushLarge", "flower_redA" };
+        int i = 0;
+        for (float x = 2; x <= Length; x += 3.5f, i++)
+        {
+            if (i % 3 == 0)
+                plants.Add((trees[i / 3 % 3], Nature.At(new Vector3(x, 0, -6.2f), 3.2f, i)));
+            plants.Add((low[i % 6], Nature.At(new Vector3(x + 1.2f, 0, -5.8f), 2, i * 2)));
+            plants.Add((low[(i + 2) % 6], Nature.At(new Vector3(x, 0, 6.4f), 1.6f, i * 3)));
+        }
+        Nature.Scatter(this, plants);
     }
 
     /// <summary>Ground, road, buildings, lamps, neon and the invisible side walls.</summary>

@@ -10,6 +10,9 @@ namespace Wardline;
 /// </summary>
 public partial class OperationStreet : Mission3D
 {
+    /// <inheritdoc/>
+    protected override bool Planted => !OperationId.StartsWith("mothership");
+
     private const float Pixel = 1 / 80f;
 
     /// <summary>Which operation; set by the scene.</summary>

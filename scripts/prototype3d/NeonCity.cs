@@ -78,8 +78,11 @@ public static class NeonCity
         {
             Environment = new Godot.Environment
             {
-                BackgroundMode = Godot.Environment.BGMode.Color,
-                BackgroundColor = new Color(0.02f, 0.02f, 0.07f),
+                BackgroundMode = Godot.Environment.BGMode.Sky,
+                Sky = Nature.MakeSky(),
+                // The sky is only a backdrop: light and reflections stay as set here.
+                ReflectedLightSource = Godot.Environment.ReflectionSource.Disabled,
+                FogSkyAffect = 0.15f,
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
                 AmbientLightColor = new Color(0.45f, 0.45f, 0.75f),
                 AmbientLightEnergy = 0.3f,

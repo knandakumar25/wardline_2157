@@ -64,3 +64,6 @@ eos_config.cfg
 thirdparty/eos_sdk/
 # Written by the gdUnit4 test adapter during `dotnet test`.
 gdunit4_testadapter_v5/
+
+# Downloaded Kenney packs (CC0), kept locally
+thirdparty/kenney_zips/

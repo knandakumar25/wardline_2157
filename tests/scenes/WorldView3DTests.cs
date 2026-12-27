@@ -70,4 +70,14 @@ public class WorldView3DTests
         }
         Assert.That(WorldView3D.EraColour(DistrictEra.Liberated), Is.Not.EqualTo(WorldView3D.EraColour(DistrictEra.PreMission)));
     }
+
+    /// <summary>Each city has its own landscape, and Los Angeles goes by district.</summary>
+    [GdUnit4.TestCase]
+    public void CitiesHaveTheirOwnLandscape()
+    {
+        Assert.That(WorldView3D.Landscape("mothership", "forest"), Is.EqualTo("deck"));
+        Assert.That(WorldView3D.Landscape("dubai", "coast"), Is.EqualTo("desert"));
+        Assert.That(WorldView3D.Landscape("los_angeles", "highland"), Is.EqualTo("highland"));
+        Assert.That(WorldView3D.GroundColour("tundra"), Is.Not.EqualTo(WorldView3D.GroundColour("tropical")));
+    }
 }

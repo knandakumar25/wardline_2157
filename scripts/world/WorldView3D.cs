@@ -124,7 +124,10 @@ public partial class WorldView3D : CanvasLayer
     {
         Weather = World.CurrentWeather;
         _rain.Position = _hero.Position + Vector3.Up * 16;
-        _rain.Emitting = Weather is WeatherState.Rain or WeatherState.RegionalStorm;
+        // A ship has no weather of its own.
+        bool aboard = World.Definition.Id == "mothership";
+        _rain.Emitting = !aboard && Weather is WeatherState.Rain or WeatherState.RegionalStorm;
+        _clouds.Visible = !aboard;
         _environment.FogDensity = Weather switch { WeatherState.Fog => 0.03f, WeatherState.RegionalStorm => 0.018f, WeatherState.Rain => 0.01f, _ => 0.006f };
         _environment.FogLightColor = Weather == WeatherState.Fog ? new Color(0.3f, 0.33f, 0.4f) : new Color(0.12f, 0.05f, 0.2f);
         Color kerb = EraColour(DistrictState.DetermineEra(World.Definition.RegionAt(World.PositionMetres).Id, World.Progress));
@@ -225,7 +228,7 @@ public partial class WorldView3D : CanvasLayer
         var water = new SurfaceTool();
         water.Begin(Mesh.PrimitiveType.Triangles);
         bool anyWater = false;
-        string biome = view.City.RegionAt(new WorldPoint(view.Data.Address.X * 128 + 64, view.Data.Address.Y * 128 + 64)).Biome;
+        string biome = Landscape(view.City.Id, view.City.RegionAt(new WorldPoint(view.Data.Address.X * 128 + 64, view.Data.Address.Y * 128 + 64)).Biome);
         bool outdoors = view.Data.Address.Z == 0;
         for (int y = 0; y < 16; y++)
             for (int x = 0; x < 16; x++)
@@ -268,10 +271,30 @@ public partial class WorldView3D : CanvasLayer
         return chunk;
     }
 
-    /// <summary>The colour of open ground in a district: green where things grow, sand where they do not.</summary>
+    /// <summary>
+    /// What a district looks like outdoors. Most cities have one climate of their own; Los Angeles, and any
+    /// city not listed, goes by the district's biome.
+    /// </summary>
+    public static string Landscape(string city, string biome) => city switch
+    {
+        "mothership" => "deck",
+        "dubai" => "desert",
+        "reykjavik" => "tundra",
+        "honolulu" or "rio" or "mumbai" => "tropical",
+        "luanda" or "sydney" or "beirut" => "coast",
+        "kyoto" => "garden",
+        _ => biome,
+    };
+
+    /// <summary>The colour of open ground: green where things grow, sand, snow or metal where they do not.</summary>
     public static Color GroundColour(string biome) => new(biome switch
     {
-        "desert" or "solar" => "8a7349",
+        "desert" => "b7935a",
+        "solar" => "8a7349",
+        "tundra" => "aab8c2",
+        "deck" => "252a3d",
+        "tropical" => "3d7f4c",
+        "garden" => "4a7a45",
         "forest" => "2f6a3c",
         "highland" or "wetland" => "3f6e45",
         "mountain" => "566458",
@@ -293,9 +316,15 @@ public partial class WorldView3D : CanvasLayer
             "wetland" => (new[] { "tree_default", "plant_bushLarge" }, new[] { "grass_large", "grass_leafs", "lily_large" }, 3),
             "coast" => (new[] { "tree_palmTall", "tree_palmBend" }, new[] { "grass", "rock_smallA", "flower_yellowA" }, 2),
             "desert" or "solar" => (new[] { "cactus_tall", "rock_largeA" }, new[] { "rock_smallA", "grass" }, 1),
+            "tropical" => (new[] { "tree_palmTall", "tree_palmBend", "tree_default" }, new[] { "plant_bushLarge", "grass_leafs", "flower_redA", "flower_yellowA" }, 4),
+            "garden" => (new[] { "tree_detailed", "tree_oak", "rock_largeA" }, new[] { "plant_bush", "flower_purpleA", "flower_redA", "grass" }, 3),
+            "tundra" => (new[] { "rock_largeA", "tree_pineRoundA" }, new[] { "rock_smallA" }, 1),
             _ => (new[] { "tree_default", "tree_oak" }, new[] { "grass", "plant_bush", "flower_redA", "flower_purpleA" }, 1),
         };
         var plants = new List<(string, Transform3D)>();
+        // Nothing grows on a ship's deck.
+        if (biome == "deck")
+            return plants;
         for (int y = 0; y < 16; y++)
             for (int x = 0; x < 16; x++)
             {

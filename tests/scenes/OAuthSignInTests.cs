@@ -17,6 +17,16 @@ public class OAuthSignInTests
     [GdUnit4.AfterTest]
     public void After() => Cleanup();
 
+    /// <summary>Sign-in and cloud saves are offered on the three desktop systems, not yet on phones.</summary>
+    [GdUnit4.TestCase]
+    public void SupportedOnDesktopSystems()
+    {
+        foreach (string system in new[] { "windows", "macos", "linux" })
+            Assert.That(OAuthSignIn.Supports(feature => feature == system), Is.True, system);
+        foreach (string system in new[] { "android", "ios", "web" })
+            Assert.That(OAuthSignIn.Supports(feature => feature == system), Is.False, system);
+    }
+
     /// <summary>The challenge matches the worked example in RFC 7636, appendix B.</summary>
     [GdUnit4.TestCase]
     public void ChallengeMatchesRfcExample() => Assert.That(OAuthSignIn.ChallengeFor("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"),

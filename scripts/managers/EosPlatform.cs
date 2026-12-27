@@ -16,7 +16,6 @@ namespace Wardline;
 /// </summary>
 public sealed class EosPlatform
 {
-    private const string LibraryFile = "EOSSDK-Win64-Shipping.dll";
     private static bool _libraryLoaded;
     private static bool _initialized;
 
@@ -24,24 +23,30 @@ public sealed class EosPlatform
     public PlatformInterface Handle { get; private set; }
 
     /// <summary>
-    /// Loads the native library from beside the game (an export) or the build output (the editor, where
-    /// assemblies are loaded from memory). Returns false when it cannot be found. On Android there is
-    /// nothing to do: the startup plugin (addons/eos_android) loaded it before the game started.
+    /// Loads Epic's library for this system (<see cref="Library.NAME"/>) from beside the game (an export),
+    /// the app's Frameworks folder (iOS) or the build output (the editor, where assemblies are loaded from
+    /// memory), and points Epic's bindings at what was loaded. Returns false when it cannot be found. On
+    /// Android there is nothing to do: the startup plugin (addons/eos_android) loaded it before the game started.
     /// </summary>
-    private static bool LoadLibrary()
+    internal static bool LoadLibrary()
     {
         if (_libraryLoaded || OS.HasFeature("android"))
             return true;
+        string beside = Path.GetDirectoryName(OS.GetExecutablePath());
         string[] folders =
         {
             AppContext.BaseDirectory,
-            Path.GetDirectoryName(OS.GetExecutablePath()),
+            beside,
+            beside == null ? null : Path.Combine(beside, "Frameworks"),
             ProjectSettings.GlobalizePath("res://.godot/mono/temp/bin/Debug"),
         };
         foreach (string folder in folders)
         {
-            if (!string.IsNullOrEmpty(folder) && NativeLibrary.TryLoad(Path.Combine(folder, LibraryFile), out _))
-                return _libraryLoaded = true;
+            if (string.IsNullOrEmpty(folder) || !NativeLibrary.TryLoad(Path.Combine(folder, Library.NAME), out IntPtr loaded))
+                continue;
+            // Outside Windows, loading by full path does not make a later load by name find the same library.
+            NativeLibrary.SetDllImportResolver(typeof(EosPlatform).Assembly, (name, _, _) => name == Library.NAME ? loaded : IntPtr.Zero);
+            return _libraryLoaded = true;
         }
         return false;
     }
@@ -54,7 +59,7 @@ public sealed class EosPlatform
     {
         if (Handle != null)
             return true;
-        if (!(OS.HasFeature("windows") || OS.HasFeature("android")) || !LoadLibrary())
+        if (!LoadLibrary())
         {
             GD.Print("EOS: the SDK is not available here, playing offline.");
             return false;

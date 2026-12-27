@@ -76,12 +76,14 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
         _cooldown -= step;
         _contact -= step;
         _hurt -= step;
-        Vector3 to = Hero.Position - Position;
+        // A decoy draws the sentry's eye and aim; only the real hero can be bumped.
+        Vector3 to = (Hero.Lure ?? Hero.Position) - Position;
         to.Y = 0;
         float distance = to.Length();
         Velocity = Vector3.Zero;
+        Vector3 real = Hero.Position - Position;
 
-        if (distance < ContactRange && _contact <= 0 && !Hero.Defeated)
+        if (new Vector2(real.X, real.Z).Length() < ContactRange && _contact <= 0 && !Hero.Defeated)
         {
             Hero.TakeDamage(ContactDamage * Power);
             _contact = ContactEvery;

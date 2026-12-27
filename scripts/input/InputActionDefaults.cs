@@ -126,6 +126,9 @@ public static class InputActionDefaults
         // Extra pad buttons for the 3D missions only: the open world already uses X and A.
         Add("street_attack", Button(JoyButton.X));
         Add("street_dodge", Button(JoyButton.A));
+        // The 3D missions' special move.
+        Add("street_special", Keyboard(Key.R));
+        Add("street_special", Axis(JoyAxis.TriggerRight, 1));
 
         Buttons("cinematic_skip", Key.Escape, new[] { JoyButton.Start, JoyButton.A });
         Add("cinematic_skip", Keyboard(Key.Space));

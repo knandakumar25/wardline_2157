@@ -158,6 +158,7 @@ public partial class StreetHero : CharacterBody3D
         _phase = Mathf.Max(0, _phase - step);
         _bulwark = Mathf.Max(0, _bulwark - step);
         _sinceHurt += step;
+        TickSpecial(step);
         if (Defeated)
             return;
         if (_sinceHurt > RegenDelay)
@@ -171,6 +172,8 @@ public partial class StreetHero : CharacterBody3D
             Attack();
         if (Input.IsActionJustPressed("world_defend"))
             UseAbility();
+        if (Input.IsActionJustPressed("street_special"))
+            UseSpecial();
         if (Input.IsActionJustPressed("world_swap"))
             Swap();
 
@@ -328,16 +331,22 @@ public partial class StreetHero : CharacterBody3D
             if (_style.Shove > 0 && target is SentryRobot sentry && away.LengthSquared() > 0.01f)
                 sentry.MoveAndCollide(away.Normalized() * _style.Shove);
         }
+        Ring(Position, _style.BurstRadius);
+    }
+
+    /// <summary>Flashes a ring in the operative's colour, growing to a radius around a point.</summary>
+    private void Ring(Vector3 at, float radius)
+    {
         var ring = new MeshInstance3D
         {
             Mesh = new TorusMesh { InnerRadius = 0.85f, OuterRadius = 1 },
             MaterialOverride = NeonCity.Glow(Profile.ThemeColor),
-            Position = Position + Vector3.Up * 0.2f,
+            Position = at + Vector3.Up * 0.2f,
             Scale = Vector3.One * 0.3f,
         };
         GetParent().AddChild(ring);
         Tween tween = ring.CreateTween();
-        tween.TweenProperty(ring, "scale", Vector3.One * _style.BurstRadius, 0.25);
+        tween.TweenProperty(ring, "scale", Vector3.One * radius, 0.25);
         tween.TweenCallback(Callable.From(ring.QueueFree));
     }
 
@@ -379,6 +388,7 @@ public partial class StreetHero : CharacterBody3D
         Health = MaxHealth;
         Shield = MaxShield;
         _dodge = _attack = _parry = _phase = _bulwark = _abilityCooldown = 0;
+        ResetSpecial();
         _body.Rotation = new Vector3(0, Mathf.Pi / 2, 0);
         _animation.Play("idle");
     }

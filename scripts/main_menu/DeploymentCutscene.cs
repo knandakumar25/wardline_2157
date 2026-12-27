@@ -44,6 +44,7 @@ public partial class DeploymentCutscene : Control
     private AudioStreamPlayer _narrator;
     private Label _subtitle, _shotLabel;
     private DeploymentStage _stage;
+    private DeploymentStage3D _picture;
     private ColorRect _fade;
     private Button _skip;
 
@@ -75,6 +76,11 @@ public partial class DeploymentCutscene : Control
             Callable.From(Finish).CallDeferred();
             return;
         }
+        // The 3D picture replaces the painted one, which stops rendering.
+        GetNode<SubViewportContainer>("Frame/Screen").Visible = false;
+        GetNode<SubViewport>("Frame/Screen/World").RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
+        _picture = new DeploymentStage3D();
+        GetNode<Control>("Frame").AddChild(_picture);
         if (NarrationPath.Length > 0 && ResourceLoader.Exists(NarrationPath))
         {
             _narrator.Stream = GD.Load<AudioStream>(NarrationPath);
@@ -132,6 +138,7 @@ public partial class DeploymentCutscene : Control
         if (!IsInsideTree() || !IsInstanceValid(_stage))
             return;
         _stage.Sample(Elapsed);
+        _picture?.Sample(Elapsed);
         _subtitle.Text = SubtitleAt(Elapsed);
         GetNode<Control>("UI/SubtitlePanel").Visible = _subtitle.Text.Length > 0;
         _shotLabel.Text = Shots[Elapsed < 10 ? 0 : Elapsed < 20 ? 1 : Elapsed < 32 ? 2 : 3];

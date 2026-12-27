@@ -69,7 +69,7 @@ public static class LuandaCity
                 "Stop the salvage drones on the road.", null, null, true)
         ],
         "Casa da Baía (Baixa Safehouse)", 2,
-        "The Power Station", "sabotage", 1, "res://scenes/gameplay/luanda_power_station.tscn",
+        "The Power Station", "sabotage", 1, "res://scenes/prototype3d/operations/luanda_power_station.tscn",
         [ new WorldPoint(15800, 0), new WorldPoint(16400, 13000), new WorldPoint(15700, 23000), new WorldPoint(16300, 32000) ],
         [ new SeaEdge(SeaSide.West, 3000) ]));
 }

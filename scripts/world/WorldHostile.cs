@@ -31,6 +31,9 @@ public partial class WorldHostile : Node2D
     private AudioStreamPlayer2D _strikeSound;
     private AnimatedSprite2D _body;
 
+    /// <summary>True while a strike is winding up.</summary>
+    public bool WindingUp => _windup > 0.0;
+
     /// <summary>Adds the body and strike sound.</summary>
     public override void _Ready()
     {

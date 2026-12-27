@@ -65,7 +65,7 @@ public static class SydneyCity
                 "Stop the hauler drones on the flats."),
         ],
         "The Harbour Loft (Sydney Safehouse)", 0,
-        "The Botany Terminal", "infiltration", 3, "res://scenes/gameplay/sydney_botany_terminal.tscn",
+        "The Botany Terminal", "infiltration", 3, "res://scenes/prototype3d/operations/sydney_botany_terminal.tscn",
         [],
         [ new SeaEdge(SeaSide.East, 3000) ], UnlockAfterMission: CityBuilder.FinalMission()));
 }

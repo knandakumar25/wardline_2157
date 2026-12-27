@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -45,6 +46,13 @@ public partial class Cutscene3D : SubViewportContainer
         ["ActIIEndScreen"] = new("docks", All),
         ["ActIIIStartScreen"] = new("summit", All),
         ["CampaignCredits"] = new("street", All),
+        ["MainMenu"] = new("street", new[] { K }),
+        ["GameHome"] = new("summit", new[] { K }),
+        ["LevelSelection"] = new("nexus", Array.Empty<string>()),
+        ["CharacterSelection"] = new("dojo", Array.Empty<string>()),
+        ["OperativeUpgradeScreen"] = new("lab", Array.Empty<string>()),
+        ["StoryIntro"] = new("registry", Array.Empty<string>()),
+        ["LoadingScreen"] = new("industry", Array.Empty<string>()),
     };
 
     private readonly Dictionary<string, (Node3D Node, AnimationPlayer Animation, Vector3 Home)> _cast = new();
@@ -84,14 +92,14 @@ public partial class Cutscene3D : SubViewportContainer
     /// Puts a 3D picture behind a text screen: just above its painted background, under a veil that keeps the
     /// text readable. The camera only holds the wide shot, as there are no subtitles.
     /// </summary>
-    public static Cutscene3D Backdrop(Node screen, ColorRect background)
+    public static Cutscene3D Backdrop(Node screen, Control background, float dim = 0.62f)
     {
-        if (!Looks.TryGetValue(screen.GetType().Name, out Look look))
+        if (background == null || !Looks.TryGetValue(screen.GetType().Name, out Look look))
             return null;
         var view = new Cutscene3D { Name = "Stage3D", _look = look, Stretch = true, MouseFilter = MouseFilterEnum.Ignore };
         background.AddChild(view);
         view.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var veil = new ColorRect { Name = "Veil", Color = new Color(0.01f, 0.02f, 0.05f, 0.62f), MouseFilter = MouseFilterEnum.Ignore };
+        var veil = new ColorRect { Name = "Veil", Color = new Color(0.01f, 0.02f, 0.05f, dim), MouseFilter = MouseFilterEnum.Ignore };
         background.AddChild(veil);
         veil.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         return view;

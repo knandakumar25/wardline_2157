@@ -86,6 +86,9 @@ public partial class NeoKyotoWorld : Node2D
     /// <summary>The world clock in minutes.</summary>
     public double WorldTimeMinutes => _worldTimeMinutes;
 
+    /// <summary>Where a world position sits on the 2D canvas around the current origin.</summary>
+    public Vector2 ProjectMetres(WorldPoint p) => ExplorationPlayer.Project(p.X - _origin.X * 128, p.Y - _origin.Y * 128);
+
     /// <summary>Chunk views resident.</summary>
     public int ResidentChunks => _views.Count;
 

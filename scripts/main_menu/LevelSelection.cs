@@ -11,6 +11,7 @@ public partial class LevelSelection : Control
     /// <summary>Locks unreached missions, adds the side missions button and focuses the first card.</summary>
     public override void _Ready()
     {
+        Cutscene3D.Backdrop(this, GetNodeOrNull<Control>("DarkOverlay"), 0.2f);
         Global.Instance?.StopMenuMusic();
         UpdateLevelButtons();
         AddChild(new SideMissionsPanel());

@@ -47,6 +47,7 @@ public partial class CharacterSelection : Control
 	/// <summary>Builds the unified dossier, initializes selection, and wires roster navigation.</summary>
 	public override void _Ready()
 	{
+		Cutscene3D.Backdrop(this, GetNodeOrNull<Control>("AnimatedBackdrop"), 0.2f);
 		// Stop the main menu music to allow character-specific audio or silence.
 		if (GetTree()?.Root?.HasNode("Global") == true)
 		{

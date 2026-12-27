@@ -39,7 +39,7 @@ public class OperativePreviewTests
     /// <summary>The preview's current action.</summary>
     private static string Action(Node preview) => Get<object>(preview, "CurrentAction").ToString();
 
-    /// <summary>Each selection switches the preview, which uses the operative's SpriteCook frames when present.</summary>
+    /// <summary>Each selection switches the preview, which shows the operative's 3D model.</summary>
     [GdUnit4.TestCase]
     public void SelectionSwitchesThePreview()
     {
@@ -50,7 +50,7 @@ public class OperativePreviewTests
             Assert.That(Get<object>(preview, "ActiveOperativeId").ToString(), Is.EqualTo(id));
             Assert.That(menu.GetNode<CanvasItem>(Study).Visible, Is.True);
             Assert.That(menu.GetNode<CanvasItem>(Box + "CardImage").Visible, Is.False);
-            Assert.That(Get<bool>(preview, "HasArt"), Is.EqualTo(ResourceLoader.Exists($"res://assets/characters/rendered/{id}.tres")), id);
+            Assert.That(Get<bool>(preview, "HasArt"), Is.True, id);
             Assert.That(Action(preview), Is.EqualTo("Idle"));
         }
         // The hand-drawn study folders stay deleted.

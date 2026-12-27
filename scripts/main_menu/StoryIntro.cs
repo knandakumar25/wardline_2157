@@ -30,6 +30,7 @@ public partial class StoryIntro : Control
 
 	public override void _Ready()
 	{
+		Cutscene3D.Backdrop(this, GetNodeOrNull<Control>("DarkOverlay"), 0.2f);
 		// Prevent the device from entering sleep mode during the briefing transmission.
 		DisplayServer.ScreenSetKeepOn(true);
 		GD.Print("StoryIntro: DisplayServer.ScreenSetKeepOn enabled");

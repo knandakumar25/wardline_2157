@@ -30,6 +30,7 @@ public partial class LoadingScreen : Control
 	/// <summary>Resolves loading controls, retains native text sources and starts the requested asynchronous transition.</summary>
 	public override void _Ready()
 	{
+		Cutscene3D.Backdrop(this, GetNodeOrNull<Control>("DarkOverlay"), 0.2f);
 		// Resolve UI components for progress reporting.
 		_progressBar  = GetNode<ProgressBar>("CenterContainer/MainPanel/VBoxContainer/ProgressBar");
 		_statusLabel  = GetNode<Label>("CenterContainer/MainPanel/VBoxContainer/StatusLabel");

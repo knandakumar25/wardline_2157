@@ -237,6 +237,18 @@ public partial class LaterStreet : Mission3D
             base.ShowResults(scorecard, score, combo, operative);
     }
 
+    /// <summary>The name the achievement rules use for the boss whose phases start with this prefix.</summary>
+    public static string AchievementName(string bossPrefix) => bossPrefix switch
+    {
+        "boss_phase" => "IgnisColossusBoss2D",
+        "aero_guardian_phase" => "AeroCenturionBoss2D",
+        "spire_sentinel_phase" => "SpireSentinelBoss2D",
+        "nexus_overseer_phase" => "NexusOverseerBoss2D",
+        "bastion_praetor_phase" => "BastionPraetorBoss2D",
+        "void_commander_phase" => "VoidCommanderBoss2D",
+        _ => "",
+    };
+
     /// <summary>Brings the boss on.</summary>
     private void SpawnBoss()
     {
@@ -254,7 +266,10 @@ public partial class LaterStreet : Mission3D
             if (!Spec.Rules.Complete($"{Spec.BossPrefix}:{phase}"))
                 return false;
             if (phase == 3)
+            {
                 Defeated += 5;
+                GameAchievements.Instance?.BossDefeated(AchievementName(Spec.BossPrefix));
+            }
             return true;
         };
         AddChild(Boss);

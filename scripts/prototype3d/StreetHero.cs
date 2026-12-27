@@ -224,6 +224,8 @@ public partial class StreetHero : CharacterBody3D
         _cooldown = DodgeCooldown;
         _attack = 0;
         Play("crouch");
+        // The roll is the 3D form of a dash; only Mirage Blade's count.
+        GameAchievements.Instance?.Dashed(Profile.DisplayName);
     }
 
     /// <summary>Swaps to the next operative who has joined; false when there is none or the hero cannot.</summary>
@@ -357,6 +359,7 @@ public partial class StreetHero : CharacterBody3D
         if (Defeated || Dodging || Bulwarked)
             return;
         _sinceHurt = 0;
+        GameAchievements.Instance?.PlayerDamaged();
         damage *= 1 - Profile.DamageReduction;
         float absorbed = Mathf.Min(Shield, damage);
         Shield -= absorbed;

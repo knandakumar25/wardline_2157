@@ -299,6 +299,8 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         PlantStreet();
         if (Rainy)
             AddChild(_rain = Nature.Rain());
+        // Damage tracking for the flawless-mission achievement starts with the mission.
+        GameAchievements.Instance?.RunStarted();
         Hero = new StreetHero { Name = "Hero", Position = Checkpoint };
         Hero.Fell += () =>
         {

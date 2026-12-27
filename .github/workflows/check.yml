@@ -80,7 +80,8 @@ jobs:
           curl -fsSL -O "$base/$ARCHIVE" -O "$base/SHA512-SUMS.txt"
           grep " $ARCHIVE\$" SHA512-SUMS.txt > expected.txt
           if command -v sha512sum > /dev/null; then sha512sum -c expected.txt; else shasum -a 512 -c expected.txt; fi
-          unzip -q "$ARCHIVE"
+          # Git Bash on the Windows runner has no unzip; 7-Zip is installed there.
+          if [ "$RUNNER_OS" = "Windows" ]; then 7z x -bso0 -bsp0 "$ARCHIVE"; else unzip -q "$ARCHIVE"; fi
           godot="$RUNNER_TEMP/godot/$EXECUTABLE"
           if [ "$RUNNER_OS" = "Windows" ]; then godot="$(cygpath -w "$godot")"; fi
           echo "GODOT_BIN=$godot" >> "$GITHUB_ENV"

@@ -1,6 +1,6 @@
 # Wardline 2157
 
-A 2D cyber-action platformer with a twelve-mission campaign and a top-down open world, built in Godot 4.8 (C#).
+A 3D cyber-action game with a twelve-mission campaign and an open world, built in Godot 4.8 (C#).
 
 The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumentals, including a dedicated gameplay loop for each campaign mission. Continue after the final results to view the skippable campaign credits. The soundtrack record lists the cue assignments, local listening playlists, and 14 passing focused old-engine checks.
 
@@ -27,6 +27,24 @@ The last tree of the earlier engine port is commit `d7a613ca` in the Git history
 
 The game scripts are C# (ported back from GDScript; the GDScript was deleted on 2026-12-25). Epic Online Services (achievements, stats, optional sign-in and cloud saves) runs on Epic's EOS C# SDK; see `docs/EOS_PLAN.md`.
 
+## The game in 3D
+
+Everything you play is 3D, using Kenney's CC0 models (`assets/3d/kenney/`). The open world is seen from above, and missions from an angled overhead camera. There is no jumping.
+
+| Part | Where | Notes |
+|---|---|---|
+| Missions 1 to 12 | `scenes/prototype3d/mission1.tscn` to `mission12.tscn` | Built on `scripts/prototype3d/Mission3D.cs`; Missions 7 to 12 share `LaterStreet.cs`, and their bosses all fight with volleys. A defeat keeps the boss phases already beaten. |
+| City operations (side missions) | `scenes/prototype3d/operations/` | 16 levels built by `OperationStreet.cs`. |
+| Open world | `scripts/world/WorldView3D.cs` | Draws every city, each with its own landscape. The 2D scene underneath still runs movement, collision, quests, combat and saving. |
+| Cutscenes, film, act screens, credits, menus | `scripts/prototype3d/Cutscene3D.cs`, `DeploymentStage3D.cs` | |
+| Sky, water, plants, rain | `scripts/prototype3d/Nature.cs` | The sky shows in cutscenes and menus only. Plants have no collision. |
+
+The map, on-screen text, results panels and the story-intro portrait are still flat 2D. The old 2D level scenes remain in the repository but the campaign no longer opens them. `scenes/prototype3d/street.tscn` is the first prototype and is not part of the campaign. The downloaded Kenney packs are kept in the git-ignored `thirdparty/kenney_zips/`.
+
+**Known gaps (not played through by hand):** the 2D platforming, climbs and ferries have no 3D counterpart, and the 3D missions do not report parries, dodges, damage or boss defeats to achievements, so several achievements cannot be earned in them. Frame rate has not been measured.
+
+In debug builds, add `-- --boss` when launching `mission1.tscn`, `mission4.tscn` or `mission7.tscn` to `mission12.tscn` to start at the boss.
+
 ## Run
 
 - Needs the Godot 4.8 .NET (mono) build and a .NET SDK.
@@ -48,23 +66,7 @@ Email sign-in (test, 2026-12-24): a third button for the game's own accounts, ke
 
 - C# tests (`tests/rules/`, `tests/scenes/`): set `GODOT_BIN` to the .NET console executable, then `dotnet test "Wardline 2157.csproj" --settings .runsettings`. Release builds leave them and the C# developer tools in `tools/` out. All tests are C#; `run_tests.ps1` runs them all.
 - Release targets: itch.io, Windows, macOS, iOS, Linux and Android, with Steam and the Epic Games Store for Windows (no consoles). Xbox and PlayStation controllers show their own button images; Nintendo controllers are rejected: their input is ignored (not yet tried with a real one). Only Windows is set up for export; Epic features run on Windows and, untested, on Android.
-- 3D prototype: `scenes/prototype3d/street.tscn`, one street with Kenney CC0 models and an angled overhead camera; walk, run, dodge and a sword attack on a practice robot. Run it with the Godot console executable: `& $G --path . res://scenes/prototype3d/street.tscn`. It is not part of the campaign.
-- 3D Mission 1: the campaign's Mission 1 is now `scenes/prototype3d/mission1.tscn`, a 3D street with chasing and shooting sentries, parry (Q or left shoulder), health and shield, checkpoints, a shielded beacon, the Data-Blade, extraction, the Tokyo cutscene and the usual results save. The campaign now opens 3D scenes for all twelve missions; the 2D level scenes remain in the repository, and the open world and city operations are still 2D. It has touch controls (joystick, Attack, Dodge, Parry, Run, Pause) and text in all 17 languages; the new strings are unreviewed. It plays the same recorded lines as the 2D mission, uses the same pause menu (resume, restart, level selection, main menu) and ends in an industrial quarter.
-- 3D Mission 2: `scenes/prototype3d/mission2.tscn` has the 2D mission's arrival cinematic, sentry groups and three-shot gunners, Oceanus and Apex Titan joining with Tidal Torrent and Tectonic Slam, squad swapping (Tab, pad Y or the touch Squad button), fires, rubble walls, three scanner spires, artillery, the siege battery, three civilian rescues, extraction, the aftermath cutscene and results. The 2D moving platforms and climbing have no counterpart, and building, fire and barrier art is plain. Not played through by hand. Both 3D missions share `scripts/prototype3d/Mission3D.cs`.
-- 3D Mission 3: `scenes/prototype3d/mission3.tscn` has the three shipments, two uplinks, couplers and relay reinforcements, Aura Phoenicia (Harmonic Pulse) and Mirage Blade (Phase Blink) joining, sonic locks, laser curtains only Phase Blink can cross, the cutscenes and results. The 2D tower climb, drops and service decks have no counterpart. Not played through by hand.
-- 3D Mission 4: `scenes/prototype3d/mission4.tscn` has the fortress controls, Surya Prime joining with Solar Bulwark and both protected crossings, heat vents, the gun deck, the curtains, the three-phase Voss boss with its pylons, the border crossing and the Act I results. The climbs to the gun deck have no counterpart, and the 2D place-name labels are not shown. Not played through by hand.
-- 3D Mission 5: `scenes/prototype3d/mission5.tscn` has the registry scanners, the Mirage blink, the three ability barriers, the record and command consoles, all seventeen sentry groups with the three-wave defence, the civilians and the exit. The 2D galleries and catwalks have no counterpart. Not played through by hand.
-- 3D Mission 6: `scenes/prototype3d/mission6.tscn` has both gene pods, the coolant jets, the Slam, Douse, Resonate, Blink and Bulwark obstacles, fifteen sentry pairs with the vault defence, the terminal and the lift. The heat vent is narrower than in 2D. Not played through by hand.
-- 3D Missions 7 to 12: `scenes/prototype3d/mission7.tscn` to `mission12.tscn` share `scripts/prototype3d/LaterStreet.cs`, with layout data in `LaterMissions.cs`: ability barriers, laser grid, heat vent, sentry pairs, the three-phase boss with its backup waves, terminals, exit and each mission's ending cutscene. Every boss fights the same way (volleys), so the 2D signature attacks are missing. Not played through by hand.
-- 3D city operations: all 16 open from the world as `scenes/prototype3d/operations/*.tscn`, built by `scripts/prototype3d/OperationStreet.cs` from the table in `StreetOperations.cs`: sentries, lasers, surge plates, checkpoints, the beacon, its gate, the exit and the save panel (`scripts/gameplay/OperationResults.cs`, shared with 2D). The 2D platforms, ferries and drops have no counterpart. The 2D scenes are kept. Not played by hand.
-- 3D open world: `scripts/world/WorldView3D.cs` draws every city in 3D (roads, water, rail, buildings, place names, the hero, bike and drones). The 2D scene underneath still runs movement, collision, quests, combat and saving, so the rules are unchanged. Interiors, weather and district eras have no new 3D look. Not played by hand.
-- 3D open world detail: landmark shapes by kind, safehouse doorways, roadside furniture (no collision), rain/fog/storm, kerb colour by district era; the covered 2D picture is not drawn. Menus have 3D sets (`Cutscene3D.Backdrop`) and the squad roster previews the 3D model.
-- Outdoors (`scripts/prototype3d/Nature.cs`): sky with sun, moon, stars and clouds (seen in cutscenes and menus; the play cameras look down), water, cloud shadows, rain, and Kenney Nature Kit plants (CC0, `assets/3d/kenney/nature`). Plants have no collision. The downloaded Kenney packs are kept in the git-ignored `thirdparty/kenney_zips/`.
-- Each city has its own 3D landscape (`WorldView3D.Landscape`).
-- 3D story screens: the deployment film plays `scripts/prototype3d/DeploymentStage3D.cs` (same clock, narration and subtitles); the Act II end screen, Act III start screen and credits have a 3D set behind their text (`Cutscene3D.Backdrop`). Not watched end to end by hand.
-- 3D boss fights (Missions 4 and 7 to 12): a defeat keeps the phases already beaten.
-- Play-testing shortcut (debug builds): add `-- --boss` when launching `mission1.tscn` (starts before the beacon), `mission4.tscn` or `mission7.tscn` to `mission12.tscn` to start at the boss with everything before it done.
-- 3D mission controller buttons: left stick or D-pad move, stick click run, X or B attack, A or RB dodge, LB parry or ability (Oceanus's also fires a 16 m water bolt), Y squad, Start pause. There is no jump.
+- Controls in the 3D missions: WASD move, Shift run, F or left click attack, Q parry or ability, Space dodge, Tab change operative, Escape pause. left stick or D-pad move, stick click run, X or B attack, A or RB dodge, LB parry or ability (Oceanus's also fires a 16 m water bolt), Y squad, Start pause. There is no jump.
 - Title images: `python tools/art/render_titles.py <plate.png>` rewrites `assets/images/axiom_force_title_2d*.png`. Many other scripts under `tools/` still point at the old Unity folder and need their paths fixed before use.
 - Android startup library: `python -I tools/build_eos_android_plugin.py` builds `addons/eos_android/bin/eos-startup.aar` (needs JDK 17, Android platform 36, build-tools 36.1.0 and Epic's SDK; it does not export the game). The `eos_android` editor plugin adds it to Android exports. On Android the game uses the silent device login (achievements and stats); account sign-in and cloud saves stay Windows-only. No Android export or device has been tried.
 - The test runner lives in `addons/gdUnit4/bin/`; `.gitignore` makes an exception for it so clones include it.

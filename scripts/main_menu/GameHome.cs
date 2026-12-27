@@ -20,6 +20,7 @@ public partial class GameHome : Control
 
 	public override void _Ready()
 	{
+		Cutscene3D.Backdrop(this, GetNodeOrNull<Control>("DarkOverlay"), 0.2f);
 		Global.Instance?.PlayHomeMusic();
 
 		_titleLogo    = GetNodeOrNull<TextureRect>("CenterContainer/VBoxContainer/TitleLogo");

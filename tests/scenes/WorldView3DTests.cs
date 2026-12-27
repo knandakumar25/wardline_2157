@@ -53,4 +53,21 @@ public class WorldView3DTests
         view.Sync();
         Assert.That(view.DroneCount, Is.EqualTo(1));
     }
+
+    /// <summary>The world clock's weather is drawn, and the covered 2D picture is not.</summary>
+    [GdUnit4.TestCase]
+    public async Task DrawsWeatherAndHidesTheFlatPicture()
+    {
+        var world = (NeoKyotoWorld)Load("res://scenes/world/neo_kyoto.tscn");
+        var view = world.GetNode<WorldView3D>("WorldView3D");
+        await Frames(30);
+        Assert.That(world.Visible, Is.False);
+        foreach ((double minutes, WeatherState weather) in new[] { (28.0, WeatherState.Rain), (36.0, WeatherState.Fog) })
+        {
+            world.PreviewSetWorldMinutes(minutes);
+            view.Sync();
+            Assert.That(view.Weather, Is.EqualTo(weather));
+        }
+        Assert.That(WorldView3D.EraColour(DistrictEra.Liberated), Is.Not.EqualTo(WorldView3D.EraColour(DistrictEra.PreMission)));
+    }
 }

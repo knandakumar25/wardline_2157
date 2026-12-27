@@ -45,4 +45,17 @@ public class StoryScreens3DTests
         Node credits = Load(CampaignCredits.ScenePath);
         Assert.That(credits.FindChild("Stage3D", true, false), Is.Not.Null);
     }
+
+    /// <summary>Every menu has a 3D set behind it.</summary>
+    [GdUnit4.TestCase("res://scenes/main_menu/main_menu.tscn")]
+    [GdUnit4.TestCase("res://scenes/main_menu/game_home.tscn")]
+    [GdUnit4.TestCase("res://scenes/main_menu/level_selection.tscn")]
+    [GdUnit4.TestCase("res://scenes/main_menu/character_selection.tscn")]
+    [GdUnit4.TestCase("res://scenes/main_menu/operative_upgrade_screen.tscn")]
+    [GdUnit4.TestCase("res://scenes/main_menu/story_intro.tscn")]
+    public void MenusHaveABackdrop(string path)
+    {
+        Node screen = Load(path);
+        Assert.That(screen.FindChild("Stage3D", true, false), Is.Not.Null);
+    }
 }

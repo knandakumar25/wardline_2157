@@ -3,41 +3,67 @@ using Godot;
 namespace Wardline;
 
 /// <summary>
-/// Selection-screen animation preview for all six operatives; never writes campaign state.
-/// It plays the operative's SpriteCook frames (<c>assets/characters/rendered/&lt;id&gt;.tres</c>, loaded
-/// through <c>OperativeVisuals</c>) and shows an empty stage while those are not made yet. The old
-/// hand-drawn study art was deleted on 2026-11-12. The class keeps its historical name because the
-/// selection scene and tests refer to it.
+/// Selection-screen animation preview for all six operatives; never writes campaign state. It shows the
+/// operative's 3D model, as used in play, and performs the chosen action on a small lit stage. The class
+/// keeps its historical name because the selection scene and tests refer to it.
 /// </summary>
 public partial class ShogunArtPreview : Control
 {
     /// <summary>Stable registry ID of the operative currently shown.</summary>
     public string ActiveOperativeId { get; private set; } = "cyber_shogun";
-    /// <summary>True when the shown operative has SpriteCook frames to play.</summary>
-    public bool HasArt => _frames != null;
+    /// <summary>True when a model is on the stage.</summary>
+    public bool HasArt => _animation != null;
     private int _abilityIndex = -1;
     /// <summary>Selected loadout slot, or -1 for ordinary movement and idle.</summary>
     public int CurrentAbilitySlot => _abilityIndex;
     /// <summary>Action currently being auditioned, independent of campaign state.</summary>
     public string CurrentAction { get; private set; } = "Idle";
-    private SpriteFrames? _frames;
+    private string _name = "Cyber Shogun";
     private float _elapsed;
-    private readonly Color _cyan = new(0.25f, 0.9f, 1f);
+    private Node3D _actor, _model;
+    private AnimationPlayer _animation;
+    private MeshInstance3D _ring;
 
-    /// <summary>Loads Cyber Shogun's frames, or null while they are not made yet.</summary>
+    /// <summary>Builds the stage: a viewport with its own world, a camera, lights, a floor and the effect ring.</summary>
     public override void _Ready()
     {
-        _frames = OperativeVisuals.TryLoadFrames("Cyber Shogun");
         MouseFilter = MouseFilterEnum.Ignore;
+        var screen = new SubViewportContainer { Stretch = true, MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(screen);
+        screen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var viewport = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X };
+        screen.AddChild(viewport);
+        var world = new Node3D();
+        viewport.AddChild(world);
+        NeonCity.Night(world);
+        world.AddChild(new OmniLight3D { Position = new Vector3(1, 2, 3), LightEnergy = 1.2f, OmniRange = 10 });
+        NeonCity.Strip(world, new Vector3(0, -0.02f, 0), new Vector3(20, 0.03f, 0.06f), new Color(0.1f, 0.4f, 0.5f));
+        var camera = new Camera3D { Fov = 40, Position = new Vector3(0, 1.0f, 4.2f), Current = true };
+        world.AddChild(camera);
+        _actor = new Node3D();
+        world.AddChild(_actor);
+        _ring = new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 0.6f, OuterRadius = 0.68f }, MaterialOverride = NeonCity.Glow(new Color(0.25f, 0.9f, 1f)), Visible = false };
+        _actor.AddChild(_ring);
+        BuildModel();
     }
 
-    /// <summary>Restarts the chosen preview action from its first frame.</summary>
+    /// <summary>Swaps in the current operative's model.</summary>
+    private void BuildModel()
+    {
+        _model?.QueueFree();
+        _model = new Node3D();
+        _actor.AddChild(_model);
+        _animation = CharacterModel.Add(_model, StreetHero.ModelOf(_name));
+        Pose("idle");
+    }
+
+    /// <summary>Restarts the chosen preview action from its beginning.</summary>
     public void Preview(string action)
     {
         CurrentAction = action;
         _abilityIndex = -1;
         _elapsed = 0;
-        QueueRedraw();
+        _animation?.Stop();
     }
 
     /// <summary>Changes the preview body and resets motion without changing global selection or saves.</summary>
@@ -47,7 +73,9 @@ public partial class ShogunArtPreview : Control
         if (id != ActiveOperativeId)
         {
             ActiveOperativeId = id;
-            _frames = OperativeVisuals.TryLoadFrames(name);
+            _name = name;
+            if (_actor != null)
+                BuildModel();
         }
         Preview("Idle");
     }
@@ -60,77 +88,62 @@ public partial class ShogunArtPreview : Control
         _abilityIndex = index;
     }
 
-    /// <summary>Advances visible previews and returns one-shot actions to idle.</summary>
+    /// <summary>
+    /// Advances visible previews and returns one-shot actions to idle. Abilities are shown by their slot:
+    /// a strike, a guard ring, a dash across the stage and a leaping slam with its shockwave.
+    /// </summary>
     public override void _Process(double delta)
     {
-        if (!IsVisibleInTree()) return;
+        if (!IsVisibleInTree() || _actor == null) return;
         _elapsed += (float)delta;
         if (_elapsed > 1.6f && CurrentAction is not ("Idle" or "Walk" or "Run"))
             Preview("Idle");
-        QueueRedraw();
-    }
-
-    /// <summary>Draws the floor line and, when the operative has frames, the chosen action on it.</summary>
-    public override void _Draw()
-    {
-        DrawRect(new Rect2(Vector2.Zero, Size), new Color("#101b2c"));
-        float ground = Size.Y - 28;
-        DrawLine(new Vector2(12, ground), new Vector2(Size.X - 12, ground), _cyan.Darkened(.6f), 2);
-        if (_frames != null) DrawFrames(ground);
-    }
-
-    /// <summary>
-    /// Plays the operative's frames for the chosen action. Walking reuses the run cycle at a
-    /// slower cadence; parry and slam are visual prototypes built from existing animations plus
-    /// shield and impact effects. Jumps and dashes add the same lift and travel as the campaign.
-    /// </summary>
-    private void DrawFrames(float ground)
-    {
-        // The comparison branch also follows non-Shogun loadout buttons without
-        // assuming their display names match Cyber Shogun's ability names.
-        string motion = ActiveOperativeId == "cyber_shogun" ? CurrentAction : _abilityIndex switch
-        {
-            0 => "Katana", 1 => "Kinetic Parry", 2 => "Cyber Dash", 3 => "Ground Slam", _ => CurrentAction
-        };
-        string animation = motion switch
-        {
-            "Walk" or "Run" => "running",
-            "Jump" or "Double jump" => "jumping",
-            "Katana" or "Kinetic Parry" => "sword_attack",
-            "Martial strike" => "karate_attack",
-            "Shogun's Flash" or "Cyber Dash" => "blade_dash",
-            "Ground Slam" => _elapsed < .6f ? "jumping" : "karate_attack",
-            _ => "idle"
-        };
-        float fps = CurrentAction == "Walk" ? 6f : CurrentAction == "Run" ? 12f : 8f;
-        int count = _frames!.GetFrameCount(animation);
-        bool loop = CurrentAction is "Idle" or "Walk" or "Run";
-        int frame = loop ? (int)(_elapsed * fps) % count : Mathf.Min((int)(_elapsed * fps), count - 1);
-        // Hold the raised blade while the parry barrier is active.
-        if (motion == "Kinetic Parry") frame = 0;
-        float lift = 0, offset = 0;
         float t = Mathf.Clamp(_elapsed / 1.2f, 0, 1);
+        float lift = 0, offset = 0, ring = 0;
+        string pose = CurrentAction switch
+        {
+            "Walk" => "walk",
+            "Run" => "sprint",
+            "Jump" or "Double jump" => "jump",
+            "Katana" => "attack-melee-right",
+            "Martial strike" => "attack-kick-right",
+            _ => "idle",
+        };
         if (CurrentAction is "Jump" or "Double jump")
+            lift = Mathf.Sin(t * Mathf.Pi) * 0.7f + (CurrentAction == "Double jump" ? Mathf.Abs(Mathf.Sin(t * Mathf.Tau)) * 0.25f : 0);
+        switch (_abilityIndex)
         {
-            lift = Mathf.Sin(t * Mathf.Pi) * 90;
-            if (CurrentAction == "Double jump") lift += Mathf.Abs(Mathf.Sin(t * Mathf.Tau)) * 35;
+            case 0:
+                pose = "attack-melee-right";
+                break;
+            case 1:
+                pose = "holding-both";
+                ring = 1;
+                break;
+            case 2:
+                pose = "sprint";
+                offset = (Mathf.Clamp(_elapsed * 2, 0, 1) - 0.5f) * 2.4f;
+                break;
+            case 3:
+                pose = _elapsed < 0.6f ? "jump" : "attack-kick-right";
+                lift = _elapsed < 0.6f ? Mathf.Sin(_elapsed / 0.6f * Mathf.Pi) * 0.7f : 0;
+                ring = _elapsed < 0.6f ? 0 : 0.4f + (_elapsed - 0.6f) * 2;
+                break;
         }
-        if (motion is "Shogun's Flash" or "Cyber Dash")
-            offset = (Mathf.Clamp(_elapsed * 3, 0, 1) - .5f) * Size.X * .35f;
-        if (motion == "Ground Slam")
-        {
-            lift = _elapsed < .6f ? Mathf.Sin(_elapsed / .6f * Mathf.Pi) * 90 : 0;
-            if (_elapsed >= .6f)
-                DrawArc(new Vector2(Size.X / 2, ground - 5), 20 + (_elapsed - .6f) * 90,
-                    Mathf.Pi, Mathf.Tau, 32, new Color(_cyan, Mathf.Max(0, 1.5f - _elapsed)), 3, true);
-        }
-        // All frames share a 256px canvas and a foot baseline at y=224.
-        // Keep that anchor fixed so changing silhouettes cannot recenter the body.
-        float side = Mathf.Min(Size.X * .70f, Mathf.Min(410, Size.Y * .85f));
-        DrawTextureRect(_frames.GetFrameTexture(animation, frame),
-            new Rect2((Size.X - side) / 2 + offset, ground - side * .875f - lift, side, side), false);
-        if (motion == "Kinetic Parry")
-            DrawArc(new Vector2(Size.X / 2 + side * .12f, ground - side * .38f), side * .26f,
-                -Mathf.Pi / 2, Mathf.Pi / 2, 32, _cyan, 4, true);
+        _actor.Position = new Vector3(offset, lift, 0);
+        // Turned a little so strikes and strides can be seen.
+        _model.Rotation = new Vector3(0, _abilityIndex == 2 || CurrentAction is "Walk" or "Run" ? Mathf.Pi / 2.6f : 0.35f, 0);
+        _ring.Visible = ring > 0;
+        _ring.Scale = Vector3.One * Mathf.Max(0.01f, ring);
+        _ring.Position = new Vector3(0, _abilityIndex == 1 ? 0.7f : 0.05f, 0);
+        _ring.RotationDegrees = new Vector3(_abilityIndex == 1 ? 90 : 0, 0, 0);
+        Pose(pose);
+    }
+
+    /// <summary>Plays an animation when the model has it and is not already in it.</summary>
+    private void Pose(string animation)
+    {
+        if (_animation.HasAnimation(animation) && _animation.CurrentAnimation != animation)
+            _animation.Play(animation);
     }
 }

@@ -53,6 +53,7 @@ public partial class OperativeUpgradeScreen : Control
 
 	public override void _Ready()
 	{
+		Cutscene3D.Backdrop(this, GetNodeOrNull<Control>("Backdrop"), 0.2f);
 		EnsureNodeReferences();
 		RefreshUI();
 		UISoundManager.AutoWireButtons(this);

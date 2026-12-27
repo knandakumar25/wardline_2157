@@ -33,6 +33,7 @@ public partial class MainMenu : Control
 	/// <summary>Initialize menu presentation, guest navigation, profile display and browser sign-in controls.</summary>
 	public override void _Ready()
 	{
+		Cutscene3D.Backdrop(this, GetNodeOrNull<Control>("AnimatedBackdrop"), 0.2f);
 		GD.Print("main_menu: _ready() start");
 		Global.Instance?.PlayMenuMusic();
 

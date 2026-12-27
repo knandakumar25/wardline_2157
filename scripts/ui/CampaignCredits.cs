@@ -54,6 +54,7 @@ public partial class CampaignCredits : Control
 		var background = new ColorRect { Color = new Color(.025f, .045f, .075f), MouseFilter = MouseFilterEnum.Stop };
 		background.SetAnchorsPreset(LayoutPreset.FullRect);
 		AddChild(background);
+		Cutscene3D.Backdrop(this, background);
 
 		var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
 		column.SetAnchorsPreset(LayoutPreset.FullRect);

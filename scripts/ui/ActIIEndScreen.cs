@@ -53,6 +53,7 @@ public partial class ActIIEndScreen : CanvasLayer
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
         BuildBackground(_root);
+        Cutscene3D.Backdrop(this, _root.GetNode<ColorRect>("BackgroundDim"));
         BuildContent(_root);
 
         if (IsInsideTree())

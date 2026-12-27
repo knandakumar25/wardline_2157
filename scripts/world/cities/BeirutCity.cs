@@ -69,8 +69,8 @@ public static class BeirutCity
                 "Destroy the survey drones by the nursery.")
         ],
         "Beit Yasmine (Hamra Safehouse)", 2,
-        "The Broadcast Tower", "recovery", 0, "res://scenes/gameplay/beirut_broadcast_tower.tscn",
+        "The Broadcast Tower", "recovery", 0, "res://scenes/prototype3d/operations/beirut_broadcast_tower.tscn",
         [ new WorldPoint(16300, 0), new WorldPoint(15700, 12000), new WorldPoint(16300, 21000), new WorldPoint(15800, 32000) ],
         [ new SeaEdge(SeaSide.West, 3000) ],
-        SecondOperation: new OperationSpec("The Cedar Depot", "recovery", 3, "res://scenes/gameplay/beirut_cedar_depot.tscn")));
+        SecondOperation: new OperationSpec("The Cedar Depot", "recovery", 3, "res://scenes/prototype3d/operations/beirut_cedar_depot.tscn")));
 }

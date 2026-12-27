@@ -48,6 +48,12 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
     /// <summary>Label of the ability button.</summary>
     protected virtual string AbilityLabel => "Parry";
 
+    /// <summary>The music track.</summary>
+    protected virtual string ScorePath => $"res://assets/music/wardline/mission-{MissionNumber:00}.ogg";
+
+    /// <summary>Rebuilds the squad from campaign progress, as the 2D levels do.</summary>
+    protected virtual void PrepareSquad() => CampaignProgress.PrepareMission(MissionNumber, Global.Instance?.SelectedCharacter);
+
     /// <summary>Sentries destroyed, fragments found and shots parried.</summary>
     protected int Defeated, Found, Parries;
 
@@ -71,6 +77,9 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
 
         /// <summary>Each member's offset from the centre in metres, and whether it is a gunner.</summary>
         public (float Offset, bool Gunner)[] Members;
+
+        /// <summary>Health of each member.</summary>
+        public float Health = 70;
 
         /// <summary>How many have fallen since the group last appeared.</summary>
         public int Fallen;
@@ -239,7 +248,7 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         for (int i = 0; i < encounter.Members.Length; i++)
         {
             var at = new Vector3(encounter.X + encounter.Members[i].Offset, 0, i % 2 == 0 ? -2.5f : 2.5f);
-            SentryRobot sentry = AddSentry(at, 70, encounter.Members[i].Gunner);
+            SentryRobot sentry = AddSentry(at, encounter.Health, encounter.Members[i].Gunner);
             string member = $"{encounter.Id}:{i}";
             sentry.Destroyed += () =>
             {
@@ -284,8 +293,7 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
     {
         InputActionDefaults.Initialize();
         Global.Instance?.SetControlPromptVisible(false);
-        // Rebuild the squad from campaign progress, as the 2D levels do.
-        CampaignProgress.PrepareMission(MissionNumber, Global.Instance?.SelectedCharacter);
+        PrepareSquad();
         NeonCity.Night(this);
         BuildStreet();
         Hero = new StreetHero { Name = "Hero", Position = Checkpoint };
@@ -310,7 +318,7 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         _camera.LookAt(Hero.Position + Vector3.Up, Vector3.Up);
         _camera.Current = true;
 
-        string score = $"res://assets/music/wardline/mission-{MissionNumber:00}.ogg";
+        string score = ScorePath;
         var music = new AudioStreamPlayer
         {
             Name = "AudioStreamPlayer", Stream = GD.Load<AudioStream>(score), Bus = MusicGain.Bus,
@@ -486,20 +494,26 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         GetTree().Paused = true;
     }
 
-    /// <summary>Saves through the results screen, plays the aftermath cutscene if there is one, then shows the results.</summary>
-    protected void Finish(CanvasLayer aftermath, string closingLine)
+    /// <summary>Marks the mission complete, freezes the fight and shows the closing line.</summary>
+    protected void Halt(string closingLine)
     {
         MissionComplete = true;
         Speech.Cancel();
         _pause.ProcessMode = ProcessModeEnum.Disabled;
         ShowSpeechSubtitle(closingLine, 6);
         Touch.SetSuppressed(true);
-        int score = Defeated * 10 + Found * 10, combo = Parries;
-        _scorecard.ConfigureCompletion(MissionNumber, score, System.Guid.NewGuid().ToString(), SessionManager.Instance?.CurrentSessionId ?? -1);
         Hero.ProcessMode = ProcessModeEnum.Disabled;
         foreach (Node child in GetChildren())
             if (child is SentryRobot or EnergyBolt or StreetHazard or StreetGate or VossBoss or GuardianBoss)
                 child.ProcessMode = ProcessModeEnum.Disabled;
+    }
+
+    /// <summary>Saves through the results screen, plays the aftermath cutscene if there is one, then shows the results.</summary>
+    protected void Finish(CanvasLayer aftermath, string closingLine)
+    {
+        Halt(closingLine);
+        int score = Defeated * 10 + Found * 10, combo = Parries;
+        _scorecard.ConfigureCompletion(MissionNumber, score, System.Guid.NewGuid().ToString(), SessionManager.Instance?.CurrentSessionId ?? -1);
         string operative = $"{Hero.Profile.CivilianName} // {Hero.Profile.DisplayName}".ToUpperInvariant();
         if (aftermath == null)
         {

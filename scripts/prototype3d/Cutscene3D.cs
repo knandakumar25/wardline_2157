@@ -42,6 +42,9 @@ public partial class Cutscene3D : SubViewportContainer
         ["ApexBastionAftermath"] = new("fortress", All, "BOSS", true),
         ["JudgmentDayIntro"] = new("void", All, "VOID COMMANDER"),
         ["JudgmentDayAftermath"] = new("void", All, "VOID COMMANDER", true),
+        ["ActIIEndScreen"] = new("docks", All),
+        ["ActIIIStartScreen"] = new("summit", All),
+        ["CampaignCredits"] = new("street", All),
     };
 
     private readonly Dictionary<string, (Node3D Node, AnimationPlayer Animation, Vector3 Home)> _cast = new();
@@ -77,6 +80,23 @@ public partial class Cutscene3D : SubViewportContainer
         return view;
     }
 
+    /// <summary>
+    /// Puts a 3D picture behind a text screen: just above its painted background, under a veil that keeps the
+    /// text readable. The camera only holds the wide shot, as there are no subtitles.
+    /// </summary>
+    public static Cutscene3D Backdrop(Node screen, ColorRect background)
+    {
+        if (!Looks.TryGetValue(screen.GetType().Name, out Look look))
+            return null;
+        var view = new Cutscene3D { Name = "Stage3D", _look = look, Stretch = true, MouseFilter = MouseFilterEnum.Ignore };
+        background.AddChild(view);
+        view.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var veil = new ColorRect { Name = "Veil", Color = new Color(0.01f, 0.02f, 0.05f, 0.62f), MouseFilter = MouseFilterEnum.Ignore };
+        background.AddChild(veil);
+        veil.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        return view;
+    }
+
     /// <summary>Builds the set, the cast and the camera in a world of their own.</summary>
     public override void _Ready()
     {
@@ -85,7 +105,7 @@ public partial class Cutscene3D : SubViewportContainer
         _world = new Node3D();
         viewport.AddChild(_world);
         NeonCity.Night(_world);
-        BuildSet(_look.Set);
+        BuildSet(_world, _look.Set);
         for (int i = 0; i < _look.Cast.Length; i++)
         {
             float x = (i - (_look.Cast.Length - 1) / 2f) * 1.5f;
@@ -173,7 +193,7 @@ public partial class Cutscene3D : SubViewportContainer
     private void Pose(string name, string animation) => _cast[name].Animation.Play(animation, 0.2f);
 
     /// <summary>The ground and the props that tell the places apart.</summary>
-    private void BuildSet(string set)
+    public static void BuildSet(Node3D world, string set)
     {
         (Color ground, Color accent) = set switch
         {
@@ -190,11 +210,11 @@ public partial class Cutscene3D : SubViewportContainer
             "void" => (new Color(0.07f, 0.03f, 0.11f), new Color(0.75f, 0.3f, 1.0f)),
             _ => (new Color(0.08f, 0.08f, 0.12f), new Color(1.0f, 0.35f, 0.8f)),
         };
-        _world.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(60, 40) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = ground, Roughness = 0.7f } });
+        world.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(60, 40) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = ground, Roughness = 0.7f } });
         foreach (float z in new[] { 2.6f, -4.6f })
-            NeonCity.Strip(_world, new Vector3(0, 0.02f, z), new Vector3(30, 0.04f, 0.1f), accent);
-        _world.AddChild(new OmniLight3D { Position = new Vector3(-3, 3, 3), LightColor = accent, LightEnergy = 1.2f, OmniRange = 14 });
-        _world.AddChild(new OmniLight3D { Position = new Vector3(2, 4, 4), LightColor = Colors.White, LightEnergy = 0.8f, OmniRange = 14 });
+            NeonCity.Strip(world, new Vector3(0, 0.02f, z), new Vector3(30, 0.04f, 0.1f), accent);
+        world.AddChild(new OmniLight3D { Position = new Vector3(-3, 3, 3), LightColor = accent, LightEnergy = 1.2f, OmniRange = 14 });
+        world.AddChild(new OmniLight3D { Position = new Vector3(2, 4, 4), LightColor = Colors.White, LightEnergy = 0.8f, OmniRange = 14 });
 
         // A back line of large shapes, then smaller things in front of it.
         string[] back = set switch
@@ -208,7 +228,7 @@ public partial class Cutscene3D : SubViewportContainer
         };
         float scale = set is "lab" or "nexus" or "summit" or "void" ? 3.5f : set is "docks" or "fortress" ? 5 : 4.5f;
         for (int i = 0; i < 7; i++)
-            NeonCity.Place(_world, back[i % back.Length], new Vector3((i - 3) * 5.2f, 0, -9 - i % 2 * 1.5f)).Scale = Vector3.One * scale;
+            NeonCity.Place(world, back[i % back.Length], new Vector3((i - 3) * 5.2f, 0, -9 - i % 2 * 1.5f)).Scale = Vector3.One * scale;
         string front = set switch
         {
             "fire" or "fortress" => "city_roads/construction-barrier",
@@ -219,16 +239,16 @@ public partial class Cutscene3D : SubViewportContainer
             _ => "city_roads/light-curved",
         };
         foreach (float x in new[] { -8.0f, -5.5f, 6.0f, 8.5f })
-            NeonCity.Place(_world, front, new Vector3(x, 0, -4), x * 9).Scale = Vector3.One * 1.8f;
+            NeonCity.Place(world, front, new Vector3(x, 0, -4), x * 9).Scale = Vector3.One * 1.8f;
 
         // Flames, pods or pillars of light, and a turning core for the last fight.
         if (set is "fire" or "foundry")
             foreach (float x in new[] { -6.0f, -2.5f, 3.0f, 7.0f })
-                _world.AddChild(new MeshInstance3D { Mesh = new PrismMesh { Size = new Vector3(0.9f, 1.8f, 0.9f) }, MaterialOverride = NeonCity.Glow(accent), Position = new Vector3(x, 0.9f, -5.2f) });
+                world.AddChild(new MeshInstance3D { Mesh = new PrismMesh { Size = new Vector3(0.9f, 1.8f, 0.9f) }, MaterialOverride = NeonCity.Glow(accent), Position = new Vector3(x, 0.9f, -5.2f) });
         if (set is "lab" or "nexus" or "registry")
             foreach (float x in new[] { -5.0f, -2.0f, 2.0f, 5.0f })
-                _world.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.45f, BottomRadius = 0.45f, Height = 3 }, MaterialOverride = NeonCity.Glow(accent.Darkened(0.35f)), Position = new Vector3(x, 1.5f, -6) });
+                world.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.45f, BottomRadius = 0.45f, Height = 3 }, MaterialOverride = NeonCity.Glow(accent.Darkened(0.35f)), Position = new Vector3(x, 1.5f, -6) });
         if (set == "void")
-            _world.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 1.6f, Height = 3.2f }, MaterialOverride = NeonCity.Glow(accent), Position = new Vector3(-1, 4.5f, -8) });
+            world.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 1.6f, Height = 3.2f }, MaterialOverride = NeonCity.Glow(accent), Position = new Vector3(-1, 4.5f, -8) });
     }
 }

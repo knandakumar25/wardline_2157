@@ -65,7 +65,7 @@ public static class ReykjavikCity
                 "Stop the survey drones on the plain."),
         ],
         "The Colour Stair Loft (Reykjavik Safehouse)", 0,
-        "The Steam Works", "infiltration", 1, "res://scenes/gameplay/reykjavik_steam_works.tscn",
+        "The Steam Works", "infiltration", 1, "res://scenes/prototype3d/operations/reykjavik_steam_works.tscn",
         [],
         [ new SeaEdge(SeaSide.North, 3000) ], UnlockAfterMission: CityBuilder.FinalMission()));
 }

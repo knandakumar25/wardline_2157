@@ -69,7 +69,7 @@ public static class MumbaiCity
                 "Drive off the drones at the back lane.")
         ],
         "The Bombay Hearth (Fort Safehouse)", 2,
-        "The Viaduct Grid", "sabotage", 3, "res://scenes/gameplay/mumbai_viaduct_grid.tscn",
+        "The Viaduct Grid", "sabotage", 3, "res://scenes/prototype3d/operations/mumbai_viaduct_grid.tscn",
         [ new WorldPoint(16400, 0), new WorldPoint(15600, 12000), new WorldPoint(16400, 22000), new WorldPoint(15800, 32000) ],
         [ new SeaEdge(SeaSide.West, 3000) ]));
 }

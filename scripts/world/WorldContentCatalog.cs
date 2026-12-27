@@ -407,14 +407,14 @@ public static class WorldContentCatalog
     public static IReadOnlyList<SideOperationDefinition> SideOperations => _sideOperations ??= new SideOperationDefinition[]
     {
         new SideOperationDefinition("side_op_highland_monastery", "Highland Monastery Breach", "Infiltration & Defense", 0, new WorldPoint(12020, 12015), "res://scenes/world/side_ops/highland_monastery_op.tscn", 150, 200),
-			new SideOperationDefinition("side_op_floodgate_sluice", "Reservoir Sluice Defense", "Sabotage & Defense", 1, new WorldPoint(44025, 12020), "res://scenes/gameplay/floodgate_sluice_op.tscn", 150, 200),
-			new SideOperationDefinition("side_op_storm_observatory", "Storm Observatory Raid", "High-Altitude Assault", 2, new WorldPoint(76020, 12015), "res://scenes/gameplay/storm_observatory_op.tscn", 150, 200),
+			new SideOperationDefinition("side_op_floodgate_sluice", "Reservoir Sluice Defense", "Sabotage & Defense", 1, new WorldPoint(44025, 12020), "res://scenes/prototype3d/operations/floodgate_sluice_op.tscn", 150, 200),
+			new SideOperationDefinition("side_op_storm_observatory", "Storm Observatory Raid", "High-Altitude Assault", 2, new WorldPoint(76020, 12015), "res://scenes/prototype3d/operations/storm_observatory_op.tscn", 150, 200),
 			new SideOperationDefinition("side_op_beacon_shoals", "Beacon Shoals Intercept", "Coastal Amphibious Assault", 3, new WorldPoint(108025, 12020), "res://scenes/world/side_ops/beacon_shoals_op.tscn", 150, 200),
 			new SideOperationDefinition("side_op_canopy_ambush", "Preserve Canopy Ambush", "Wilderness Guerrilla Strike", 4, new WorldPoint(12020, 44015), "res://scenes/world/side_ops/canopy_ambush_op.tscn", 150, 200),
-			new SideOperationDefinition("side_op_palace_vault", "Palace Vault Reclamation", "Infiltration & Recovery", 5, new WorldPoint(44270, 43930), "res://scenes/gameplay/palace_vault_op.tscn", 150, 200),
+			new SideOperationDefinition("side_op_palace_vault", "Palace Vault Reclamation", "Infiltration & Recovery", 5, new WorldPoint(44270, 43930), "res://scenes/prototype3d/operations/palace_vault_op.tscn", 150, 200),
 			new SideOperationDefinition("side_op_data_haven", "Data Haven Infiltration", "Cyber-Infiltration & Data Extraction", 6, new WorldPoint(75870, 43910), "res://scenes/world/side_ops/data_haven_op.tscn", 175, 250),
 			new SideOperationDefinition("side_op_harbor_slipway", "Harbor Slipway Sabotage", "Amphibious Assault & Demolition", 7, new WorldPoint(107920, 44220), "res://scenes/world/side_ops/harbor_slipway_op.tscn", 175, 250),
-			new SideOperationDefinition("side_op_solar_station_purge", "Solar Substation Purge", "Automated Drone Defense", 8, new WorldPoint(12020, 76015), "res://scenes/gameplay/solar_station_purge_op.tscn", 150, 200),
+			new SideOperationDefinition("side_op_solar_station_purge", "Solar Substation Purge", "Automated Drone Defense", 8, new WorldPoint(12020, 76015), "res://scenes/prototype3d/operations/solar_station_purge_op.tscn", 150, 200),
 			new SideOperationDefinition("side_op_viaduct_defense", "Viaduct Grid Defense", "Sabotage & Defense", 9, new WorldPoint(43780, 76240), "res://scenes/world/side_ops/viaduct_defense_op.tscn", 150, 200),
 			new SideOperationDefinition("side_op_citadel_perimeter", "Citadel Perimeter Breach", "Heavy Assault & Radar Sabotage", 10, new WorldPoint(76170, 76320), "res://scenes/world/side_ops/citadel_perimeter_op.tscn", 175, 250),
 			new SideOperationDefinition("side_op_tideglass_salvage", "Tideglass Salvage Extraction", "Marine Wreckage Scramble", 11, new WorldPoint(108025, 76020), "res://scenes/world/side_ops/tideglass_salvage_op.tscn", 150, 200),

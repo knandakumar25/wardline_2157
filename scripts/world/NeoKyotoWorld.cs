@@ -80,6 +80,12 @@ public partial class NeoKyotoWorld : Node2D
     public WorldPoint PositionMetres => _player == null ? State.Position
         : new WorldPoint(_origin.X * 128 + _player.Position.X / 16.0, _origin.Y * 128 + _player.Position.Y / (16.0 * 0.65), _origin.Z);
 
+    /// <summary>The marker nodes now placed, for the 3D view.</summary>
+    public IReadOnlyList<Node2D> Markers => _markers;
+
+    /// <summary>The world clock in minutes.</summary>
+    public double WorldTimeMinutes => _worldTimeMinutes;
+
     /// <summary>Chunk views resident.</summary>
     public int ResidentChunks => _views.Count;
 
@@ -199,6 +205,7 @@ public partial class NeoKyotoWorld : Node2D
         _encounter.WaveCleared += OnWaveCleared;
         _player.Defeated += OnPlayerDefeated;
         BuildHud();
+        AddChild(new WorldView3D { World = this });
         InputPromptService.Instance?.SetContext("world", new Godot.Collections.Array<string>
         {
             "world_left", "world_right", "world_up", "world_down", "world_map", "world_interact", "world_swap",

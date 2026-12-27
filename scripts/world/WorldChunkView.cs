@@ -12,6 +12,15 @@ public partial class WorldChunkView : Node2D
     private Color _route;
     private WorldDefinition _world;
 
+    /// <summary>The payload shown.</summary>
+    public WorldChunkData Data => _data;
+
+    /// <summary>The city the chunk belongs to.</summary>
+    public WorldDefinition City => _world;
+
+    /// <summary>The colour of a terrain cell: ground, route, water or outside.</summary>
+    public Color CellColour(int cell) => cell switch { 1 => _route, 2 => new Color("17384e"), 3 => new Color("0b1320"), _ => _ground };
+
     /// <summary>Applies one worker payload.</summary>
     public void Initialize(WorldChunkData data, WorldDefinition world)
     {
@@ -84,7 +93,7 @@ public partial class WorldChunkView : Node2D
             {
                 int cell = _data.Terrain[y * 16 + x];
                 var rect = new Rect2(ExplorationPlayer.Project(x * 8, y * 8), ExplorationPlayer.Project(8, 8));
-                DrawRect(rect, cell switch { 1 => _route, 2 => new Color("17384e"), 3 => new Color("0b1320"), _ => _ground });
+                DrawRect(rect, CellColour(cell));
                 if (cell == 1)
                     DrawLine(rect.Position, rect.Position + new Vector2(rect.Size.X, 0), new Color(0.4f, 0.7f, 0.75f, 0.2f), 1f);
                 else if (cell == 0 && WorldGeneration.HashCell(_data.Address.X * 16 + x, _data.Address.Y * 16 + y, 0) % 3 == 0)

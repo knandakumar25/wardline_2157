@@ -63,8 +63,8 @@ public static class MothershipCity
                 "Defeat the Collective's drones around the core."),
         ],
         "The Rebel Cell (Docking Bay Safehouse)", 0,
-        "The Singularity Engine", "infiltration", 3, "res://scenes/gameplay/mothership_engine_core.tscn",
+        "The Singularity Engine", "infiltration", 3, "res://scenes/prototype3d/operations/mothership_engine_core.tscn",
         [],
         [], UnlockAfterMission: CityBuilder.FinalMission(),
-        SecondOperation: new OperationSpec("The Growth Spire Core", "infiltration", 1, "res://scenes/gameplay/mothership_growth_spire.tscn")));
+        SecondOperation: new OperationSpec("The Growth Spire Core", "infiltration", 1, "res://scenes/prototype3d/operations/mothership_growth_spire.tscn")));
 }

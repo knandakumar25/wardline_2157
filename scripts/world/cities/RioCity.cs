@@ -65,7 +65,7 @@ public static class RioCity
                 "Clear the drones on the wall."),
         ],
         "The Lifeguard Tower (Copacabana Safehouse)", 1,
-        "The Cable Car Station", "infiltration", 0, "res://scenes/gameplay/rio_cable_station.tscn",
+        "The Cable Car Station", "infiltration", 0, "res://scenes/prototype3d/operations/rio_cable_station.tscn",
         [],
         [ new SeaEdge(SeaSide.South, 3000) ], UnlockAfterMission: CityBuilder.FinalMission()));
 }

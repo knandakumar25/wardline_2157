@@ -108,6 +108,17 @@ public partial class StreetHero : CharacterBody3D
         BuildModel();
     }
 
+    /// <summary>The character model of an operative.</summary>
+    public static string ModelOf(string operative) => operative switch
+    {
+        "Oceanus" => "character-female-b",
+        "Apex Titan" => "character-male-d",
+        "Aura Phoenicia" => "character-female-d",
+        "Mirage Blade" => "character-male-e",
+        "Surya Prime" => "character-male-f",
+        _ => "character-male-a",
+    };
+
     /// <summary>The model of the active operative, with a sword in its right hand.</summary>
     private void BuildModel()
     {
@@ -116,15 +127,7 @@ public partial class StreetHero : CharacterBody3D
             _body.RemoveChild(child);
             child.QueueFree();
         }
-        _animation = CharacterModel.Add(_body, Profile.DisplayName switch
-        {
-            "Oceanus" => "character-female-b",
-            "Apex Titan" => "character-male-d",
-            "Aura Phoenicia" => "character-female-d",
-            "Mirage Blade" => "character-male-e",
-            "Surya Prime" => "character-male-f",
-            _ => "character-male-a",
-        });
+        _animation = CharacterModel.Add(_body, ModelOf(Profile.DisplayName));
 
         _style = StyleOf(Profile.DisplayName);
         if (_style.Weapon != null)

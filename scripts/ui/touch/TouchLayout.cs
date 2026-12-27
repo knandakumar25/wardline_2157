@@ -40,7 +40,8 @@ public sealed record TouchLayout(string Name, string Left, string Right, string 
     /// <summary>The 3D missions. Run is held; Squad is hidden until a second operative joins.</summary>
     public static TouchLayout Street3D(string ability = "Parry") => new("street3d", "world_left", "world_right", "world_up", "world_down", new ButtonSpec[]
     {
-        new("world_attack", "Attack"), new("world_dodge", "Dodge"), new("world_defend", ability), new("world_run", "Run"),
+        new("world_attack", "Attack"), new("world_dodge", "Dodge"), new("world_defend", ability), new("street_special", "Special"),
+        new("world_run", "Run"),
         new("escape", "Pause", TouchZone.TopRow), new("world_swap", "Squad", TouchZone.TopRow),
     });
 

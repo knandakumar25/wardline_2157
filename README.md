@@ -66,7 +66,7 @@ Email sign-in (test, 2026-12-24): a third button for the game's own accounts, ke
 
 - C# tests (`tests/rules/`, `tests/scenes/`): set `GODOT_BIN` to the .NET console executable, then `dotnet test "Wardline 2157.csproj" --settings .runsettings`. Release builds leave them and the C# developer tools in `tools/` out. All tests are C#; `run_tests.ps1` runs them all.
 - Release targets: itch.io, Windows, macOS, iOS, Linux and Android, with Steam and the Epic Games Store for Windows (no consoles). Xbox and PlayStation controllers show their own button images; Nintendo controllers are rejected: their input is ignored (not yet tried with a real one). Only Windows is set up for export; Epic features run on Windows and, untested, on Android.
-- Controls in the 3D missions: WASD move, Shift run, F or left click attack, Q parry or ability, Space dodge, Tab change operative, Escape pause. left stick or D-pad move, stick click run, X or B attack, A or RB dodge, LB parry or ability (Oceanus's also fires a 16 m water bolt), Y squad, Start pause. There is no jump.
+- Controls in the 3D missions: WASD move, Shift run, F or left click attack, Q parry or ability, R special move, Space dodge, Tab change operative, Escape pause. left stick or D-pad move, stick click run, X or B attack, A or RB dodge, LB parry or ability (Oceanus's also fires a 16 m water bolt), right trigger special move, Y squad, Start pause. There is no jump.
 - Title images: `python tools/art/render_titles.py <plate.png>` rewrites `assets/images/axiom_force_title_2d*.png`. Many other scripts under `tools/` still point at the old Unity folder and need their paths fixed before use.
 - Android startup library: `python -I tools/build_eos_android_plugin.py` builds `addons/eos_android/bin/eos-startup.aar` (needs JDK 17, Android platform 36, build-tools 36.1.0 and Epic's SDK; it does not export the game). The `eos_android` editor plugin adds it to Android exports. On Android the game uses the silent device login (achievements and stats); account sign-in and cloud saves stay Windows-only. No Android export or device has been tried.
 - The test runner lives in `addons/gdUnit4/bin/`; `.gitignore` makes an exception for it so clones include it.
@@ -103,11 +103,11 @@ Campaign story cutscenes play on 3D sets (`scripts/prototype3d/Cutscene3D.cs`) w
 
 Each operative fights differently in the 3D missions:
 
-| Operative | Attack | Ability |
-|---|---|---|
-| Kaito | Sword | Parry |
-| Surya | Long spear thrust | Bulwark, plus a burn around them |
-| Oceanus | Sword | Water bolt |
-| Titan | Slow blow all around | Slam with a damaging shockwave |
-| Aura | Wide sound wave | Pulse that pushes enemies away |
-| Mirage | Two fast blades | Blink that cuts what it passes |
+| Operative | Attack | Ability | Special move (12 s, shared cooldown) |
+|---|---|---|---|
+| Kaito | Sword | Parry | Shogun's Flash: a long slashing rush |
+| Surya | Long spear thrust | Bulwark, plus a burn around them | Aegis of the Sun: a solar blast and a longer shield |
+| Oceanus | Sword | Water bolt | Maelstrom Vortex: drags enemies into a whirlpool |
+| Titan | Slow blow all around | Slam with a damaging shockwave | Magnetic Tether: hauls enemies in |
+| Aura | Wide sound wave | Pulse that pushes enemies away | Prism Reverberation: three widening pulses |
+| Mirage | Two fast blades | Blink that cuts what it passes | Holographic Decoy: sentries aim at a copy |

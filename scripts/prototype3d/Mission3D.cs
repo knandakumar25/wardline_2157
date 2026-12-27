@@ -311,6 +311,7 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         };
         AddChild(Hero);
         Hero.AbilityUsed += OnAbility;
+        Hero.SpecialUsed += name => Say(name, 1.5f);
         BuildMission();
         BuildHud();
         // Play-testing shortcut, debug builds only: "-- --boss" on the command line starts at the boss.
@@ -376,7 +377,8 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         _shield.MaxValue = Hero.MaxShield;
         _health.Value = Hero.Health;
         _shield.Value = Hero.Shield;
-        _objective.Text = Objective();
+        _objective.Text = Objective()
+            + (Hero.SpecialReady ? $"\n{T("Special", "Special")}: {StreetHero.SpecialNameOf(Hero.Profile)} ({Binding("street_special")})" : "");
         Collect();
     }
 

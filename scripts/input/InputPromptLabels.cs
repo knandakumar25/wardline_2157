@@ -115,6 +115,7 @@ public static class InputPromptLabels
         "world_bike" => "Bike",
         "world_dodge" => "Dodge",
         "world_defend" => "Guard",
+        "street_special" => "Special",
         _ => action,
     });
 }

@@ -47,6 +47,8 @@ public partial class MainMenu : Control
 
 			// 2. Instantiate and Initialize Managers.
 			InitializeManagers();
+			if (GetNodeOrNull<Label>("VersionLabel") is { } version)
+				version.Text = "v" + ProjectSettings.GetSetting("application/config/version", "").AsString();
 
 			// 3. General Setup.
 			ApplyCustomCursor();

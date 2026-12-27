@@ -266,7 +266,13 @@ public partial class GameAchievements : Node
     {
         // Bosses still written in GDScript carry their class name on the script.
         string name = boss.GetScript().As<Script>() is GDScript script ? script.GetGlobalName() : boss.GetType().Name;
-        Apply(Rules.BossDefeated(name));
+        BossDefeated(name);
+    }
+
+    /// <summary>A boss was defeated, by the name the rules know it by; the 3D bosses share classes.</summary>
+    public void BossDefeated(string bossClass)
+    {
+        Apply(Rules.BossDefeated(bossClass));
         _ = Flush();
     }
 

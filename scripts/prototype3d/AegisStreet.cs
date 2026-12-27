@@ -278,6 +278,8 @@ public partial class AegisStreet : Mission3D
         {
             if (!Progress.Complete("boss:voss"))
                 return;
+            // Voss's war machine is the boss the achievements call Vanguard-X.
+            GameAchievements.Instance?.BossDefeated("CyberBossMech2D");
             Gate("ArenaDoor").Open();
             if (Progress.Reward("boss:voss"))
                 Defeated += 5;

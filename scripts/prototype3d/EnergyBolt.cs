@@ -62,6 +62,7 @@ public partial class EnergyBolt : Node3D
                 _age = 0;
                 _material.AlbedoColor = _material.Emission = new Color(0.3f, 1.0f, 0.9f);
                 Parried?.Invoke();
+                GameAchievements.Instance?.ParryLanded();
             }
             else
             {

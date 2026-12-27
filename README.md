@@ -41,7 +41,7 @@ Everything you play is 3D, using Kenney's CC0 models (`assets/3d/kenney/`). The 
 
 The map, on-screen text, results panels and the story-intro portrait are still flat 2D. The old 2D level scenes remain in the repository but the campaign no longer opens them. `scenes/prototype3d/street.tscn` is the first prototype and is not part of the campaign. The downloaded Kenney packs are kept in the git-ignored `thirdparty/kenney_zips/`.
 
-**Known gaps (not played through by hand):** the 2D platforming, climbs and ferries have no 3D counterpart, and the 3D missions do not report parries, dodges, damage or boss defeats to achievements, so several achievements cannot be earned in them. Frame rate has not been measured.
+**Known gaps (not played through by hand):** the 2D platforming, climbs and ferries have no 3D counterpart. Achievements count parries, Mirage Blade's dodge rolls, damage and boss defeats in the 3D missions. Frame rate has not been measured.
 
 In debug builds, add `-- --boss` when launching `mission1.tscn`, `mission4.tscn` or `mission7.tscn` to `mission12.tscn` to start at the boss.
 

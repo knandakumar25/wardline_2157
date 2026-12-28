@@ -89,7 +89,7 @@ Each preset's `exclude_filter` leaves `reference/`, `tests/`, `tools/`, `reports
 
 https://wardline-2157-web.vercel.app. Its code is in the sibling folder `../wardline_2157_web` (private repo), not in this one.
 
-The site also has an FAQ, a support form backed by AWS and a Google Gemini chatbot that answers from the FAQ. Request limits for the website's AWS API are described in that repository's `aws/README.md`.
+The site also has an FAQ, a support form backed by AWS and a Google Gemini chatbot that answers from the FAQ. Request limits and CloudWatch alarms for the website's AWS API are described in that repository's `aws/README.md`.
 
 ## Status
 

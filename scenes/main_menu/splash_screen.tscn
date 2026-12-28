@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main_menu/SplashScreen.cs" id="1_splash"]
+
+[node name="SplashScreen" type="CanvasLayer"]
+layer = 95
+script = ExtResource("1_splash")

@@ -17,12 +17,12 @@ public class ProjectSetupTests
     /// <summary>A text file's content with Unix line endings.</summary>
     private static string Text(string path) => Godot.FileAccess.GetFileAsString(path).Replace("\r\n", "\n");
 
-    /// <summary>The project is named Wardline 2157 and starts in the 2D main menu.</summary>
+    /// <summary>The project is named Wardline 2157 and starts on the splash screen, which leads to the main menu.</summary>
     [GdUnit4.TestCase]
-    public void LaunchUsesThe2DMenu()
+    public void LaunchStartsOnTheSplashScreen()
     {
         Assert.That(ProjectSettings.GetSetting("application/config/name").AsString(), Is.EqualTo("Wardline 2157"));
-        Assert.That(ProjectSettings.GetSetting("application/run/main_scene").AsString(), Is.EqualTo("res://scenes/main_menu/main_menu.tscn"));
+        Assert.That(ProjectSettings.GetSetting("application/run/main_scene").AsString(), Is.EqualTo("res://scenes/main_menu/splash_screen.tscn"));
         Assert.That(ProjectSettings.GetSetting("autoload/GameManager").AsString(), Is.EqualTo("*res://scripts/managers/GameManager.cs"));
         Assert.That(Root.GetNodeOrNull("GameManager"), Is.Not.Null);
     }
@@ -129,5 +129,10 @@ public class ProjectSetupTests
         foreach (string file in DirAccess.GetFilesAt("res://assets/fonts").Where(name => name.EndsWith(".ttf") || name.EndsWith(".otf")))
             Assert.That(notices, Does.Contain(file.GetBaseName() + ": "), file);
         Assert.That(Text("res://export.ps1"), Does.Contain("THIRD_PARTY_NOTICES.txt"));
+        // The splash screen reads the notices inside the game, so every preset must pack them.
+        var presets = new ConfigFile();
+        Assert.That(presets.Load("res://export_presets.cfg"), Is.EqualTo(Error.Ok));
+        foreach (string section in presets.GetSections().Where(name => name.StartsWith("preset.") && !name.EndsWith(".options")))
+            Assert.That(presets.GetValue(section, "include_filter").AsString(), Does.Contain("THIRD_PARTY_NOTICES.txt"), section);
     }
 }

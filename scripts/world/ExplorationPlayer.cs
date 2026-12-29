@@ -109,12 +109,35 @@ public partial class ExplorationPlayer : CharacterBody2D
             _sprite.Texture = GD.Load<Texture2D>(path);
     }
 
-    /// <summary>Toggles the bike: not indoors, in water or on the boat.</summary>
+    /// <summary>The saved id of the car.</summary>
+    public const string CarId = "veh_city_car";
+
+    /// <summary>True while driving the car; IsRidingBike is then true as well, as for any land vehicle.</summary>
+    public bool IsDriving { get; private set; }
+
+    private float _carSpeed;
+
+    /// <summary>The paint of the vehicle being ridden.</summary>
+    public int Paint { get; private set; }
+
+    /// <summary>Gets into a car or onto a motorbike, facing the way it was parked.</summary>
+    public bool Mount(bool car, int paint, int facing, WorldPoint metres)
+    {
+        if (IsRidingBike || !ToggleBikeAt(metres))
+            return false;
+        (IsDriving, Paint, Facing, _carSpeed) = (car, paint, facing, 0f);
+        UpdateBikeHeading();
+        return true;
+    }
+
+    /// <summary>Gets on or off the motorbike; getting off leaves the car too. Not indoors, in water or on the boat.</summary>
+
     public bool ToggleBikeAt(WorldPoint metres)
     {
         if (IsRidingBike)
         {
             IsRidingBike = false;
+            IsDriving = false;
             if (_bikeSprite != null)
                 _bikeSprite.Visible = false;
             _bikeEngine?.Stop();
@@ -123,6 +146,7 @@ public partial class ExplorationPlayer : CharacterBody2D
         if (InInterior || IsRidingBoat || City.Water(metres))
             return false;
         IsRidingBike = true;
+        Paint = 0;
         IsDefending = false;
         if (_bikeSprite != null)
             _bikeSprite.Visible = true;
@@ -224,7 +248,7 @@ public partial class ExplorationPlayer : CharacterBody2D
         _defeatRaised = false;
     }
 
-    /// <summary>Moves at 4 m/s, 8 sprinting, 20 on the bike or 14 on the boat.</summary>
+    /// <summary>Moves at 4 m/s, 8 sprinting, 20 on the bike, up to 32 in the car or 14 on the boat.</summary>
     public override void _PhysicsProcess(double delta)
     {
         if (!IsInsideTree())
@@ -253,7 +277,9 @@ public partial class ExplorationPlayer : CharacterBody2D
         }
         else
         {
-            speed = IsRidingBike ? 20f : IsRidingBoat ? 14f : Input.IsActionPressed("world_run") ? 8f : 4f;
+            // The car picks up speed from a slow start and loses it when let go.
+            _carSpeed = direction == Vector2.Zero ? 0f : Mathf.MoveToward(Mathf.Max(_carSpeed, 10f), 32f, 16f * (float)delta);
+            speed = IsDriving ? _carSpeed : IsRidingBike ? 20f : IsRidingBoat ? 14f : Input.IsActionPressed("world_run") ? 8f : 4f;
         }
         Velocity = new Vector2(direction.X, direction.Y * GroundAngle) * (speed * PixelsPerMetre);
         MoveAndSlide();

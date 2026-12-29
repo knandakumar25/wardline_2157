@@ -33,7 +33,7 @@ public sealed record TouchLayout(string Name, string Left, string Right, string 
     public static TouchLayout World() => new("world", "world_left", "world_right", "world_up", "world_down", new ButtonSpec[]
     {
         new("world_attack", "Attack"), new("world_dodge", "Dodge"), new("world_defend", "Guard"),
-        new("world_interact", "Interact"), new("world_run", "Run"), new("world_bike", "Bike"),
+        new("world_interact", "Interact"), new("world_run", "Run"), new("world_bike", "Vehicle"),
         new("world_map", "Map", TouchZone.TopRow), new("world_swap", "Squad", TouchZone.TopRow),
     });
 

@@ -112,7 +112,7 @@ public static class InputPromptLabels
         "world_zoom_in" => "Zoom in",
         "world_zoom_out" => "Zoom out",
         "world_run" => "Run",
-        "world_bike" => "Bike",
+        "world_bike" => "Vehicle",
         "world_dodge" => "Dodge",
         "world_defend" => "Guard",
         "street_special" => "Special",

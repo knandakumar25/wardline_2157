@@ -250,7 +250,9 @@ public partial class NeoKyotoWorld : Node2D
             State = entered;
         }
         Place(State.Position);
-        if (State.ActiveVehicle == WorldContentCatalog.Vehicles[0].Id)
+        if (State.ActiveVehicle == ExplorationPlayer.CarId)
+            RestoreCar(State.Position);
+        else if (State.ActiveVehicle == WorldContentCatalog.Vehicles[0].Id)
             _player.ToggleBikeAt(State.Position);
         _loaded = true;
         PopulateDestinations();
@@ -426,7 +428,8 @@ public partial class NeoKyotoWorld : Node2D
         snapshot.Position = PositionMetres;
         snapshot.Operative = OperativeRoster.Current.Active;
         snapshot.WorldTimeMinutes = _worldTimeMinutes;
-        snapshot.ActiveVehicle = _player.IsRidingBike ? WorldContentCatalog.Vehicles[0].Id : "";
+        snapshot.ActiveVehicle = _player.IsDriving ? ExplorationPlayer.CarId
+            : _player.IsRidingBike ? WorldContentCatalog.Vehicles[0].Id : "";
         return snapshot;
     }
 
@@ -475,7 +478,7 @@ public partial class NeoKyotoWorld : Node2D
         Landmark landmark = Definition.Landmarks.FirstOrDefault(l => l.Position.Distance(p) < 30.0);
         if (landmark != null)
             return WorldText.GetText(landmark.Name);
-        string vehicle = _player.IsRidingBike ? "Dismount bike: V" : "Electric bike: V";
+        string vehicle = VehicleHint(p);
         return $"{WorldText.GetText("Walk · Run · Explore")} · {vehicle}";
     }
 
@@ -540,7 +543,7 @@ public partial class NeoKyotoWorld : Node2D
         if (input.IsActionPressed("world_bike"))
         {
             // Boats stay out of play until waterways work for vehicles.
-            _player.ToggleBikeAt(PositionMetres);
+            UseVehicle();
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -1071,7 +1074,7 @@ public partial class NeoKyotoWorld : Node2D
         AddChild(TouchControlsNode);
         InputPromptBinding.Track(movementHelp, () => InputGlyphText.SetLabel(movementHelp, HelpLine("  |  ",
             ("world_left", "Left"), ("world_right", "Right"), ("world_up", "Up"), ("world_down", "Down"),
-            ("world_run", "Run"), ("world_bike", "Bike"), ("world_map", "Map"), ("world_interact", "Interact"),
+            ("world_run", "Run"), ("world_bike", "Vehicle"), ("world_map", "Map"), ("world_interact", "Interact"),
             ("world_swap", "Squad"))));
 
         RichTextLabel combatHelp = _combatHelp = HelpLabel();

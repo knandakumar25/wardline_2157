@@ -66,8 +66,7 @@ public sealed record Venue(string Id, string CityId, VenueKind Kind, string Name
 }
 
 /// <summary>
-/// The buildings of every city. Each kind has one layout; a city supplies its names and words. So far
-/// only Los Angeles has them.
+/// The buildings of every city. Each kind has one layout; a city supplies its names and words.
 /// </summary>
 public static partial class VenueCatalog
 {
@@ -92,7 +91,7 @@ public static partial class VenueCatalog
             ("Ticket Window", "The shutter is down. A sign says fares are free until the city is rebuilt."),
             ("Waiting Train", "A city electric, patched with mismatched panels and ready to leave."),
             ("Old Ticket", "A paper ticket from before the war, wedged behind the bench. Destination: home.")),
-    }.Concat(OtherLosAngeles()).ToArray();
+    }.Concat(OtherLosAngeles()).Concat(CompactCities()).ToArray();
 
     /// <summary>The venues of one city.</summary>
     public static IEnumerable<Venue> In(string cityId) => All.Where(venue => venue.CityId == cityId);

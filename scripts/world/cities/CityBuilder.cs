@@ -62,6 +62,10 @@ public static class CityBuilder
         return new Landmark(i, name, i % 2 == 0 ? "architecture" : "scenic", hub.WithX(hub.X + (i % 2 + 1) * 128));
     }).ToArray();
 
+    /// <summary>A city's open places together with the ground its venues stand on.</summary>
+    public static IReadOnlyList<WorldPoint> ClearAreas(string city, CityContent content) =>
+        ClearAreas(content).Concat(VenueCatalog.In(city).SelectMany(venue => venue.Ground)).ToArray();
+
     /// <summary>Everywhere the player must be able to stand, without duplicates.</summary>
     public static IReadOnlyList<WorldPoint> ClearAreas(CityContent content) =>
         content.Quests.SelectMany(q => q.Objectives).Select(o => o.TargetLocation)
@@ -71,7 +75,7 @@ public static class CityBuilder
             .Distinct().ToList();
 
     /// <summary>Builds the definition; content is created on first use.</summary>
-    public static WorldDefinition Build(CitySpec spec) => new(() => Content(spec), ClearAreas)
+    public static WorldDefinition Build(CitySpec spec) => new(() => Content(spec), content => ClearAreas(spec.Id, content))
     {
         Id = spec.Id,
         Identity = $"{spec.Id}-2157-v1",

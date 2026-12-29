@@ -21,6 +21,9 @@ public partial class WorldView3D : CanvasLayer
     private readonly Dictionary<Node2D, Node3D> _markers = new();
     private readonly Dictionary<WorldHostile, Drone> _drones = new();
     private Node3D _root, _hero, _bike;
+    private float _drive;
+    private (bool Car, int Paint)? _ridden;
+    private readonly Dictionary<ParkedVehicle, Node3D> _parked = new();
     private Camera3D _camera;
     private float _pull;
     private DirectionalLight3D _sun;
@@ -80,10 +83,7 @@ public partial class WorldView3D : CanvasLayer
         _root.AddChild(_camera);
         _hero = new Node3D { Name = "Hero" };
         _root.AddChild(_hero);
-        _bike = new Node3D { Visible = false };
-        _bike.AddChild(Box(new Vector3(0.35f, 0.4f, 2.0f), new Vector3(0, 0.45f, 0), NeonCity.Glow(new Color("4edee5"))));
-        foreach (float z in new[] { -0.9f, 0.9f })
-            _bike.AddChild(Box(new Vector3(0.2f, 0.7f, 0.7f), new Vector3(0, 0.35f, z), Matte(new Color("1b2433"))));
+        _bike = new Node3D { Name = "Vehicles" };
         _hero.AddChild(_bike);
         _environment = _root.GetChildren().OfType<WorldEnvironment>().First().Environment;
         _rain = Nature.Rain();
@@ -108,10 +108,13 @@ public partial class WorldView3D : CanvasLayer
         Mirror(_chunks, World.GetChildren().OfType<WorldChunkView>().Where(v => !v.IsQueuedForDeletion()), BuildChunk);
         Mirror(_markers, World.Markers.Where(m => !m.IsQueuedForDeletion()), BuildMarker);
         SyncDrones(player);
+        SyncParked();
         // Near a building the camera draws back, so that all of it shows.
         _pull = Mathf.MoveToward(_pull, NearVenue() ? 1f : 0f, (float)GetProcessDeltaTime() * 1.5f);
         float eased = Mathf.SmoothStep(0f, 1f, _pull);
-        _camera.Position = _hero.Position + CameraOffset * (1f + 0.9f * eased);
+        // And a little at the wheel, to see further ahead.
+        _drive = Mathf.MoveToward(_drive, player.IsDriving ? 0.35f : 0f, (float)GetProcessDeltaTime());
+        _camera.Position = _hero.Position + CameraOffset * (1f + 0.9f * eased + _drive * (1f - eased));
         // Looking a little north as well puts the building in the middle of the view.
         _camera.LookAt(_hero.Position + new Vector3(0, 1, -9f * eased), Vector3.Up);
         bool day = WorldQuestRules.IsDay(World.WorldTimeMinutes);
@@ -161,6 +164,27 @@ public partial class WorldView3D : CanvasLayer
         }
     }
 
+    /// <summary>Stands the parked vehicles of the loaded ground at their places.</summary>
+    private void SyncParked()
+    {
+        var live = _chunks.Keys.Where(view => IsInstanceValid(view))
+            .SelectMany(view => World.Parking.In(view.City, view.Data.Address)).ToHashSet();
+        foreach (ParkedVehicle gone in _parked.Keys.Where(v => !live.Contains(v)).ToList())
+        {
+            _parked[gone].QueueFree();
+            _parked.Remove(gone);
+        }
+        foreach (ParkedVehicle vehicle in live.Where(v => !_parked.ContainsKey(v)))
+        {
+            MeshInstance3D node = VenuePieces.Vehicle(vehicle.Car, vehicle.Paint);
+            node.Rotation = new Vector3(0, -vehicle.Facing * Mathf.Pi / 4, 0);
+            _root.AddChild(node);
+            _parked[vehicle] = node;
+        }
+        foreach (var (vehicle, node) in _parked)
+            node.Position = Ground(World.CanvasOf(vehicle.At));
+    }
+
     /// <summary>Places the hero, swaps the model with the operative and picks the animation.</summary>
     private void SyncHero(ExplorationPlayer player)
     {
@@ -174,11 +198,29 @@ public partial class WorldView3D : CanvasLayer
         }
         _hero.Position = Ground(player.Position);
         // Facing 0 is south, towards the camera, turning clockwise.
-        _hero.Rotation = new Vector3(0, -player.Facing * Mathf.Pi / 4, 0);
+        float heading = -player.Facing * Mathf.Pi / 4;
+        // Vehicles swing round to a new heading; people turn at once.
+        _hero.Rotation = new Vector3(0, player.IsRidingBike ? Mathf.LerpAngle(_hero.Rotation.Y, heading, Mathf.Min(1f, 10f * (float)GetProcessDeltaTime())) : heading, 0);
         _bike.Visible = player.IsRidingBike;
+        (bool, int)? ridden = player.IsRidingBike ? (player.IsDriving, player.Paint) : null;
+        if (_ridden != ridden)
+        {
+            _ridden = ridden;
+            foreach (Node child in _bike.GetChildren())
+                child.QueueFree();
+            if (ridden != null)
+                _bike.AddChild(VenuePieces.Vehicle(player.IsDriving, player.Paint));
+        }
+        foreach (Node3D model in _hero.GetChildren().OfType<Node3D>().Where(c => c != _bike && !c.IsQueuedForDeletion()))
+        {
+            // The driver is inside the car; the rider sits on the motorbike.
+            model.Visible = !player.IsDriving;
+            model.Position = player.IsRidingBike ? new Vector3(0, 0.35f, -0.25f) : Vector3.Zero;
+        }
         float speed = player.Velocity.Length();
         string wanted = player.IsAttacking ? "attack-melee-right"
-            : player.IsRidingBike || speed < 1 ? "idle"
+            : player.IsRidingBike ? "drive"
+            : speed < 1 ? "idle"
             : speed > 6 * ExplorationPlayer.PixelsPerMetre ? "sprint" : "walk";
         if (_animation.HasAnimation(wanted) && _animation.CurrentAnimation != wanted)
             _animation.Play(wanted);

@@ -15,6 +15,21 @@ public class VenueTests
     [GdUnit4.AfterTest]
     public void After() => Cleanup();
 
+    /// <summary>All ten kinds stand in all ten cities, with ids of their own and doors the player can reach.</summary>
+    [GdUnit4.TestCase]
+    public void EveryCityHasAllTen()
+    {
+        foreach (string id in new[] { "los-angeles", "kyoto", "mumbai", "honolulu", "dubai", "luanda", "beirut", "rio", "reykjavik", "sydney" })
+        {
+            WorldDefinition city = CityRegistry.ById(id);
+            Venue[] venues = VenueCatalog.In(id).ToArray();
+            Assert.That(venues.Select(v => v.Kind), Is.EquivalentTo(System.Enum.GetValues<VenueKind>()), id);
+            Assert.That(venues.All(v => city.Playable(v.Door)), id);
+            Assert.That(venues.All(v => venues.All(other => other == v || other.Door.Distance(v.Door) > 50)), id);
+        }
+        Assert.That(VenueCatalog.All.Select(v => v.Id), Is.Unique);
+    }
+
     /// <summary>Every door is on dry ground and far enough from other things to be used.</summary>
     [GdUnit4.TestCase]
     public void DoorsAreClear()
@@ -77,7 +92,7 @@ public class VenueTests
     {
         NeoKyotoWorld world = Add(new NeoKyotoWorld());
         await Frames(120);
-        Venue museum = VenueCatalog.All[0];
+        Venue museum = VenueCatalog.In("los-angeles").First();
         world.PreviewPlace(museum.Door.X, museum.Door.Y);
         await Frames(5);
         world.EnterVenue(museum);
@@ -109,14 +124,16 @@ public class VenueTests
         await Frames(3);
         var map = (WorldMap)world.FindChild("WorldMapViewport", true, false);
         Assert.That(map.HasFocus());
-        foreach (Venue venue in VenueCatalog.All)
+        // The map open here is Los Angeles's.
+        Venue[] here = VenueCatalog.In("los-angeles").ToArray();
+        foreach (Venue venue in here)
         {
             map.PointAt(venue.Door);
             Assert.That(map.Hovered?.Position, Is.EqualTo(venue.Door), venue.Id);
         }
         map.Choose();
         await Frames(3);
-        Assert.That(world.State.Waypoint, Is.EqualTo(VenueCatalog.All[^1].Door));
+        Assert.That(world.State.Waypoint, Is.EqualTo(here[^1].Door));
         Vector2 before = map.Cursor;
         map.MovePointer(new Vector2(50, 0));
         Assert.That(map.Cursor.X, Is.EqualTo(before.X + 50).Within(0.01));
@@ -130,7 +147,7 @@ public class VenueTests
         await Frames(120);
         var arrow = (WaypointArrow)world.FindChild("WaypointArrow", true, false);
         Assert.That(arrow.Pointing, Is.False);
-        Venue museum = VenueCatalog.All[0];
+        Venue museum = VenueCatalog.In("los-angeles").First();
         world.SetWaypoint(museum.Door);
         await Frames(3);
         Assert.That(arrow.Pointing);

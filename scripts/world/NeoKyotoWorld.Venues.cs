@@ -26,7 +26,7 @@ public partial class NeoKyotoWorld
             return;
         }
         if (_player.IsRidingBike)
-            _player.ToggleBikeAt(PositionMetres);
+            LeaveVehicle();
         WorldSave snapshot = BuildSnapshot();
         snapshot.VisitedVenues = State.VisitedVenues.Duplicate();
         snapshot.VisitedVenues[venue.Id] = true;

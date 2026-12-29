@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -6,7 +7,7 @@ namespace Wardline;
 
 /// <summary>
 /// Things the kits do not have, built from shapes so that each looks like what it is named: aircraft,
-/// seating, boards, a ticket booth, a survey drone and a roller coaster. A prop or exhibit asks for one
+/// seating, boards, a ticket booth, a survey drone, a roller coaster and the car and motorbike. A prop or exhibit asks for one
 /// with the model name "built/...". Each faces +Z and stands on the ground.
 /// </summary>
 public static class VenuePieces
@@ -148,6 +149,108 @@ public static class VenuePieces
         Rod(parent, radius * 0.08f, high - wheel, new Vector3(at.X, (high - wheel) / 2 + wheel, at.Z), Steel);
         Rod(parent, wheel, radius * 0.25f, new Vector3(at.X, wheel, at.Z), DarkSteel, new Vector3(90, 0, 0));
     }
+
+    /// <summary>The paints a parked car or motorbike comes in.</summary>
+    private static readonly Color[] Paints =
+        { new("2f7fd0"), new("c8323c"), new("e8e8ec"), new("2f9e6a"), new("e0a526"), new("30343f") };
+
+    private static readonly Dictionary<(bool Car, int Paint), ArrayMesh> VehicleMeshes = new();
+
+    /// <summary>
+    /// A car or motorbike, nose towards +Z. Hundreds stand along the streets, so each kind and paint is built
+    /// once and its parts are joined into one mesh with a surface for each colour.
+    /// </summary>
+    public static MeshInstance3D Vehicle(bool car, int paint)
+    {
+        paint %= Paints.Length;
+        if (!VehicleMeshes.TryGetValue((car, paint), out ArrayMesh mesh))
+        {
+            var parts = new Node3D();
+            if (car)
+                Car(parts, Paints[paint]);
+            else
+                Motorbike(parts, Paints[paint]);
+            mesh = new ArrayMesh();
+            foreach (var colour in parts.GetChildren().OfType<MeshInstance3D>().GroupBy(part => part.MaterialOverride is StandardMaterial3D m
+                ? (m.AlbedoColor, m.EmissionEnabled) : (Colors.White, false)))
+            {
+                var surface = new SurfaceTool();
+                surface.Begin(Mesh.PrimitiveType.Triangles);
+                // Corner by corner: the solids list their corners by number and the plates do not.
+                foreach (MeshInstance3D part in colour)
+                {
+                    Godot.Collections.Array arrays = part.Mesh.SurfaceGetArrays(0);
+                    Vector3[] corners = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(), normals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+                    int[] order = arrays[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil
+                        ? Enumerable.Range(0, corners.Length).ToArray() : arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+                    foreach (int i in order)
+                    {
+                        surface.SetNormal(part.Transform.Basis * normals[i]);
+                        surface.AddVertex(part.Transform * corners[i]);
+                    }
+                }
+                surface.SetMaterial(colour.First().MaterialOverride);
+                surface.Commit(mesh);
+            }
+            parts.Free();
+            VehicleMeshes[(car, paint)] = mesh;
+        }
+        return new MeshInstance3D { Mesh = mesh };
+    }
+
+    /// <summary>A four-door saloon car, nose towards +Z: body, glazed cabin, four wheels, lamps and bumpers.</summary>
+    private static void Car(Node3D parent, Color paint)
+    {
+        // A side outline, given the car's width.
+        void Side(float width, Color colour, params (float Z, float Y)[] outline) =>
+            Plate(parent, outline.Select(p => new Vector3(0, p.Y, p.Z)).ToArray(), new Vector3(width, 0, 0), colour);
+        Side(1.9f, paint, (-2.2f, 0.4f), (-2.2f, 0.95f), (-1.5f, 1.05f), (0.9f, 1.05f), (2.2f, 0.8f), (2.2f, 0.4f));
+        Side(1.72f, paint, (-1.45f, 1.05f), (-0.95f, 1.66f), (0.35f, 1.66f), (1.1f, 1.05f));
+        // Windows, standing just proud of the cabin, with a pillar between them.
+        Side(1.76f, Glass, (-1.22f, 1.12f), (-0.87f, 1.55f), (0.3f, 1.55f), (0.84f, 1.12f));
+        Box(parent, new Vector3(1.78f, 0.5f, 0.09f), new Vector3(0, 1.34f, -0.3f), paint);
+        Box(parent, new Vector3(1.55f, 0.05f, 0.82f), new Vector3(0, 1.38f, 0.74f), Glass, new Vector3(39, 0, 0));
+        Box(parent, new Vector3(1.55f, 0.05f, 0.64f), new Vector3(0, 1.37f, -1.22f), Glass, new Vector3(-51, 0, 0));
+        foreach (float x in new[] { -0.9f, 0.9f })
+        {
+            foreach (float z in new[] { -1.45f, 1.45f })
+            {
+                Rod(parent, 0.42f, 0.3f, new Vector3(x, 0.42f, z), new Color("15171c"), new Vector3(0, 0, 90));
+                Rod(parent, 0.2f, 0.32f, new Vector3(x, 0.42f, z), Steel, new Vector3(0, 0, 90));
+            }
+            Box(parent, new Vector3(0.22f, 0.12f, 0.18f), new Vector3(x * 1.16f, 1.12f, 0.85f), paint);
+            Lamp(parent, new Vector3(x * 0.72f, 0.7f, 2.22f), new Color("fff6d0"));
+            Lamp(parent, new Vector3(x * 0.72f, 0.75f, -2.22f), new Color("ff3b30"));
+        }
+        foreach (float z in new[] { -2.2f, 2.2f })
+            Box(parent, new Vector3(1.94f, 0.22f, 0.14f), new Vector3(0, 0.45f, z), DarkSteel);
+        Box(parent, new Vector3(0.8f, 0.2f, 0.05f), new Vector3(0, 0.66f, 2.22f), DarkSteel);
+    }
+
+    /// <summary>A motorbike, nose towards +Z, its seat 0.85 m up.</summary>
+    private static void Motorbike(Node3D parent, Color paint)
+    {
+        foreach (float z in new[] { -0.75f, 0.75f })
+        {
+            Rod(parent, 0.38f, 0.18f, new Vector3(0, 0.38f, z), new Color("15171c"), new Vector3(0, 0, 90));
+            Rod(parent, 0.2f, 0.2f, new Vector3(0, 0.38f, z), Steel, new Vector3(0, 0, 90));
+        }
+        Box(parent, new Vector3(0.3f, 0.32f, 0.75f), new Vector3(0, 0.5f, 0), DarkSteel);
+        Box(parent, new Vector3(0.42f, 0.3f, 0.55f), new Vector3(0, 0.85f, 0.22f), paint, new Vector3(-8, 0, 0));
+        Box(parent, new Vector3(0.34f, 0.12f, 0.75f), new Vector3(0, 0.78f, -0.4f), new Color("1b1d22"));
+        Box(parent, new Vector3(0.3f, 0.14f, 0.4f), new Vector3(0, 0.78f, -0.92f), paint, new Vector3(14, 0, 0));
+        foreach (float x in new[] { -0.13f, 0.13f })
+            Box(parent, new Vector3(0.07f, 0.95f, 0.07f), new Vector3(x, 0.76f, 0.63f), Steel, new Vector3(-22, 0, 0));
+        Rod(parent, 0.04f, 0.85f, new Vector3(0, 1.22f, 0.46f), DarkSteel, new Vector3(0, 0, 90));
+        Box(parent, new Vector3(0.34f, 0.3f, 0.2f), new Vector3(0, 1.02f, 0.68f), paint);
+        Lamp(parent, new Vector3(0, 1.02f, 0.8f), new Color("fff6d0"));
+        Lamp(parent, new Vector3(0, 0.82f, -1.14f), new Color("ff3b30"));
+        Rod(parent, 0.07f, 0.8f, new Vector3(0.2f, 0.38f, -0.5f), Steel, new Vector3(90, 0, 0));
+    }
+
+    /// <summary>A small lit lamp.</summary>
+    private static void Lamp(Node3D parent, Vector3 at, Color colour) =>
+        Box(parent, new Vector3(0.3f, 0.16f, 0.06f), at, colour).MaterialOverride = NeonCity.Glow(colour);
 
     /// <summary>A bank of four joined departure-gate seats on a steel beam.</summary>
     private static Vector2 GateSeats(Node3D parent)

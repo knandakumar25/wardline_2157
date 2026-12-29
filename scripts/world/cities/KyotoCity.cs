@@ -11,7 +11,7 @@ public static class KyotoCity
     private static WorldDefinition _definition;
 
     /// <summary>The city as data; open as soon as Kaito is on the squad.</summary>
-    public static WorldDefinition Definition => _definition ??= new WorldDefinition(BuildContent, CityBuilder.ClearAreas)
+    public static WorldDefinition Definition => _definition ??= new WorldDefinition(BuildContent, content => CityBuilder.ClearAreas("kyoto", content))
     {
         Id = "kyoto",
         Identity = "kyoto-2157-v1",

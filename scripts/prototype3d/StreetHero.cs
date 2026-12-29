@@ -51,6 +51,32 @@ public partial class StreetHero : CharacterBody3D
 
     private readonly System.Collections.Generic.HashSet<string> _down = new();
 
+    /// <summary>Online, on the server: this hero's player's controls, in place of anything local.</summary>
+    public NetInput Remote;
+
+    /// <summary>Online, in a game: the server moves this hero; here it is only shown.</summary>
+    public bool Puppet;
+
+    /// <summary>Which way the model is turned, roll included.</summary>
+    public Vector3 Turn => _body.Rotation;
+
+    /// <summary>The animation playing, or "".</summary>
+    public string Animation => _animation.CurrentAnimation;
+
+    /// <summary>Puts a puppet where the server has it.</summary>
+    public void Show(Vector3 position, Vector3 turn, string animation, string operative)
+    {
+        if (operative != Profile.DisplayName)
+            Become(operative);
+        Position = position;
+        _body.Rotation = turn;
+        if (animation.Length > 0 && _animation.CurrentAnimation != animation && _animation.HasAnimation(animation))
+            _animation.Play(animation, 0.12f);
+    }
+
+    /// <summary>True while this hero's player holds an action.</summary>
+    private bool Held(string action) => Remote?.Held(action) ?? (Player == 2 ? CoOp.Held(action) : Input.IsActionPressed(action));
+
     /// <summary>Player 1's hero and, in co-op, player 2's.</summary>
     public System.Collections.Generic.IEnumerable<StreetHero> Party => Partner == null ? new[] { this } : new[] { this, Partner };
 
@@ -61,9 +87,9 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>True on the frame this hero's player presses either action.</summary>
     private bool Pressed(string action, string other = null)
     {
-        if (Player == 1)
+        if (Player == 1 && Remote == null)
             return Input.IsActionJustPressed(action) || (other != null && Input.IsActionJustPressed(other));
-        bool held = CoOp.Held(action) || (other != null && CoOp.Held(other));
+        bool held = Held(action) || (other != null && Held(other));
         bool was = _down.Contains(action);
         if (held)
             _down.Add(action);
@@ -178,6 +204,8 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>Reads the controls, moves, and lands a pending hit.</summary>
     public override void _PhysicsProcess(double delta)
     {
+        if (Puppet)
+            return;
         float step = (float)delta;
         _cooldown = Mathf.Max(0, _cooldown - step);
         _parry = Mathf.Max(0, _parry - step);
@@ -192,7 +220,7 @@ public partial class StreetHero : CharacterBody3D
             return;
         if (_sinceHurt > RegenDelay)
             Shield = Mathf.Min(MaxShield, Shield + Profile.ShieldRegenRate * step);
-        Vector2 stick = Player == 2 ? CoOp.Stick() : Input.GetVector("world_left", "world_right", "world_up", "world_down");
+        Vector2 stick = Remote != null ? Remote.Stick : Player == 2 ? CoOp.Stick() : Input.GetVector("world_left", "world_right", "world_up", "world_down");
         var wish = new Vector3(stick.X, 0, stick.Y);
 
         if (Pressed("world_dodge", "street_dodge"))
@@ -223,7 +251,7 @@ public partial class StreetHero : CharacterBody3D
         }
         else
         {
-            bool run = Player == 2 ? CoOp.Held("world_run") : Input.IsActionPressed("world_run");
+            bool run = Held("world_run");
             Velocity = wish * (run ? RunSpeed : WalkSpeed) * (Profile.MoveSpeed / 400);
             if (wish.LengthSquared() > 0.01f)
             {
@@ -239,7 +267,7 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>Left click also attacks; a screen touch, which Godot also reports as a click, does not.</summary>
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (Player == 1 && @event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click
+        if (Player == 1 && Remote == null && !Puppet && @event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click
             && click.Device != Godot.InputEvent.DeviceIdEmulation && !TouchControls.IsActive)
             Attack();
     }
@@ -404,7 +432,7 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>Hurts the hero, shield first. A dodge roll avoids everything.</summary>
     public void TakeDamage(float damage)
     {
-        if (Defeated || Dodging || Bulwarked)
+        if (Puppet || Defeated || Dodging || Bulwarked)
             return;
         _sinceHurt = 0;
         GameAchievements.Instance?.PlayerDamaged();

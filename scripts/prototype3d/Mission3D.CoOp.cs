@@ -14,17 +14,21 @@ public abstract partial class Mission3D
     /// <summary>Player 2's hero, or null when one person is playing.</summary>
     public StreetHero Partner => Hero.Partner;
 
+    /// <summary>Online play, or null. Set before the mission enters the tree, or from the command line.</summary>
+    public NetPlay Net;
+
     private Label3D _tag;
     private float _heroDown, _partnerDown;
 
     /// <summary>Brings player 2's hero in or out to match who is playing.</summary>
     private void SyncPartner()
     {
-        if (CoOp.Active == (Partner != null))
+        bool wanted = Net?.PartnerPresent ?? CoOp.Active;
+        if (wanted == (Partner != null))
             return;
-        if (CoOp.Active)
+        if (wanted)
         {
-            var partner = new StreetHero { Name = "Partner", Player = 2, Position = Hero.Position + new Vector3(0, 0, 1.6f) };
+            var partner = new StreetHero { Name = "Partner", Player = 2, Puppet = Net is { Server: false }, Position = Hero.Position + new Vector3(0, 0, 1.6f) };
             AddChild(partner);
             partner.Become(CoOp.NextOperative("", Hero.Profile.DisplayName));
             partner.Restore(partner.Position);
@@ -59,6 +63,12 @@ public abstract partial class Mission3D
         SyncPartner();
         if (Partner == null)
             return (Hero.Position, 1);
+        if (Net is { Server: false })
+        {
+            // The server moves both; this game only follows its own hero.
+            _tag.Text = "P2";
+            return (Net.Slot == 2 ? Partner.Position : Hero.Position, 1);
+        }
         Partner.ProcessMode = Hero.ProcessMode;
         Vector3 apart = Partner.Position - Hero.Position;
         if (apart.Length() > Tether)

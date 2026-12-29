@@ -331,6 +331,16 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
             VolumeDb = MusicGain.GainDb(score), Autoplay = true,
         };
         AddChild(music);
+        Net ??= NetPlay.FromCommandLine();
+        if (Net != null)
+        {
+            // Online is movement only so far: no enemies, and no local second player.
+            foreach (Node child in GetChildren())
+                if (child is SentryRobot sentry)
+                    sentry.QueueFree();
+            AddChild(Net);
+        }
+        else
         // Holding Start also pauses, so joining or leaving carries straight on.
         AddChild(new CoOpJoin { Name = "CoOpJoin", Changed = () => { if (CoOp.Active && GetTree().Paused) _pause.Resume(); } });
         // The shared duck table lowers the score behind the pause menu and spoken lines.
@@ -369,6 +379,9 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
             _rain.Position = Hero.Position + Vector3.Up * 14;
             _rain.Emitting = true;
         }
+        // Online, nothing of the mission itself runs yet.
+        if (Net != null)
+            return;
         if (MissionComplete || Arriving)
             return;
         if (_respawn > 0)

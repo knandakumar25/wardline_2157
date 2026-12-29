@@ -225,6 +225,8 @@ public partial class CyberGraveStreet : Mission3D
     /// <inheritdoc/>
     public override void _PhysicsProcess(double delta)
     {
+        if (Standing)
+            return;
         if (!MissionComplete && !Hero.Defeated)
             CheckCrossing();
     }

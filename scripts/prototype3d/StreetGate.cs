@@ -91,7 +91,7 @@ public partial class StreetGate : Node3D, IAbilityTarget
     /// <summary>Burns, hurts and relights.</summary>
     public override void _PhysicsProcess(double delta)
     {
-        if (Kind != Kinds.Fire)
+        if (Kind != Kinds.Fire || Hero.Puppet)
             return;
         float step = (float)delta;
         _time += step;
@@ -132,6 +132,17 @@ public partial class StreetGate : Node3D, IAbilityTarget
 
     /// <summary>Opens a membrane.</summary>
     public void Open() => Affect();
+
+    /// <summary>Online, in a game: open or shut as the server has it.</summary>
+    public void Show(bool cleared, bool secured)
+    {
+        Secured = secured;
+        if (cleared == Cleared)
+            return;
+        Cleared = cleared;
+        _look.Visible = !cleared;
+        _shape?.SetDeferred(CollisionShape3D.PropertyName.Disabled, cleared);
+    }
 
     /// <summary>Shuts an opened membrane again.</summary>
     public void Close()

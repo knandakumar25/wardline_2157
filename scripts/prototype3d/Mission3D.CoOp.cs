@@ -8,7 +8,7 @@ public abstract partial class Mission3D
     /// <summary>Seconds before a downed player gets back up beside the one still standing.</summary>
     public const float ReviveAfter = 6;
 
-    /// <summary>The furthest player 2 can be from player 1, in metres.</summary>
+    /// <summary>The furthest player 2 can be from player 1 on a shared screen, in metres.</summary>
     public const float Tether = 13;
 
     /// <summary>Player 2's hero, or null when one person is playing.</summary>
@@ -18,6 +18,21 @@ public abstract partial class Mission3D
     public NetPlay Net;
 
     private Label3D _tag;
+
+    /// <summary>Online: true on a server, so the speech queue passes its lines on.</summary>
+    public void Spoke(string cue)
+    {
+        if (Net is { Server: true })
+            Net.SendCue(cue);
+    }
+
+    /// <summary>Game: plays a voiced line the server's mission queued.</summary>
+    public void SpeakCue(string cue)
+    {
+        // The server has already decided it is due, even if this game heard it before a retry.
+        Speech.Forget(cue);
+        Speech.Enqueue(cue);
+    }
     private float _heroDown, _partnerDown;
 
     /// <summary>Brings player 2's hero in or out to match who is playing.</summary>
@@ -57,7 +72,7 @@ public abstract partial class Mission3D
         }
     }
 
-    /// <summary>Holds player 2 near player 1, gets downed players up and returns what the camera looks at and how far back it sits.</summary>
+    /// <summary>Holds player 2 near player 1 on a shared screen, gets downed players up and returns what the camera looks at and how far back it sits.</summary>
     private (Vector3 Focus, float Back) UpdatePartner(float step)
     {
         SyncPartner();
@@ -71,7 +86,8 @@ public abstract partial class Mission3D
         }
         Partner.ProcessMode = Hero.ProcessMode;
         Vector3 apart = Partner.Position - Hero.Position;
-        if (apart.Length() > Tether)
+        // On one screen the two must stay in view; online each has a camera of their own.
+        if (Net == null && apart.Length() > Tether)
             Partner.Position = Hero.Position + apart.Normalized() * Tether;
         if (Hero.Defeated && !Partner.Defeated && (_heroDown -= step) <= 0)
             Hero.Restore(Partner.Position + new Vector3(-1.2f, 0, 0));

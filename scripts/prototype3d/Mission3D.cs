@@ -313,6 +313,9 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         Hero.AbilityUsed += OnAbility;
         Hero.SpecialUsed += name => Say(name, 1.5f);
         BuildMission();
+        // Online, both ends list the built objects now, before anything is added while the mission runs.
+        if (Net != null)
+            _ = BuiltCount;
         BuildHud();
         // Play-testing shortcut, debug builds only: "-- --boss" on the command line starts at the boss.
         if (OS.IsDebugBuild() && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--boss") >= 0 && StartAtBoss())
@@ -334,10 +337,11 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         Net ??= NetPlay.FromCommandLine();
         if (Net != null)
         {
-            // Online is movement only so far: no enemies, and no local second player.
-            foreach (Node child in GetChildren())
-                if (child is SentryRobot sentry)
-                    sentry.QueueFree();
+            // A game shows the server's sentries in place of its own. No local second player online.
+            if (Following)
+                foreach (Node child in GetChildren())
+                    if (child is SentryRobot sentry)
+                        sentry.QueueFree();
             AddChild(Net);
         }
         else
@@ -379,8 +383,12 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
             _rain.Position = Hero.Position + Vector3.Up * 14;
             _rain.Emitting = true;
         }
-        // Online, nothing of the mission itself runs yet.
-        if (Net != null)
+        if (Following)
+        {
+            UpdateFollowingHud(step);
+            return;
+        }
+        if (Standing)
             return;
         if (MissionComplete || Arriving)
             return;
@@ -514,6 +522,12 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
     /// <summary>Holds the mission while an arrival cinematic plays.</summary>
     protected void Arrive(CanvasLayer intro)
     {
+        // Online play skips the arrival cinematic: it would pause the server for good.
+        if (Net != null)
+        {
+            intro.Free();
+            return;
+        }
         Arriving = true;
         intro.ProcessMode = ProcessModeEnum.Always;
         intro.Connect("Finished", Callable.From(() =>
@@ -550,6 +564,11 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
     protected void Finish(CanvasLayer aftermath, string closingLine)
     {
         Halt(closingLine);
+        if (Net != null)
+        {
+            aftermath?.Free();
+            return;
+        }
         int score = Defeated * 10 + Found * 10, combo = Parries;
         _scorecard.ConfigureCompletion(MissionNumber, score, System.Guid.NewGuid().ToString(), SessionManager.Instance?.CurrentSessionId ?? -1);
         string operative = $"{Hero.Profile.CivilianName} // {Hero.Profile.DisplayName}".ToUpperInvariant();
@@ -644,12 +663,16 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
 
     /// <summary>The name of an action's control: its on-screen button while touch is used, else the key or pad button.</summary>
     protected string Binding(string action, string touchLabel = null) =>
+        // A server does not know what its players hold, so it leaves a place for each game to fill.
+        Net is { Server: true } ? "{key:" + action + "}" :
         touchLabel != null && Touch is { IsShown: true } ? T(touchLabel, touchLabel) : InputPromptService.Instance?.Binding(action) ?? action;
 
     /// <summary>Speaks a recorded line, or shows a line of guidance for a while.</summary>
     protected void Say(string text, float seconds)
     {
         var cue = EnglishSpeechCatalog.Find(text);
+        if (Net is { Server: true } && cue == null)
+            Net.SendLine(text, seconds);
         if (cue != null && Speech != null)
             Speech.Enqueue(cue.Id);
         else if (Speech?.Busy != true)

@@ -23,6 +23,33 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
     /// <summary>A gunner stands its ground and fires three lighter shots after a longer warning.</summary>
     public bool Gunner;
 
+    /// <summary>Online, in a game: the server runs this sentry; here it is only shown.</summary>
+    public bool Puppet;
+
+    /// <summary>Which way the model is turned.</summary>
+    public Vector3 Turn => _body.Rotation;
+
+    /// <summary>The animation playing, or "".</summary>
+    public string Animation => _animation.CurrentAnimation;
+
+    /// <summary>True while the red line warns of a shot.</summary>
+    public bool Warning => _warning.Visible;
+
+    /// <summary>Puts a puppet where the server has it.</summary>
+    public void Show(Vector3 position, Vector3 turn, string animation, bool warning, bool alive)
+    {
+        if (Alive && !alive)
+        {
+            Health = 0;
+            NeonCity.PlayOnce(GetParent(), StandInAssets.Explosion, -10);
+        }
+        Position = position;
+        _body.Rotation = turn;
+        _warning.Visible = warning;
+        if (animation.Length > 0 && _animation.CurrentAnimation != animation && _animation.HasAnimation(animation))
+            _animation.Play(animation, 0.12f);
+    }
+
     private int _burst;
     private float _between;
 
@@ -65,6 +92,8 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
     /// <summary>Approaches, warns, fires and bumps.</summary>
     public override void _PhysicsProcess(double delta)
     {
+        if (Puppet)
+            return;
         float step = (float)delta;
         if (!Alive)
         {

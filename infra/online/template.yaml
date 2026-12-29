@@ -1,0 +1,171 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Wardline online co-op, development. A GameLift Anywhere fleet for a server on the developer's PC, and join codes.
+
+Resources:
+  Location:
+    Type: AWS::GameLift::Location
+    Properties:
+      LocationName: custom-wardline-dev
+
+  Fleet:
+    Type: AWS::GameLift::Fleet
+    DependsOn: Location
+    Properties:
+      Name: wardline-dev-anywhere
+      ComputeType: ANYWHERE
+      AnywhereConfiguration:
+        Cost: "1"
+      Locations:
+        - Location: custom-wardline-dev
+
+  Codes:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: Code, AttributeType: S }
+      KeySchema:
+        - { AttributeName: Code, KeyType: HASH }
+      TimeToLiveSpecification:
+        AttributeName: Expires
+        Enabled: true
+
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/wardline-join-codes
+      RetentionInDays: 14
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: join-codes
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Logs.Arn
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem]
+                Resource: !GetAtt Codes.Arn
+              # These three do not all support limiting to one fleet.
+              - Effect: Allow
+                Action: [gamelift:CreateGameSession, gamelift:DescribeGameSessions, gamelift:CreatePlayerSession]
+                Resource: "*"
+
+  Function:
+    Type: AWS::Lambda::Function
+    DependsOn: Logs
+    Properties:
+      FunctionName: wardline-join-codes
+      Runtime: python3.13
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Timeout: 20
+      MemorySize: 256
+      ReservedConcurrentExecutions: 2
+      Environment:
+        Variables:
+          FLEET: !Ref Fleet
+          TABLE: !Ref Codes
+      Code:
+        ZipFile: |
+          """Hands out join codes: "host" starts a game and returns its code, "join" finds it."""
+          import base64, json, os, re, secrets, time, uuid
+          import boto3
+
+          games = boto3.client("gamelift")
+          table = boto3.resource("dynamodb").Table(os.environ["TABLE"])
+          LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+          def reply(status, **body):
+              return {"statusCode": status, "headers": {"content-type": "application/json"}, "body": json.dumps(body)}
+
+
+          def seat(game, code, scene):
+              """Reserves one of the two places in a game."""
+              place = games.create_player_session(GameSessionId=game, PlayerId=str(uuid.uuid4()))["PlayerSession"]
+              return reply(200, code=code, scene=scene, address=place["IpAddress"], port=place["Port"],
+                           ticket=place["PlayerSessionId"])
+
+
+          def host(scene):
+              if not re.fullmatch(r"mission([1-9]|1[0-2])|operations/[a-z_]{1,40}", scene):
+                  return reply(400, error="Unknown mission.")
+              game = games.create_game_session(
+                  FleetId=os.environ["FLEET"], Location="custom-wardline-dev", MaximumPlayerSessionCount=2,
+                  GameProperties=[{"Key": "scene", "Value": scene}])["GameSession"]["GameSessionId"]
+              for _ in range(30):
+                  found = games.describe_game_sessions(GameSessionId=game)["GameSessions"]
+                  if found and found[0]["Status"] == "ACTIVE":
+                      break
+                  time.sleep(0.5)
+              else:
+                  return reply(503, error="The server did not start the game.")
+              code = "".join(secrets.choice(LETTERS) for _ in range(6))
+              table.put_item(Item={"Code": code, "Game": game, "Scene": scene, "Expires": int(time.time()) + 6 * 3600},
+                             ConditionExpression="attribute_not_exists(Code)")
+              return seat(game, code, scene)
+
+
+          def handler(event, context):
+              try:
+                  body = event.get("body") or "{}"
+                  if event.get("isBase64Encoded"):
+                      body = base64.b64decode(body)
+                  if len(body) > 500:
+                      return reply(400, error="Request too long.")
+                  body = json.loads(body)
+                  if not isinstance(body, dict):
+                      return reply(400, error="Unreadable request.")
+                  if body.get("action") == "host":
+                      return host(str(body.get("scene", "")))
+                  if body.get("action") == "join":
+                      item = table.get_item(Key={"Code": str(body.get("code", "")).upper()[:6] or "-"}).get("Item")
+                      if not item or item["Expires"] < time.time():
+                          return reply(404, error="No game has that code.")
+                      return seat(item["Game"], item["Code"], item["Scene"])
+                  return reply(400, error="Unknown request.")
+              except ValueError:
+                  return reply(400, error="Unreadable request.")
+              except games.exceptions.FleetCapacityExceededException:
+                  return reply(503, error="No server is free.")
+              except (games.exceptions.GameSessionFullException, games.exceptions.InvalidGameSessionStatusException):
+                  return reply(409, error="That game is full or over.")
+
+  Url:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Function.Arn
+      AuthType: NONE
+
+  UrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  InvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  FleetId:
+    Value: !Ref Fleet
+  JoinUrl:
+    Value: !GetAtt Url.FunctionUrl

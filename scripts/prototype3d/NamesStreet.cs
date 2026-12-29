@@ -238,6 +238,8 @@ public partial class NamesStreet : Mission3D
     /// <summary>The restored civilians walk home.</summary>
     public override void _PhysicsProcess(double delta)
     {
+        if (Standing)
+            return;
         if (!Progress.Has("commit") || Arriving)
             return;
         foreach ((Node3D person, _) in _civilians)

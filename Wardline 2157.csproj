@@ -53,6 +53,20 @@
     <Compile Remove="tests/**/*.cs;tools/**/*.cs;gdunit4_testadapter_v5/**/*.cs;addons/gdUnit4/**/*.cs" />
   </ItemGroup>
 
+  <!-- Online hosting with Amazon GameLift, for development only; see infra/online/README.md. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug' And Exists('third_party\gamelift\GameLiftServerSDK.dll')">
+    <DefineConstants>$(DefineConstants);GAMELIFT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Debug' And Exists('third_party\gamelift\GameLiftServerSDK.dll')">
+    <Reference Include="GameLiftServerSDK">
+      <HintPath>third_party\gamelift\GameLiftServerSDK.dll</HintPath>
+    </Reference>
+    <PackageReference Include="log4net" Version="3.7.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Polly" Version="7.2.3" />
+    <PackageReference Include="websocketsharp.core" Version="1.0.0" />
+  </ItemGroup>
+
   <!-- Stop with a clear message on a fresh clone. -->
   <Target Name="CheckEosSdk" BeforeTargets="CoreCompile">
     <Error Condition="!Exists('thirdparty\eos_sdk\SDK\Source\Core\Helper.cs')" Text="Epic's C# SDK is missing. Run: python -I tools/setup_eos_sdk.py (path to the SDK zip)." />

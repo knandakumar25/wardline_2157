@@ -89,7 +89,9 @@ public partial class OperationStreet : Mission3D
         if (!BeaconDestroyed || Mathf.Abs(Hero.Position.X - At(Spec.Exit)) >= 1.75f || Mathf.Abs(Hero.Position.Z) >= 2.5f)
             return;
         Halt(Spec.Completion);
-        AddChild(new OperationResults { OperationId = OperationId });
+        // Online play saves nothing yet, so there are no results to record.
+        if (Net == null)
+            AddChild(new OperationResults { OperationId = OperationId });
     }
 
     /// <inheritdoc/>

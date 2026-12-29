@@ -35,6 +35,26 @@ public partial class StreetShelter : Node3D
         AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.25f, Height = 0.5f }, MaterialOverride = _lamp, Position = new Vector3(ShelterDistance, 2.8f, -1.0f) });
     }
 
+    /// <summary>Metres the family has walked.</summary>
+    public float Walked => _walked;
+
+    /// <summary>Online, in a game: the family where the server has it.</summary>
+    public void Show(float walked, bool arrived)
+    {
+        if (walked > _walked && !arrived)
+            foreach (AnimationPlayer walker in _walkers)
+                if (walker.CurrentAnimation != "walk")
+                    walker.Play("walk");
+        _walked = walked;
+        _family.Position = new Vector3(Mathf.Min(_walked, ShelterDistance), 0, 0);
+        if (arrived && !Arrived)
+        {
+            Arrived = true;
+            _family.Visible = false;
+            _lamp.AlbedoColor = _lamp.Emission = new Color(0.45f, 1.0f, 0.7f);
+        }
+    }
+
     /// <summary>Walks the family on; true on the step they arrive.</summary>
     public bool Walk(float delta)
     {

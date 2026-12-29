@@ -256,7 +256,7 @@ public partial class WildfireStreet : Mission3D
     /// <summary>Civilians walk and shells fall.</summary>
     public override void _PhysicsProcess(double delta)
     {
-        if (MissionComplete || Arriving || Hero.Defeated)
+        if (Standing || MissionComplete || Arriving || Hero.Defeated)
             return;
         float step = (float)delta;
         foreach (Rescue rescue in _rescues)

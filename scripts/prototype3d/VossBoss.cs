@@ -46,6 +46,33 @@ public partial class VossBoss : Node3D, IReflectable
     /// <summary>Raised on reaching phase 2 or 3.</summary>
     public event System.Action<int> PhaseChanged;
 
+    /// <summary>Online, in a game: the server runs him; here he is only shown.</summary>
+    public bool Puppet;
+
+    /// <summary>The ring that marks him as open to attack.</summary>
+    public bool RingShown => _ring.Visible;
+
+    /// <summary>The marker for his strike.</summary>
+    public bool LaneShown => _lane.Visible;
+
+    /// <summary>Where the strike marker lies.</summary>
+    public Vector3 LanePosition => _lane.Position;
+
+    /// <summary>Puts a puppet where the server has him.</summary>
+    public void Show(Vector3 position, bool alive, bool ring, bool lane, Vector3 lanePosition)
+    {
+        Position = position;
+        _ring.Visible = ring;
+        _lane.Visible = lane;
+        _lane.Position = lanePosition;
+        if (Alive && !alive)
+        {
+            Health = 0;
+            _animation.Play("die");
+            NeonCity.PlayOnce(GetParent(), StandInAssets.Explosion, -4);
+        }
+    }
+
     private readonly List<ShieldBeacon> _pylons = new();
     private readonly List<EnergyBolt> _shots = new();
     private MeshInstance3D _lane, _ring;
@@ -76,7 +103,7 @@ public partial class VossBoss : Node3D, IReflectable
     /// <summary>Moves and attacks for a span of time.</summary>
     public void Tick(float delta)
     {
-        if (!Alive || Hero.Nearest(Position).Defeated)
+        if (Puppet || !Alive || Hero.Nearest(Position).Defeated)
             return;
         _clock += delta;
         Position = Exposed ? new Vector3(_exposedX, 0, 0)

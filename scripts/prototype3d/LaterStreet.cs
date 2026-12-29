@@ -249,6 +249,9 @@ public partial class LaterStreet : Mission3D
         _ => "",
     };
 
+    /// <inheritdoc/>
+    protected override GuardianStats BossStats => Spec.Boss;
+
     /// <summary>Brings the boss on.</summary>
     private void SpawnBoss()
     {
@@ -279,7 +282,7 @@ public partial class LaterStreet : Mission3D
     /// <inheritdoc/>
     public override void _PhysicsProcess(double delta)
     {
-        if (!MissionComplete && !Hero.Defeated)
+        if (!Standing && !MissionComplete && !Hero.Defeated)
             CheckCrossing();
     }
 

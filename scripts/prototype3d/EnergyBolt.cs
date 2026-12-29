@@ -25,6 +25,18 @@ public partial class EnergyBolt : Node3D
     /// <summary>Raised when the hero parries this shot.</summary>
     public event System.Action Parried;
 
+    /// <summary>Online, in a game: the server flies this shot; here it is only shown.</summary>
+    public bool Puppet;
+
+    /// <summary>Puts a puppet where the server has it.</summary>
+    public void Show(Vector3 position, bool deflected)
+    {
+        Position = position;
+        if (deflected && !Deflected)
+            _material.AlbedoColor = _material.Emission = new Color(0.3f, 1.0f, 0.9f);
+        Deflected = deflected;
+    }
+
     private float _age;
     private StandardMaterial3D _material;
 
@@ -38,6 +50,8 @@ public partial class EnergyBolt : Node3D
     /// <summary>Flies, and hits the hero or, once deflected, a sentry.</summary>
     public override void _PhysicsProcess(double delta)
     {
+        if (Puppet)
+            return;
         Position += Direction * Speed * (float)delta;
         _age += (float)delta;
         if (_age > Life)

@@ -43,6 +43,13 @@ public partial class StreetHazard : Node3D
     private MeshInstance3D _light, _warning;
     private float _time, _hurt;
 
+    /// <summary>Seconds it has run; online, a game takes this from the server so both light together.</summary>
+    public float Clock
+    {
+        get => _time;
+        set => _time = value;
+    }
+
     /// <summary>Builds the lit box.</summary>
     public override void _Ready()
     {

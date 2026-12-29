@@ -325,7 +325,7 @@ public partial class AegisStreet : Mission3D
     /// <summary>Civilians walk and Bulwark crossings are judged.</summary>
     public override void _PhysicsProcess(double delta)
     {
-        if (MissionComplete || Arriving || Hero.Defeated)
+        if (Standing || MissionComplete || Arriving || Hero.Defeated)
             return;
         foreach (Node3D person in _civilians)
             person.Position = person.Position with { X = Mathf.Min(person.Position.X + 78 * Pixel * (float)delta, 27300 * Pixel) };

@@ -67,3 +67,6 @@ gdunit4_testadapter_v5/
 
 # Downloaded Kenney packs (CC0), kept locally
 thirdparty/kenney_zips/
+
+# Built locally from the Amazon GameLift server SDK (see infra/online/README.md)
+third_party/gamelift/

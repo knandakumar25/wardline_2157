@@ -74,6 +74,9 @@ public partial class StreetHero : CharacterBody3D
             _animation.Play(animation, 0.12f);
     }
 
+    /// <summary>Takes on the health and shield the server has for a puppet.</summary>
+    public void ShowVitals(float health, float shield) => (Health, Shield) = (health, shield);
+
     /// <summary>True while this hero's player holds an action.</summary>
     private bool Held(string action) => Remote?.Held(action) ?? (Player == 2 ? CoOp.Held(action) : Input.IsActionPressed(action));
 

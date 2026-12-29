@@ -40,6 +40,21 @@ public partial class GuardianBoss : Node3D, IReflectable
     /// <summary>The name shown with its health.</summary>
     public string Title => System.Text.RegularExpressions.Regex.Replace(Stats.Name.Replace("Boss", ""), "(?<=[a-z])(?=[A-Z])", " ").ToUpperInvariant();
 
+    /// <summary>Online, in a game: the server runs this boss; here it is only shown.</summary>
+    public bool Puppet;
+
+    /// <summary>Puts a puppet where the server has it.</summary>
+    public void Show(Vector3 position, bool alive)
+    {
+        Position = position;
+        if (Alive && !alive)
+        {
+            Alive = false;
+            _animation.Play("die");
+            NeonCity.PlayOnce(GetParent(), StandInAssets.Explosion, -4);
+        }
+    }
+
     private readonly List<EnergyBolt> _shots = new();
     private AnimationPlayer _animation;
     private float _clock, _sinceShot, _origin;
@@ -72,7 +87,7 @@ public partial class GuardianBoss : Node3D, IReflectable
     /// <summary>Moves, shoots and ends a phase that is due.</summary>
     public void Tick(float delta)
     {
-        if (!Alive || Hero.Nearest(Position).Defeated)
+        if (Puppet || !Alive || Hero.Nearest(Position).Defeated)
             return;
         _clock += delta;
         _sinceShot += delta;

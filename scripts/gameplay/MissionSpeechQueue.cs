@@ -41,6 +41,8 @@ public partial class MissionSpeechQueue : Node
         var cue = EnglishSpeechCatalog.Get(id);
         if (cue == null || cue.Classification != "speech" || !_seen.Add(id)) return;
         _pending.Enqueue(cue);
+        // Online, a server's lines are passed to its games.
+        (Mission as Mission3D)?.Spoke(id);
     }
 
     /// <summary>Allows attempt-owned boss phases to be spoken again after a retry.</summary>

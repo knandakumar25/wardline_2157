@@ -51,6 +51,20 @@ public partial class ShieldBeacon : StaticBody3D, IStrikeable
         AddChild(_shield);
     }
 
+    /// <summary>Online, in a game: takes on the server's shield and damage without raising anything.</summary>
+    public void Show(int charges, float integrity)
+    {
+        bool stood = Alive;
+        Charges = charges;
+        Integrity = integrity;
+        _shield.Visible = Shielded;
+        if (!stood || Alive)
+            return;
+        _core.AlbedoColor = _core.Emission = new Color(0.15f, 0.15f, 0.2f);
+        if (!Silent)
+            NeonCity.PlayOnce(GetParent(), StandInAssets.Explosion, -6);
+    }
+
     /// <summary>Knocks down one shield charge; true when that was the last.</summary>
     public bool HitShield()
     {

@@ -47,13 +47,13 @@ public partial class CyberDropdown : Control
 
 	public string SelectedValue => (_selectedIndex >= 0 && _selectedIndex < _items.Count) ? _items[_selectedIndex] : "";
 
-	/// <summary>Creates a keyboard-accessible selector whose font covers every offered language simultaneously.</summary>
+	/// <summary>Creates a keyboard-accessible selector.</summary>
 	public override void _Ready()
 	{
 		CustomMinimumSize = new Vector2(320, 52);
 		MouseFilter = MouseFilterEnum.Stop;
 		FocusMode = FocusModeEnum.All;
-		_font = GD.Load<Font>("res://assets/fonts/LocaleSelectorFont.tres") ?? ThemeDB.FallbackFont;
+		_font = GD.Load<Font>("res://assets/fonts/Rajdhani-Bold.ttf") ?? ThemeDB.FallbackFont;
 		AddThemeFontOverride("font", _font);
 
 		FocusEntered += () => { _isHovered = true;  QueueRedraw(); };

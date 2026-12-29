@@ -44,24 +44,12 @@ public class NeonRustStreetTests
         Assert.That(OperativeRoster.Current.Available(), Has.Count.EqualTo(3));
     }
 
-    /// <summary>The district signs have a translation in every other language.</summary>
+    /// <summary>The district signs have their English text.</summary>
     [GdUnit4.TestCase]
-    public void SignsAreTranslated()
+    public void SignKeysHaveText()
     {
-        string before = TranslationServer.GetLocale();
-        try
-        {
-            foreach (var language in LocaleCatalog.All.Where(l => l.Key != "english"))
-            {
-                TranslationServer.SetLocale(language.Iso);
-                foreach (string sign in new[] { "SCRAPYARD", "RUNOFF", "WEST_UPLINK", "EAST_UPLINK", "COMM_RELAY" })
-                    Assert.That(TranslationServer.Translate("NR3D_SIGN_" + sign).ToString(), Is.Not.EqualTo("NR3D_SIGN_" + sign), $"{language.Key} {sign}");
-            }
-        }
-        finally
-        {
-            TranslationServer.SetLocale(before);
-        }
+        foreach (string sign in new[] { "SCRAPYARD", "RUNOFF", "WEST_UPLINK", "EAST_UPLINK", "COMM_RELAY" })
+            Assert.That(TranslationServer.Translate("NR3D_SIGN_" + sign).ToString(), Is.Not.EqualTo("NR3D_SIGN_" + sign), sign);
     }
 
     /// <summary>A target stays shut until its defenders are beaten.</summary>

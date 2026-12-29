@@ -35,12 +35,11 @@ public partial class SegmentedStatBar : Control
 	}
 
 	/// <summary>
-	/// Selects the appropriate font based on the current locale to ensure glyph support.
+	/// The body font, or the default when it is missing.
 	/// </summary>
 	private static Font GetActiveFont(Font defaultFont)
 	{
-        string path = "res://assets/fonts/" + LocaleCatalog.Resolve(TranslationServer.GetLocale()).Font;
-        return GD.Load<Font>(path) ?? defaultFont;
+        return GD.Load<Font>("res://assets/fonts/NotoSans-Regular.ttf") ?? defaultFont;
 	}
 
 	/// <summary>

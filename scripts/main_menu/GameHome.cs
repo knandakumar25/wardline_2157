@@ -35,7 +35,7 @@ public partial class GameHome : Control
 		// Load localized or default high-contrast 2D title logo image
 		if (_titleLogo != null)
 		{
-			string resPath = TitleLogo.GetLocalizedTitle2DPath();
+			string resPath = TitleLogo.GetTitle2DPath();
 			// The title art can be missing until it is regenerated; the logo slot then stays empty.
 			var tex = OptionalArt.Texture(resPath);
 			if (tex != null)

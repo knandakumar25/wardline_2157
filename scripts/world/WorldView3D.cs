@@ -523,7 +523,7 @@ public partial class WorldView3D : CanvasLayer
         marker.AddChild(new Label3D
         {
             Text = label.Text,
-            Font = GD.Load<Font>(LocaleService.FontPath(TranslationServer.GetLocale())),
+            Font = GD.Load<Font>("res://assets/fonts/NotoSans-Regular.ttf"),
             Modulate = colour,
             OutlineSize = 16,
             FontSize = 64,

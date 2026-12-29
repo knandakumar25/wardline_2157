@@ -134,7 +134,7 @@ public class MainMenuScreenTests
     {
         var manager = Add(new MenuSettingsManager());
         var dropdown = Add(new CyberDropdown());
-        manager.Initialize(null, null, dropdown);
+        manager.Initialize(null, dropdown);
         manager.PopulateDisplayModeButtons();
         Assert.That(Get<string>(manager, "_pendingSelectedDisplayMode"), Is.Not.Empty);
         Call(manager, "OnDisplayDropdownSelected", 2, "Windowed");

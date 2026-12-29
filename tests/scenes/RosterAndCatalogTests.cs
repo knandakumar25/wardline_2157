@@ -100,33 +100,6 @@ public class RosterAndCatalogTests
         Assert.That(granted, Is.EquivalentTo(OperativeRoster.RosterOrder.Where(name => name != OperativeRoster.Starter)));
     }
 
-    /// <summary>Seventeen languages that round-trip by key and code.</summary>
-    [GdUnit4.TestCase]
-    public void SeventeenLanguagesRoundTrip()
-    {
-        var languages = LocaleCatalog.All.ToList();
-        Assert.That(languages.Count, Is.EqualTo(17));
-        Assert.That(languages.Select(language => language.DisplayName), Is.Unique);
-        foreach (var language in languages)
-        {
-            Assert.That(LocaleCatalog.Resolve(language.Key), Is.SameAs(language));
-            Assert.That(LocaleCatalog.Resolve(language.Iso.Replace("_", "-")), Is.SameAs(language));
-        }
-    }
-
-    /// <summary>Regional codes resolve to the intended language, with the right font and direction.</summary>
-    [GdUnit4.TestCase]
-    public void AliasesFontsAndDirection()
-    {
-        foreach (var (code, key) in new[] { ("zh-Hant-HK", "traditionalchinese"), ("zh-Hans-SG", "mandarin"), ("zh-HK", "traditionalchinese"),
-            ("zh-CN", "mandarin"), ("zh", "mandarin"), ("iw-IL", "hebrew"), ("in-ID", "indonesian"), ("fr-CA", "eurofrench"),
-            ("pt-PT", "brazilianportuguese"), ("tr-TR", "turkish"), ("unsupported", "english") })
-            Assert.That(LocaleCatalog.Resolve(code).Key, Is.EqualTo(key), code);
-        Assert.That(LocaleCatalog.Resolve("mandarin").Font, Is.EqualTo("NotoSansCJKsc-Regular.otf"));
-        Assert.That(LocaleCatalog.Resolve("traditionalchinese").Font, Is.EqualTo("NotoSansCJKtc-Regular.otf"));
-        Assert.That(LocaleCatalog.All.Where(language => language.Rtl).Select(language => language.Key), Is.EquivalentTo(new[] { "arabic", "hebrew" }));
-    }
-
     /// <summary>Placeholder values are inserted once, not expanded again.</summary>
     [GdUnit4.TestCase]
     public void PlaceholderValuesAreInsertedOnlyOnce()

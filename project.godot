@@ -25,7 +25,6 @@ buses/default_bus_layout="uid://bkxvlkqrtv1ay"
 [autoload]
 
 GameManager="*res://scripts/managers/GameManager.cs"
-LocaleService="*res://scripts/managers/LocaleService.cs"
 InputPromptService="*res://scripts/input/InputPromptService.cs"
 Global="*res://scripts/managers/Global.cs"
 SessionManager="*res://scripts/managers/SessionManager.cs"

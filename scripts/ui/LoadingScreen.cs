@@ -207,7 +207,7 @@ public partial class LoadingScreen : Control
 	/// </summary>
 	private string GetLocalizedTitleLogoPath()
 	{
-		return TitleLogo.GetLocalizedTitle2DPath();
+		return TitleLogo.GetTitle2DPath();
 	}
 
 }

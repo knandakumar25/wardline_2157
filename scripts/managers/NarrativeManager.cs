@@ -5,27 +5,22 @@ using Dict = Godot.Collections.Dictionary;
 namespace Wardline;
 
 /// <summary>
-/// Autoload: the narrative data of the current locale, loaded from res://assets/narrative/{locale}.json
-/// and falling back to english.
+/// Autoload: the narrative data, loaded from res://assets/narrative/english.json.
 /// </summary>
 public partial class NarrativeManager : Node
 {
-    private const string NarrativeDir = "res://assets/narrative/";
-    private const string FallbackLocale = "english";
+    private const string NarrativePath = "res://assets/narrative/english.json";
 
     /// <summary>The running autoload.</summary>
     public static NarrativeManager Instance { get; private set; }
 
     private Dict _data = new();
 
-    /// <summary>The loaded locale, for example "english"; empty when nothing loaded.</summary>
-    public string LoadedLocale { get; private set; } = "";
-
     /// <summary>Registers the singleton.</summary>
     public override void _EnterTree() => Instance = this;
 
-    /// <summary>Loads data for the engine's current locale.</summary>
-    public override void _Ready() => ReloadForLocale(TranslationServer.GetLocale());
+    /// <summary>Loads the data.</summary>
+    public override void _Ready() => Load();
 
     /// <summary>Clears the singleton.</summary>
     public override void _ExitTree()
@@ -88,38 +83,23 @@ public partial class NarrativeManager : Node
     /// <summary>True when the level's dialogue has been authored.</summary>
     public bool IsDialogueReady(int levelNumber) => Text(levelNumber, "dialogue_status", "pending") == "scripted";
 
-    /// <summary>Loads a locale's JSON, after a language change.</summary>
-    public void ReloadForLocale(string locale)
+    /// <summary>Loads the narrative JSON.</summary>
+    private void Load()
     {
-        locale = LocaleCatalog.Resolve(locale).Key;
-        string path = NarrativeDir + locale + ".json";
         _data = new Dict();
-        LoadedLocale = "";
-        if (!FileAccess.FileExists(path))
-        {
-            if (locale == FallbackLocale)
-            {
-                GD.PushError($"NarrativeManager: Fallback narrative file '{path}' not found. Narrative data unavailable.");
-                return;
-            }
-            GD.PushWarning($"NarrativeManager: No narrative file for locale '{locale}', falling back to '{FallbackLocale}'.");
-            path = NarrativeDir + FallbackLocale + ".json";
-            locale = FallbackLocale;
-        }
-        using FileAccess file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+        using FileAccess file = FileAccess.Open(NarrativePath, FileAccess.ModeFlags.Read);
         if (file == null)
         {
-            GD.PushError($"NarrativeManager: Could not open '{path}' ({FileAccess.GetOpenError()}).");
+            GD.PushError($"NarrativeManager: Could not open '{NarrativePath}' ({FileAccess.GetOpenError()}).");
             return;
         }
         var json = new Json();
         if (json.Parse(file.GetAsText()) != Error.Ok)
         {
-            GD.PushError($"NarrativeManager: JSON parse error in '{path}' at line {json.GetErrorLine()}: {json.GetErrorMessage()}");
+            GD.PushError($"NarrativeManager: JSON parse error in '{NarrativePath}' at line {json.GetErrorLine()}: {json.GetErrorMessage()}");
             return;
         }
         _data = json.Data.AsGodotDictionary();
-        LoadedLocale = locale;
-        GD.Print($"NarrativeManager: Loaded narrative for locale '{locale}' ({Child(_data, "levels").Count} levels).");
+        GD.Print($"NarrativeManager: Loaded narrative ({Child(_data, "levels").Count} levels).");
     }
 }

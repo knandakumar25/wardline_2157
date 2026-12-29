@@ -41,7 +41,7 @@ public static class NeonCity
         {
             Position = position,
             Text = text,
-            Font = GD.Load<Font>(LocaleService.FontPath(TranslationServer.GetLocale())),
+            Font = GD.Load<Font>("res://assets/fonts/NotoSans-Regular.ttf"),
             Modulate = colour,
             OutlineModulate = new Color(colour.R * 0.25f, colour.G * 0.25f, colour.B * 0.25f),
             OutlineSize = 24,

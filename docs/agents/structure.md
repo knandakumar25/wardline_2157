@@ -4,7 +4,7 @@
 |---|---|
 | `scripts/` | C#: `actors/`, `gameplay/`, `managers/`, `main_menu/`, `ui/`, `world/` (and `world/cities/`), `input/` |
 | `scenes/` | `main_menu/`, `gameplay/` (`level1` to `level12` and the operation levels), `cutscenes/`, `ui/`, `world/` |
-| `assets/` | Art, audio, fonts, translations and the Wardline score (`music/wardline/`) |
+| `assets/` | Art, audio, fonts, the text table and the Wardline score (`music/wardline/`) |
 | `addons/` | Godot plugins (`godot_ai`, `gdUnit4`, `phantom_camera`, others) |
 | `tests/` | `rules/` and `scenes/` (C#, run with `dotnet test`) |
 | `tools/`, `docs/` | Scripts, notes |

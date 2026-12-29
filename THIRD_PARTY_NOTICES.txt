@@ -2462,8 +2462,6 @@ Epic Online Services SDK (c) Epic Games, Inc. Used under the Epic Online Service
 ========================================================================
 Fonts (SIL Open Font License 1.1)
 
-Amiri-Bold: Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri).
-Cairo: Copyright 2009 The Cairo Project Authors (https://github.com/Gue3bara/Cairo)
 ComicNeue-Bold: Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue)
 ComicNeue-BoldItalic: Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue)
 ComicNeue-Italic: Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue)
@@ -2471,18 +2469,10 @@ ComicNeue-Light: Copyright 2014 The Comic Neue Project Authors (https://github.c
 ComicNeue-LightItalic: Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue)
 ComicNeue-Regular: Copyright 2014 The Comic Neue Project Authors (https://github.com/crozynski/comicneue)
 NotoSans-Regular: Copyright 2015-2021 Google LLC. All Rights Reserved.
-NotoSansArabic: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
-NotoSansCJKjp-Regular: © 2014-2021 Adobe (http://www.adobe.com/).
-NotoSansCJKkr-Regular: © 2014-2021 Adobe (http://www.adobe.com/).
-NotoSansCJKsc-Regular: © 2014-2021 Adobe (http://www.adobe.com/).
-NotoSansCJKtc-Regular: © 2014-2021 Adobe (http://www.adobe.com/).
-NotoSansHebrew: Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew)
-NotoSansThai: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai)
 Orbitron-VariableFont: Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), with Reserved Font Name: "Orbitron".
 Rajdhani-Bold: Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com)
 Rajdhani-Medium: Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com)
 Rajdhani-Regular: Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com)
-Tajawal-Bold: (c) 2017 by Boutros International. All rights reserved.
 
 This Font Software is licensed under the SIL Open Font License,
 Version 1.1.

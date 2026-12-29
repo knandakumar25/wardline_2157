@@ -21,8 +21,8 @@ public class InputPromptServiceTests
     private const string Images = "res://assets/ui/input_prompts/";
 
     private InputPromptService _service;
+    private string _context;
     private readonly Dictionary<StringName, (InputEvent[] Events, float Deadzone)> _bindings = new();
-    private string _locale, _context;
     private Names _contextActions;
     private GlyphStyle _style;
     private Input.MouseModeEnum _mouse;
@@ -33,12 +33,10 @@ public class InputPromptServiceTests
     public void Before()
     {
         _service = Autoload<InputPromptService>("InputPromptService");
-        _locale = TranslationServer.GetLocale();
         _style = _service.Style;
         _mouse = Input.MouseMode;
         _context = _service.Context;
         _contextActions = _service.ContextActions;
-        Language("english");
         _bindings.Clear();
         foreach (StringName action in InputMap.GetActions())
             _bindings[action] = (InputMap.ActionGetEvents(action).ToArray(), InputMap.ActionGetDeadzone(action));
@@ -69,14 +67,12 @@ public class InputPromptServiceTests
         }
         Style(_style);
         See(Press(Key.A));
-        Language(_locale);
         _service.SetContext(_context, _contextActions);
         _service.NotifyBindingsChanged();
         Input.MouseMode = _mouse;
     }
 
     private void Changed() => _changes++;
-    private static void Language(string name) => Call(Autoload<Node>("LocaleService"), "ApplyLocale", name);
     private void Style(GlyphStyle style) => _service.SetStyle((int)style, false);
     private void See(InputEvent input) => _service.ObserveInput(input);
     private static string Tr(string key) => TranslationServer.Translate(key);
@@ -209,18 +205,14 @@ public class InputPromptServiceTests
         Assert.That(_service.UsingController, Is.False);
     }
 
-    /// <summary>Context, binding and language changes are announced.</summary>
+    /// <summary>Context and binding changes are announced.</summary>
     [GdUnit4.TestCase]
-    public async Task ChangesArePublished()
+    public void ChangesArePublished()
     {
         _service.SetContext("platformer", new Names { "attack", "jump" });
         Assert.That(_service.Context, Is.EqualTo("platformer"));
         int before = _changes;
         _service.NotifyBindingsChanged();
-        Assert.That(_changes, Is.GreaterThan(before));
-        before = _changes;
-        Language("arabic");
-        await Frames();
         Assert.That(_changes, Is.GreaterThan(before));
         Assert.That(_service.FormatBindingEvent(Click(MouseButton.WheelUp)), Is.EqualTo(Tr("Wheel") + " " + Tr("Up")));
     }
@@ -381,9 +373,6 @@ public class InputPromptServiceTests
             return strip.GetChild(0).GetChild(0).Get("text").AsString();
         }
 
-        foreach (string language in new[] { "english", "arabic", "german" })
-        {
-            Language(language);
             foreach (GlyphStyle style in new[] { GlyphStyle.Xbox, GlyphStyle.PlayStation })
             {
                 Style(style);
@@ -392,7 +381,6 @@ public class InputPromptServiceTests
                 See(Button(JoyButton.X));
                 Assert.That(First(), Does.Not.Contain("R "));
             }
-        }
         Cleanup();
         _service.NotifyBindingsChanged();
         Assert.That(Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount), Is.EqualTo(orphans));

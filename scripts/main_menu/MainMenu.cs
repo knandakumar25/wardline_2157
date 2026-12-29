@@ -175,10 +175,8 @@ public partial class MainMenu : Control
 		AddChild(_settingsManager);
 		_settingsManager.Initialize(
 			GetNode<Panel>("SettingsPopup"),
-			GetNode<CyberDropdown>("SettingsPopup/VBoxContainer/AudioOptions/VBoxContainer/LanguageDropdown"),
 			GetNodeOrNull<CyberDropdown>("SettingsPopup/VBoxContainer/AudioOptions/VBoxContainer/DisplayDropdown")
 		);
-		_settingsManager.PopulateLanguageButtons();
 		_settingsManager.PopulateDisplayModeButtons();
 		AddAccountButton();
 		WatchCloudSaves();
@@ -333,31 +331,19 @@ public partial class MainMenu : Control
 
 	private void UpdateInstructionsAlignment()
 	{
-		var audioOptions = GetNode<AudioOptions>("SettingsPopup/VBoxContainer/AudioOptions");
-		var currentLang  = audioOptions.SelectedLanguage;
-		var languages    = audioOptions.Languages;
-
-		bool isRtl = false;
-		if (languages.ContainsKey(Variant.From(currentLang)))
-		{
-			string locale = (string)languages[currentLang];
-			isRtl = locale.ToLower() is "arabic" or "hebrew";
-		}
-
 		var content = _instructionsPopup.GetNode<Container>("VBoxContainer/ScrollContainer/MarginContainer/ContentContainer");
-		var alignment = isRtl ? HorizontalAlignment.Right : HorizontalAlignment.Left;
 
 		foreach (Node child in content.GetChildren())
 		{
 			if (child is Label lbl)
 			{
 				lbl.TextDirection       = Control.TextDirection.Auto;
-				lbl.HorizontalAlignment = alignment;
+				lbl.HorizontalAlignment = HorizontalAlignment.Left;
 			}
 			else if (child is RichTextLabel rich)
 			{
 				rich.TextDirection       = Control.TextDirection.Auto;
-				rich.HorizontalAlignment = alignment;
+				rich.HorizontalAlignment = HorizontalAlignment.Left;
 			}
 		}
 	}

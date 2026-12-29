@@ -303,20 +303,6 @@ step = 0.05
 custom_minimum_size = Vector2(0, 15)
 layout_mode = 2
 
-[node name="LanguageLabel" type="Label" parent="SettingsPopup/VBoxContainer/AudioOptions/VBoxContainer" unique_id=1177784798]
-auto_translate_mode = 1
-layout_mode = 2
-text = "Language"
-horizontal_alignment = 1
-
-[node name="LanguageDropdown" type="Control" parent="SettingsPopup/VBoxContainer/AudioOptions/VBoxContainer" unique_id=354102998]
-layout_mode = 2
-script = ExtResource("4_cyber_dropdown")
-
-[node name="Spacer3" type="Control" parent="SettingsPopup/VBoxContainer/AudioOptions/VBoxContainer" unique_id=984712034]
-custom_minimum_size = Vector2(0, 15)
-layout_mode = 2
-
 [node name="DisplayLabel" type="Label" parent="SettingsPopup/VBoxContainer/AudioOptions/VBoxContainer" unique_id=741029381]
 auto_translate_mode = 1
 layout_mode = 2

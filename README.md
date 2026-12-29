@@ -4,21 +4,17 @@ A 3D cyber-action game with a twelve-mission campaign and an open world, built i
 
 The [Wardline 2157 soundtrack](docs/WARDLINE_SOUNDTRACK.md) ships 21 instrumentals, including a dedicated gameplay loop for each campaign mission. Continue after the final results to view the skippable campaign credits. The soundtrack record lists the cue assignments, local listening playlists, and 14 passing focused old-engine checks.
 
-## Language
-
-The game starts in the operating system's language if it is one of its 17, and in English otherwise. A language picked in Settings is saved and used from then on. To try one: run Godot with `--language ja`.
-
 ## Layout
 
 | Folder | What it holds |
 |---|---|
 | `scripts/` | C#: actors, gameplay, managers, menus, UI, the open world and its cities. |
 | `scenes/` | Menus, the twelve missions and operation levels, cutscenes, UI and world scenes. |
-| `assets/` | Art, audio, fonts, translations and the Wardline score. |
+| `assets/` | Art, audio, fonts, the text table and the Wardline score. |
 | `addons/` | Godot plugins (`godot_ai` 4.6.4, `gdUnit4`, `phantom_camera` and others). |
 | `tests/` | C# tests (`rules/`, `scenes/`). |
 | `tools/` | Art, audio, cutscene and screenshot scripts. |
-| `docs/` | Open items, draw order, art list, translation sources and `PORT_BACK_TO_GODOT.md`. |
+| `docs/` | Open items, draw order, art list and `PORT_BACK_TO_GODOT.md`. |
 | `reference/screenshots/` | Pictures of how each screen should look. Local only, not in Git: keep a backup. |
 
 The last tree of the earlier engine port is commit `d7a613ca` in the Git history.
@@ -69,7 +65,7 @@ Email sign-in (test, 2026-12-24): a third button for the game's own accounts, ke
 - Release targets: itch.io, Windows, macOS, iOS, Linux and Android, with Steam and the Epic Games Store for Windows (no consoles). Xbox and PlayStation controllers show their own button images; Nintendo controllers are rejected: their input is ignored (not yet tried with a real one). Export presets exist for all five systems (no export has been run); Epic's achievements and stats are built for all five but have only run on Windows.
 - The game's version is `config/version` in `project.godot` (now 0.1.0); the main menu and game home show it. Raise it before each release. The game has no updater of its own; Steam and Epic deliver updates to their copies.
 - Controls in the 3D missions: WASD move, Shift run, F or left click attack, Q parry or ability, R special move, Space dodge, Tab change operative, Escape pause. left stick or D-pad move, stick click run, X or B attack, A or RB dodge, LB parry or ability (Oceanus's also fires a 16 m water bolt), right trigger special move, Y squad, Start pause. There is no jump.
-- Title images: `python tools/art/render_titles.py <plate.png>` rewrites `assets/images/axiom_force_title_2d*.png`. Many other scripts under `tools/` still point at the old Unity folder and need their paths fixed before use.
+- Many other scripts under `tools/` still point at the old Unity folder and need their paths fixed before use.
 - Android startup library: `python -I tools/build_eos_android_plugin.py` builds `addons/eos_android/bin/eos-startup.aar` (needs JDK 17, Android platform 36, build-tools 36.1.0 and Epic's SDK; it does not export the game). The `eos_android` editor plugin adds it to Android exports. On Android the game uses the silent device login (achievements and stats); account sign-in and cloud saves are on Windows, macOS and Linux only (tried on Windows only). No Android export or device has been tried.
 - The test runner lives in `addons/gdUnit4/bin/`; `.gitignore` makes an exception for it so clones include it.
 

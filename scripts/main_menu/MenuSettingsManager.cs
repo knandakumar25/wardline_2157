@@ -5,34 +5,24 @@ using System.Collections.Generic;
 namespace Wardline;
 
 /// <summary>
-/// MenuSettingsManager handles the system calibration, including audio, language,
+/// MenuSettingsManager handles the system calibration, including audio
 /// and display mode settings, as well as providing shared cyber-styling utilities.
 /// </summary>
 public partial class MenuSettingsManager : Node
 {
 	private Panel           _settingsPopup;
-	private CyberDropdown   _languageDropdown;
 	private CyberDropdown   _displayDropdown;
-	private string          _pendingSelectedLanguage = "";
 	private string          _pendingSelectedDisplayMode = "";
 
-	public void Initialize(Panel settingsPopup, CyberDropdown languageDropdown, CyberDropdown displayDropdown)
+	public void Initialize(Panel settingsPopup, CyberDropdown displayDropdown)
 	{
 		_settingsPopup = settingsPopup;
-		_languageDropdown = languageDropdown;
 		_displayDropdown = displayDropdown;
 	}
 
 	public void OpenSettings()
 	{
 		if (_settingsPopup == null) return;
-
-		var audioOptions = _settingsPopup.GetNode<AudioOptions>("VBoxContainer/AudioOptions");
-		_pendingSelectedLanguage = audioOptions.SelectedLanguage;
-		if (_languageDropdown != null && !string.IsNullOrEmpty(_pendingSelectedLanguage))
-		{
-			_languageDropdown.SelectItemByText(_pendingSelectedLanguage);
-		}
 
 		if (_displayDropdown != null)
 		{
@@ -55,16 +45,8 @@ public partial class MenuSettingsManager : Node
 	{
 		if (_settingsPopup != null)
 		{
-			_languageDropdown?.ClosePopup();
 			_displayDropdown?.ClosePopup();
 			_settingsPopup.Visible = false;
-			var audioOptions = _settingsPopup.GetNode<AudioOptions>("VBoxContainer/AudioOptions");
-			string currentLang = audioOptions.SelectedLanguage;
-			_pendingSelectedLanguage = currentLang;
-			if (_languageDropdown != null && !string.IsNullOrEmpty(currentLang))
-			{
-				_languageDropdown.SelectItemByText(currentLang);
-			}
 		}
 	}
 
@@ -72,19 +54,6 @@ public partial class MenuSettingsManager : Node
 	{
 		var slider = _settingsPopup.GetNode<HSlider>("VBoxContainer/AudioOptions/VBoxContainer/MasterSlider");
 		AudioServer.SetBusVolumeDb(0, Mathf.LinearToDb((float)slider.Value));
-
-		var audioOptions = _settingsPopup.GetNode<AudioOptions>("VBoxContainer/AudioOptions");
-
-		if (!string.IsNullOrEmpty(_pendingSelectedLanguage))
-		{
-			audioOptions.SelectedLanguage = _pendingSelectedLanguage;
-			string chosen = audioOptions.Languages.TryGetValue(_pendingSelectedLanguage, out Variant locale) ? locale.AsString() : "";
-			// Only a change counts as a pick, so pressing Apply for the volume does not pin the language.
-			bool changed = chosen.Length > 0 && chosen != LocaleService.Canonical(TranslationServer.GetLocale());
-			audioOptions.ApplyLanguageChange();
-			if (changed)
-				Global.Instance?.SaveLanguage(chosen);
-		}
 
 		if (!string.IsNullOrEmpty(_pendingSelectedDisplayMode))
 		{
@@ -94,44 +63,8 @@ public partial class MenuSettingsManager : Node
 			}
 		}
 
-		_languageDropdown?.ClosePopup();
 		_displayDropdown?.ClosePopup();
 		_settingsPopup.Visible = false;
-	}
-
-	public void PopulateLanguageButtons()
-	{
-		var audioOptions = _settingsPopup.GetNode<AudioOptions>("VBoxContainer/AudioOptions");
-		var languages    = audioOptions.Languages;
-		string currentLang = audioOptions.SelectedLanguage;
-
-		_languageDropdown.Clear();
-		_languageDropdown.ItemSelected -= OnLanguageDropdownSelected;
-		_languageDropdown.ItemSelected += OnLanguageDropdownSelected;
-
-		string englishKey = "";
-		foreach (var key in languages.Keys)
-		{
-			if ((string)languages[key] == "english") { englishKey = (string)key; break; }
-		}
-		if (!string.IsNullOrEmpty(englishKey))
-			_languageDropdown.AddItem(englishKey);
-
-		var sorted = new List<string>();
-		foreach (var key in languages.Keys)
-			if ((string)key != englishKey) sorted.Add((string)key);
-		sorted.Sort();
-
-		foreach (var langName in sorted)
-			_languageDropdown.AddItem(langName);
-
-		if (!string.IsNullOrEmpty(currentLang))
-			_languageDropdown.SelectItemByText(currentLang);
-	}
-
-	private void OnLanguageDropdownSelected(int index, string langName)
-	{
-		_pendingSelectedLanguage = langName;
 	}
 
 	public void PopulateDisplayModeButtons()

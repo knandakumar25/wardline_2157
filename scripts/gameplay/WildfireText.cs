@@ -11,8 +11,6 @@ public static class WildfireText
     private sealed record KeyArgument(string Key, string Fallback);
     /// <summary>Retains a nested formatted display fragment so numbers stay literal during later locale changes.</summary>
     private sealed record TemplateArgument(string Key, System.FormattableString Source);
-    private sealed record BindingRecord(System.WeakReference<Node> Target, string Property, string Key, System.FormattableString Source);
-    private static readonly System.Collections.Generic.Dictionary<(ulong, string), BindingRecord> Bindings = new();
 
     /// <summary>Marks a schema-owned display name for retranslation; arbitrary user data never receives this marker.</summary>
     public static object DisplayValue(string source, bool englishUppercase = false) => new DisplayArgument(source, englishUppercase);
@@ -23,17 +21,15 @@ public static class WildfireText
     /// <summary>Marks a nested display template; ordinary external interpolation arguments remain untranslated.</summary>
     public static object TemplateValue(string key, System.FormattableString source) => new TemplateArgument(key, source);
 
-    /// <summary>Restores the English tactical display style while preserving every other locale's authored letter case.</summary>
-    public static string EnglishUppercase(string text) => LocaleCatalog.Resolve(TranslationServer.GetLocale()).Key == "english"
-        ? text.ToUpperInvariant() : text;
+    /// <summary>The tactical display style.</summary>
+    public static string EnglishUppercase(string text) => text.ToUpperInvariant();
 
-    /// <summary>Assigns and tracks a translated display property so locale changes can refresh it without rerunning gameplay.</summary>
+    /// <summary>Assigns a display property from the text table.</summary>
     public static string SetText(Node target, string property, string key, System.FormattableString source)
     {
         string nativeProperty = property switch { "Text" => "text", "TooltipText" => "tooltip_text", "PlaceholderText" => "placeholder_text", _ => property };
         string text = Interpolate(key, source);
         target.Set(nativeProperty, text);
-        Bindings[(target.GetInstanceId(), nativeProperty)] = new(new(target), nativeProperty, key, source);
         return text;
     }
 
@@ -42,19 +38,6 @@ public static class WildfireText
     {
         SetText(control, property, key, source);
         return control;
-    }
-
-    /// <summary>Refreshes only explicitly bound controls and removes freed targets; never touches audio or external text.</summary>
-    public static void RefreshBindings()
-    {
-        var dead = new System.Collections.Generic.List<(ulong, string)>();
-        foreach (var pair in Bindings)
-        {
-            var binding = pair.Value;
-            if (!binding.Target.TryGetTarget(out var target) || !GodotObject.IsInstanceValid(target)) dead.Add(pair.Key);
-            else target.Set(binding.Property, Interpolate(binding.Key, binding.Source));
-        }
-        foreach (var key in dead) Bindings.Remove(key);
     }
 
     /// <summary>Translates the static template of a display interpolation; values, including usernames, remain literal data.</summary>

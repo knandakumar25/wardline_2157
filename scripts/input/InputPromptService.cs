@@ -33,7 +33,6 @@ public partial class InputPromptService : Node
     public string Context { get; private set; } = "menu";
 
     private Godot.Collections.Array<string> _actions = new() { "ui_up", "ui_down", "ui_accept", "ui_cancel" };
-    private string _locale = "";
     private bool _followsAccount;
 
     /// <summary>True when controller prompts are in use.</summary>
@@ -59,7 +58,6 @@ public partial class InputPromptService : Node
         Input.Singleton.JoyConnectionChanged += OnConnectionChanged;
         // The root is still adding the autoloads, so the guard joins it a moment later.
         GetTree().Root.CallDeferred(Node.MethodName.AddChild, new NintendoControllerBlock { Name = "NintendoControllerBlock" });
-        _locale = TranslationServer.GetLocale();
         Callable.From(LoadSettings).CallDeferred();
     }
 
@@ -79,16 +77,6 @@ public partial class InputPromptService : Node
     {
         if (what == NotificationTranslationChanged && IsInsideTree())
             NotifyBindingsChanged();
-    }
-
-    /// <summary>Catches locale changes made outside the locale service.</summary>
-    public override void _Process(double delta)
-    {
-        string locale = TranslationServer.GetLocale();
-        if (_locale == locale)
-            return;
-        _locale = locale;
-        NotifyBindingsChanged();
     }
 
     /// <summary>Tracks events scene owners have not observed.</summary>

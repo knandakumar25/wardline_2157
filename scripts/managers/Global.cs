@@ -6,16 +6,17 @@ using Godot;
 namespace Wardline;
 
 /// <summary>
-/// Global game state (autoload): progress across scenes, display and language settings, fonts, the
+/// Global game state (autoload): progress across scenes, display settings, fonts, the
 /// control prompt bar and the menu score player.
 /// </summary>
 public partial class Global : Node
 {
-    /// <summary>Raised when the prompts change: device, bindings, controller family, context or language.</summary>
+    /// <summary>Raised when the prompts change: device, bindings, controller family or context.</summary>
     [Signal] public delegate void InputDeviceChangedEventHandler(bool isGamepad);
 
     private const string TranslationsDir = "res://assets/translations/";
     private const string Orbitron = "res://assets/fonts/Orbitron-VariableFont.ttf";
+    private const string AliasPath = "res://assets/translations/source_aliases.json";
     private const string ThemePath = "res://assets/themes/cyber_shogun.tres";
 
     /// <summary>The autoload.</summary>
@@ -32,9 +33,6 @@ public partial class Global : Node
 
     /// <summary>"Windowed Fullscreen", "Windowed" or "Fullscreen".</summary>
     public string CurrentDisplayMode { get; set; } = "Windowed Fullscreen";
-
-    /// <summary>The language the game was started in: the operating system's, or --language.</summary>
-    public string SystemLocale { get; private set; } = "en";
 
     /// <summary>The menu and exploration score player, made on first use.</summary>
     public AudioStreamPlayer MenuMusicPlayer { get; private set; }
@@ -57,11 +55,9 @@ public partial class Global : Node
     /// <inheritdoc/>
     public override void _EnterTree() => Instance = this;
 
-    /// <summary>Applies the display, translations, language and fonts, and watches gamepads.</summary>
+    /// <summary>Applies the display, English text table and fonts, and watches gamepads.</summary>
     public override void _Ready()
     {
-        // Read before anything changes it: at start-up this is the OS language (or --language).
-        SystemLocale = TranslationServer.GetLocale();
         // Global is registered before SessionManager, so wait until every autoload exists.
         Callable.From(ConnectAccountSettings).CallDeferred();
         Input.MouseMode = Input.MouseModeEnum.Visible;
@@ -72,16 +68,14 @@ public partial class Global : Node
             DisplayServer.ScreenSetKeepOn(true);
         }
         RegisterAllTranslations();
-        // A language picked in Settings replaces this once the local save has loaded.
-        TranslationServer.SetLocale(LocaleCatalog.Resolve(SystemLocale).Iso);
-        GD.Print($"Global: Locale set to '{TranslationServer.GetLocale()}' (system: '{SystemLocale}')");
-        UpdateFontForLocale(TranslationServer.GetLocale());
+        TranslationServer.SetLocale("en");
+        SetupFonts();
         Input.Singleton.JoyConnectionChanged += OnJoyConnectionChanged;
         InputPromptService.Instance.PromptsChanged += OnPromptsChanged;
         SetupPromptBanner();
     }
 
-    /// <summary>Registers every translation file, also under its ISO code.</summary>
+    /// <summary>Registers the English text tables, which hold the text behind keys such as STORY_LINE_1.</summary>
     private void RegisterAllTranslations()
     {
         using DirAccess dir = DirAccess.Open(TranslationsDir);
@@ -92,16 +86,31 @@ public partial class Global : Node
             string path = TranslationsDir + file;
             if (!ResourceLoader.Exists(path) || GD.Load(path) is not Translation translation)
                 continue;
-            LocaleService.RegisterSourceAliases(translation);
+            RegisterSourceAliases(translation);
+            translation.Locale = "en";
             TranslationServer.AddTranslation(translation);
-            string iso = LocaleService.Iso(translation.Locale);
-            if (iso != translation.Locale)
-            {
-                var copy = (Translation)translation.Duplicate();
-                copy.Locale = iso;
-                TranslationServer.AddTranslation(copy);
-            }
         }
+    }
+
+    /// <summary>
+    /// Adds the reviewed aliases (another key for the same English line) so those keys resolve too.
+    /// Imported tables may be immutable, so the aliases go in a separate one.
+    /// </summary>
+    private static void RegisterSourceAliases(Translation translation)
+    {
+        if (!Godot.FileAccess.FileExists(AliasPath))
+            return;
+        Variant parsed = Json.ParseString(Godot.FileAccess.GetFileAsString(AliasPath));
+        if (parsed.VariantType != Variant.Type.Dictionary)
+            return;
+        var aliases = new Translation { Locale = "en" };
+        foreach (var (key, source) in parsed.AsGodotDictionary())
+        {
+            string value = translation.GetMessage(source.AsString());
+            if (value.StripEdges().Length > 0 && translation.GetMessage(key.AsString()).IsEmpty)
+                aliases.AddMessage(key.AsString(), value);
+        }
+        TranslationServer.AddTranslation(aliases);
     }
 
     /// <summary>
@@ -302,51 +311,29 @@ public partial class Global : Node
         tween.TweenCallback(Callable.From(canvas.QueueFree));
     }
 
-    /// <summary>Sets the script fonts and the sci-fi font fallbacks for a locale.</summary>
-    public void UpdateFontForLocale(string localeCode)
+    /// <summary>Sets the fallback font, the roster theme's fonts and the sci-fi font fallbacks.</summary>
+    private static void SetupFonts()
     {
-        string locale = LocaleService.Canonical(localeCode);
-        bool arabic = locale == "arabic";
-        var cairo = GD.Load<Font>("res://assets/fonts/Cairo.ttf");
-        var arabicFont = GD.Load<Font>("res://assets/fonts/NotoSansArabic.ttf");
-        var noto = GD.Load<Font>(LocaleService.FontPath(locale));
-
-        var fallbacks = new Godot.Collections.Array<Font>();
+        var noto = GD.Load<Font>("res://assets/fonts/NotoSans-Regular.ttf");
         if (noto != null)
-            fallbacks.Add(noto);
-        if (arabicFont != null && arabicFont != noto)
-            fallbacks.Add(arabicFont);
-
-        if (arabic && cairo != null)
-            ThemeDB.FallbackFont = cairo;
-        else if (noto != null)
             ThemeDB.FallbackFont = noto;
 
-        // The roster theme switches its own fonts for Arabic.
         if (ResourceLoader.Exists(ThemePath) && GD.Load(ThemePath) is Theme theme)
         {
-            if (arabic && cairo != null)
+            var medium = GD.Load<Font>("res://assets/fonts/Rajdhani-Medium.ttf");
+            var bold = GD.Load<Font>("res://assets/fonts/Rajdhani-Bold.ttf");
+            if (medium != null)
             {
-                theme.DefaultFont = cairo;
-                foreach (string type in new[] { "Label", "Button", "LineEdit" })
-                    theme.SetFont("font", type, cairo);
+                theme.DefaultFont = medium;
+                theme.SetFont("font", "Label", medium);
             }
-            else
-            {
-                var medium = GD.Load<Font>("res://assets/fonts/Rajdhani-Medium.ttf");
-                var bold = GD.Load<Font>("res://assets/fonts/Rajdhani-Bold.ttf");
-                if (medium != null)
-                {
-                    theme.DefaultFont = medium;
-                    theme.SetFont("font", "Label", medium);
-                }
-                if (bold != null)
-                    theme.SetFont("font", "Button", bold);
-            }
+            if (bold != null)
+                theme.SetFont("font", "Button", bold);
         }
 
-        if (fallbacks.Count == 0)
+        if (noto == null)
             return;
+        var fallbacks = new Godot.Collections.Array<Font> { noto };
         foreach (string path in new[]
         {
             Orbitron, "res://assets/fonts/Rajdhani-Bold.ttf",
@@ -389,7 +376,7 @@ public partial class Global : Node
         LoadSavedSettings();
     }
 
-    /// <summary>Restores display, language and key preferences from the save (defaults without one).</summary>
+    /// <summary>Restores display and key preferences from the save (defaults without one).</summary>
     public void LoadSavedSettings()
     {
         LoadCustomKeybindings();
@@ -400,23 +387,7 @@ public partial class Global : Node
             if (!Headless)
                 ApplyDisplayMode(CurrentDisplayMode);
         }
-        // Headless runs keep their start-up language whatever the player has picked.
-        if (!Headless)
-            ApplySavedLanguage(data);
     }
-
-    /// <summary>Applies the language picked in Settings, or the system's when none was picked.</summary>
-    public void ApplySavedLanguage(Godot.Collections.Dictionary data)
-    {
-        string picked = data.TryGetValue("language", out Variant value) && value.VariantType == Variant.Type.String
-            ? value.AsString() : SystemLocale;
-        var wanted = LocaleCatalog.Resolve(picked);
-        if (LocaleCatalog.Resolve(TranslationServer.GetLocale()) != wanted)
-            LocaleService.Instance.ApplyLocale(wanted.Key);
-    }
-
-    /// <summary>Remembers a language picked in Settings.</summary>
-    public void SaveLanguage(string key) => SaveUserSetting("language", key);
 
     /// <summary>Saves the display mode.</summary>
     public void SaveUserSettings() => SaveUserSetting("display_mode", CurrentDisplayMode);

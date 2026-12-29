@@ -417,7 +417,7 @@ public partial class VenueInterior : CanvasLayer
         _root.AddChild(new Label3D
         {
             Text = WorldText.GetText(spot.Name),
-            Font = GD.Load<Font>(LocaleService.FontPath(TranslationServer.GetLocale())),
+            Font = GD.Load<Font>("res://assets/fonts/NotoSans-Regular.ttf"),
             Modulate = spot.Kind == SpotKind.Person ? new Color("a0e080") : Venue.Accent,
             OutlineSize = 16,
             FontSize = 56,

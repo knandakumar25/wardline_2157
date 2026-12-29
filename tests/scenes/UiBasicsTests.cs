@@ -35,7 +35,7 @@ public class UiBasicsTests
     [GdUnit4.TestCase]
     public void TitleLogoAndOptionalArt()
     {
-        Assert.That(TitleLogo.GetLocalizedTitle2DPath(), Is.EqualTo("res://assets/images/axiom_force_title_2d.png"));
+        Assert.That(TitleLogo.GetTitle2DPath(), Is.EqualTo("res://assets/images/axiom_force_title_2d.png"));
         Assert.That(OptionalArt.Texture("res://assets/images/does_not_exist.png"), Is.Null);
     }
 

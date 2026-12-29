@@ -29,6 +29,15 @@ public partial class NintendoControllerBlock : Node
         return vendor == Vendor || lower.Contains("nintendo") || lower.Contains("joy-con") || lower.Contains("switch");
     }
 
+    private static int _reserved = -1;
+
+    /// <summary>Takes a pad out of the shared actions for player 2, or none for -1, and rebinds the InputMap.</summary>
+    public static void Reserve(int device)
+    {
+        _reserved = device;
+        Apply();
+    }
+
     /// <summary>True when the pad with this device number is being ignored.</summary>
     public static bool IsRejected(int device) => Rejected.Contains(device);
 
@@ -46,9 +55,9 @@ public partial class NintendoControllerBlock : Node
     /// </summary>
     public static void Apply()
     {
-        int[] allowed = Rejected.Count == 0
+        int[] allowed = Rejected.Count == 0 && _reserved < 0
             ? new[] { -1 }
-            : Enumerable.Range(0, Devices).Where(device => !Rejected.Contains(device)).ToArray();
+            : Enumerable.Range(0, Devices).Where(device => !Rejected.Contains(device) && device != _reserved).ToArray();
         foreach (StringName action in InputMap.GetActions())
         {
             var bindings = new Dictionary<(bool Axis, int Code, int Sign), InputEvent>();

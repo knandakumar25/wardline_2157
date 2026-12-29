@@ -24,6 +24,8 @@ public partial class PauseMenu : Control
         SetText("Restart", "Restart Level");
         SetText("LevelSelection", "Return to Level Selection");
         SetText("MainMenu", "Return to Main Menu");
+        if (GetNodeOrNull("ColorRect2/VBoxContainer") is { } box)
+            box.AddChild(new Label { Name = "CoOpHint", Text = "Second controller: hold Start to join or leave", HorizontalAlignment = HorizontalAlignment.Center });
     }
 
     /// <summary>Translates one label or button of the panel.</summary>

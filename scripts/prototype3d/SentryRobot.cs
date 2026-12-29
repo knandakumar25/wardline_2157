@@ -77,15 +77,16 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
         _contact -= step;
         _hurt -= step;
         // A decoy draws the sentry's eye and aim; only the real hero can be bumped.
-        Vector3 to = (Hero.Lure ?? Hero.Position) - Position;
+        StreetHero foe = Hero.Nearest(Position);
+        Vector3 to = (foe.Lure ?? foe.Position) - Position;
         to.Y = 0;
         float distance = to.Length();
         Velocity = Vector3.Zero;
-        Vector3 real = Hero.Position - Position;
+        Vector3 real = foe.Position - Position;
 
-        if (new Vector2(real.X, real.Z).Length() < ContactRange && _contact <= 0 && !Hero.Defeated)
+        if (new Vector2(real.X, real.Z).Length() < ContactRange && _contact <= 0 && !foe.Defeated)
         {
-            Hero.TakeDamage(ContactDamage * Power);
+            foe.TakeDamage(ContactDamage * Power);
             _contact = ContactEvery;
         }
         if (_burst > 0)
@@ -103,7 +104,7 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
                 Fire();
             }
         }
-        else if (distance < Sight && !Hero.Defeated)
+        else if (distance < Sight && !foe.Defeated)
         {
             _body.Rotation = new Vector3(0, Mathf.Atan2(to.X, to.Z), 0);
             if (distance > FiringRange - 1 && !Gunner)

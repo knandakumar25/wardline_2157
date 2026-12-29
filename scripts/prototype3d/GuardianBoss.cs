@@ -72,7 +72,7 @@ public partial class GuardianBoss : Node3D, IReflectable
     /// <summary>Moves, shoots and ends a phase that is due.</summary>
     public void Tick(float delta)
     {
-        if (!Alive || Hero.Defeated)
+        if (!Alive || Hero.Nearest(Position).Defeated)
             return;
         _clock += delta;
         _sinceShot += delta;
@@ -113,7 +113,7 @@ public partial class GuardianBoss : Node3D, IReflectable
     private void Volley()
     {
         _sinceShot = 0;
-        Vector3 aim = Hero.Position - Position;
+        Vector3 aim = Hero.Nearest(Position).Position - Position;
         aim.Y = 0;
         aim = aim.LengthSquared() > 0.01f ? aim.Normalized() : Vector3.Left;
         for (int i = 0; i < Phase; i++)

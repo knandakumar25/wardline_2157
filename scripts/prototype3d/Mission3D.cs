@@ -202,7 +202,7 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
     private void OnAbility(string tag)
     {
         foreach (Recruit recruit in _recruits)
-            if (recruit.Joined && !recruit.Taught && recruit.Proof == null && Hero.Profile.DisplayName == recruit.Operative
+            if (recruit.Joined && !recruit.Taught && recruit.Proof == null && System.Linq.Enumerable.Any(Hero.Party, h => h.Profile.DisplayName == recruit.Operative)
                 && tag == OperativeRoster.AbilityTagOf(recruit.Operative))
                 Teach(recruit);
     }
@@ -304,10 +304,10 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         Hero = new StreetHero { Name = "Hero", Position = Checkpoint };
         Hero.Fell += () =>
         {
-            Speech?.Cancel();
-            _respawn = 1.6f;
-            OnDefeated();
-            Say(T("GRIDLOCK3D_VITALS", "AXIOM-7: Vitals critical. Returning you to the last shrine."), 3);
+            if (Partner is { Defeated: false })
+                _heroDown = ReviveAfter;
+            else
+                FailMission();
         };
         AddChild(Hero);
         Hero.AbilityUsed += OnAbility;
@@ -331,11 +331,22 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
             VolumeDb = MusicGain.GainDb(score), Autoplay = true,
         };
         AddChild(music);
+        // Holding Start also pauses, so joining or leaving carries straight on.
+        AddChild(new CoOpJoin { Name = "CoOpJoin", Changed = () => { if (CoOp.Active && GetTree().Paused) _pause.Resume(); } });
         // The shared duck table lowers the score behind the pause menu and spoken lines.
         Global.Instance?.RegisterScorePlayer(music, MusicGain.GainDb(score));
         Speech = new MissionSpeechQueue { Name = "MissionSpeechQueue", Mission = this };
         AddChild(Speech);
         Say(IntroLine, 8);
+    }
+
+    /// <summary>Everyone is down: back to the last checkpoint.</summary>
+    private void FailMission()
+    {
+        Speech?.Cancel();
+        _respawn = 1.6f;
+        OnDefeated();
+        Say(T("GRIDLOCK3D_VITALS", "AXIOM-7: Vitals critical. Returning you to the last shrine."), 3);
     }
 
     /// <summary>Restores the menu hint bar and the pause state.</summary>
@@ -351,7 +362,8 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
     public override void _Process(double delta)
     {
         float step = (float)delta;
-        _camera.Position = _camera.Position.Lerp(Hero.Position + CameraOffset, 1.0f - Mathf.Exp(-8.0f * step));
+        (Vector3 focus, float back) = UpdatePartner(step);
+        _camera.Position = _camera.Position.Lerp(focus + CameraOffset * back, 1.0f - Mathf.Exp(-8.0f * step));
         if (_rain != null)
         {
             _rain.Position = Hero.Position + Vector3.Up * 14;
@@ -368,6 +380,7 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
                     if (child is EnergyBolt bolt)
                         bolt.QueueFree();
                 Hero.Restore(Checkpoint);
+                Partner?.Restore(Checkpoint + new Vector3(0, 0, 1.6f));
             }
         }
         Touch.SetButtonVisible("world_swap", OperativeRoster.Current.Available().Count > 1);

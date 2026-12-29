@@ -104,11 +104,13 @@ public partial class StreetGate : Node3D, IAbilityTarget
         }
         _look.Visible = !Cleared;
         _look.Scale = new Vector3(1, 0.85f + 0.15f * Mathf.Sin(_time * 9), 1);
-        if (!Cleared && _hurt <= 0 && Mathf.Abs(Hero.Position.X - Position.X) < Depth / 2)
-        {
-            Hero.TakeDamage(FireDamage);
-            _hurt = HurtEvery;
-        }
+        if (!Cleared && _hurt <= 0)
+            foreach (StreetHero hero in Hero.Party)
+                if (Mathf.Abs(hero.Position.X - Position.X) < Depth / 2)
+                {
+                    hero.TakeDamage(FireDamage);
+                    _hurt = HurtEvery;
+                }
     }
 
     /// <inheritdoc/>

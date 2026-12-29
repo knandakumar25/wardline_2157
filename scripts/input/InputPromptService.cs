@@ -85,6 +85,9 @@ public partial class InputPromptService : Node
     /// <summary>Selects a device from deliberate input; never consumes an event.</summary>
     public void ObserveInput(InputEvent input)
     {
+        // Player 2's pad must not switch player 1's prompts.
+        if (input is InputEventJoypadButton or InputEventJoypadMotion && input.Device == CoOp.Device)
+            return;
         // Mouse events copied from touches are not deliberate mouse use.
         if (input is InputEventMouse && input.Device == (int)InputEvent.DeviceIdEmulation)
             return;

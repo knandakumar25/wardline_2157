@@ -76,7 +76,7 @@ public partial class VossBoss : Node3D, IReflectable
     /// <summary>Moves and attacks for a span of time.</summary>
     public void Tick(float delta)
     {
-        if (!Alive || Hero.Defeated)
+        if (!Alive || Hero.Nearest(Position).Defeated)
             return;
         _clock += delta;
         Position = Exposed ? new Vector3(_exposedX, 0, 0)
@@ -106,11 +106,13 @@ public partial class VossBoss : Node3D, IReflectable
                 break;
             case "strike":
                 _strikeWait -= delta;
-                if (_strikeWait <= 0 && Mathf.Abs(Hero.Position.X - _markedX) < StrikeHalfWidth)
-                {
-                    Hero.TakeDamage(StrikeDamage);
-                    _strikeWait = 0.4f;
-                }
+                if (_strikeWait <= 0)
+                    foreach (StreetHero hero in Hero.Party)
+                        if (Mathf.Abs(hero.Position.X - _markedX) < StrikeHalfWidth)
+                        {
+                            hero.TakeDamage(StrikeDamage);
+                            _strikeWait = 0.4f;
+                        }
                 if (_clock >= 0.3f)
                     SetStage(Shielded ? "lockdown" : "recovery");
                 break;
@@ -202,7 +204,7 @@ public partial class VossBoss : Node3D, IReflectable
     /// <summary>One slow shot at the hero, or a spread of three in the last phase.</summary>
     private void Volley()
     {
-        Vector3 aim = Hero.Position - Position;
+        Vector3 aim = Hero.Nearest(Position).Position - Position;
         aim.Y = 0;
         aim = aim.LengthSquared() > 0.01f ? aim.Normalized() : Vector3.Left;
         foreach (float angle in Phase == 3 ? new[] { -0.25f, 0, 0.25f } : new[] { 0f })

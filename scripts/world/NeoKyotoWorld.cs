@@ -82,6 +82,10 @@ public partial class NeoKyotoWorld : Node2D
     public WorldPoint PositionMetres => _player == null ? State.Position
         : new WorldPoint(_origin.X * 128 + _player.Position.X / 16.0, _origin.Y * 128 + _player.Position.Y / (16.0 * 0.65), _origin.Z);
 
+    /// <summary>The world position of a point on the 2D canvas around the current origin.</summary>
+    public WorldPoint MetresOf(Vector2 canvas) =>
+        new(_origin.X * 128 + canvas.X / 16.0, _origin.Y * 128 + canvas.Y / (16.0 * 0.65), _origin.Z);
+
     /// <summary>The marker nodes now placed, for the 3D view.</summary>
     public IReadOnlyList<Node2D> Markers => _markers;
 
@@ -208,6 +212,8 @@ public partial class NeoKyotoWorld : Node2D
         _encounter = new WorldEncounterController { Name = "WorldEncounters", ZIndex = 3 };
         AddChild(_encounter);
         _encounter.WaveCleared += OnWaveCleared;
+        AddChild(new WorldPartner { Name = "WorldPartner", World = this, Lead = _player, Encounter = _encounter });
+        AddChild(new CoOpJoin { Name = "CoOpJoin" });
         _player.Defeated += OnPlayerDefeated;
         BuildHud();
         GetNode<CanvasLayer>("WorldHUD").AddChild(new WaypointArrow { World = this });

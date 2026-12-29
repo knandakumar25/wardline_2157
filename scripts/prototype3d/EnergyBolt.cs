@@ -53,9 +53,16 @@ public partial class EnergyBolt : Node3D
             }
         if (!Deflected)
         {
-            if (Flat(Hero.Position - Position).Length() > HitRadius || Hero.Defeated || Hero.Dodging)
+            StreetHero foe = null;
+            foreach (StreetHero hero in Hero.Party)
+                if (Flat(hero.Position - Position).Length() <= HitRadius && !hero.Defeated && !hero.Dodging)
+                {
+                    foe = hero;
+                    break;
+                }
+            if (foe == null)
                 return;
-            if (Hero.Parrying)
+            if (foe.Parrying)
             {
                 Deflected = true;
                 Direction = -Direction;
@@ -66,7 +73,7 @@ public partial class EnergyBolt : Node3D
             }
             else
             {
-                Hero.TakeDamage(Damage);
+                foe.TakeDamage(Damage);
                 QueueFree();
             }
             return;

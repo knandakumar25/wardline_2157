@@ -62,16 +62,22 @@ public partial class StreetHazard : Node3D
         _light.Visible = Active;
         float cycle = OnSeconds + OffSeconds;
         _warning.Visible = !Offline && !Active && WarningSeconds > 0 && cycle - (_time + Offset) % cycle <= WarningSeconds;
-        Vector3 to = Hero.Position - Position;
-        if (!Active || Hero.Phased || Mathf.Abs(to.X) >= Size.X / 2 + 0.3f || Mathf.Abs(to.Z) >= Size.Y / 2 + 0.3f)
+        if (!Active)
             return;
-        if (PhaseOnly)
-            Hero.Position = new Vector3(Position.X + (to.X < 0 ? -1 : 1) * (Size.X / 2 + 0.4f), Hero.Position.Y, Hero.Position.Z);
-        // A practice beam or vent does no harm and leaves the shield recharging.
-        if (_hurt <= 0 && Damage > 0)
+        bool ready = _hurt <= 0;
+        foreach (StreetHero hero in Hero.Party)
         {
-            Hero.TakeDamage(Damage);
-            _hurt = HurtEvery;
+            Vector3 to = hero.Position - Position;
+            if (hero.Phased || Mathf.Abs(to.X) >= Size.X / 2 + 0.3f || Mathf.Abs(to.Z) >= Size.Y / 2 + 0.3f)
+                continue;
+            if (PhaseOnly)
+                hero.Position = new Vector3(Position.X + (to.X < 0 ? -1 : 1) * (Size.X / 2 + 0.4f), hero.Position.Y, hero.Position.Z);
+            // A practice beam or vent does no harm and leaves the shield recharging.
+            if (ready && Damage > 0)
+            {
+                hero.TakeDamage(Damage);
+                _hurt = HurtEvery;
+            }
         }
     }
 }

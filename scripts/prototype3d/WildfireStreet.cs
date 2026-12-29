@@ -278,8 +278,9 @@ public partial class WildfireStreet : Mission3D
             _strike.Visible = false;
             _strikeWait = 3.5f;
             NeonCity.PlayOnce(this, StandInAssets.Explosion, -8);
-            if (new Vector2(Hero.Position.X - _strike.Position.X, Hero.Position.Z - _strike.Position.Z).Length() < StrikeRadius)
-                Hero.TakeDamage(StrikeDamage);
+            foreach (StreetHero hero in Hero.Party)
+                if (new Vector2(hero.Position.X - _strike.Position.X, hero.Position.Z - _strike.Position.Z).Length() < StrikeRadius)
+                    hero.TakeDamage(StrikeDamage);
             return;
         }
         _strikeWait -= delta;

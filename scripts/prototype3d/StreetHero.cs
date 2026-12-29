@@ -43,6 +43,35 @@ public partial class StreetHero : CharacterBody3D
 
     private Style _style = Sword;
 
+    /// <summary>1 for the person who leads, 2 for the second player, who is read from their own controller.</summary>
+    public int Player = 1;
+
+    /// <summary>On player 1's hero: player 2's, or null.</summary>
+    public StreetHero Partner;
+
+    private readonly System.Collections.Generic.HashSet<string> _down = new();
+
+    /// <summary>Player 1's hero and, in co-op, player 2's.</summary>
+    public System.Collections.Generic.IEnumerable<StreetHero> Party => Partner == null ? new[] { this } : new[] { this, Partner };
+
+    /// <summary>The nearest hero still standing, for enemies to go for; this one when nobody is.</summary>
+    public StreetHero Nearest(Vector3 from) => Partner is { Defeated: false }
+        && (Defeated || from.DistanceSquaredTo(Partner.Position) < from.DistanceSquaredTo(Position)) ? Partner : this;
+
+    /// <summary>True on the frame this hero's player presses either action.</summary>
+    private bool Pressed(string action, string other = null)
+    {
+        if (Player == 1)
+            return Input.IsActionJustPressed(action) || (other != null && Input.IsActionJustPressed(other));
+        bool held = CoOp.Held(action) || (other != null && CoOp.Held(other));
+        bool was = _down.Contains(action);
+        if (held)
+            _down.Add(action);
+        else
+            _down.Remove(action);
+        return held && !was;
+    }
+
     /// <summary>The active operative.</summary>
     public OperativeProfile Profile { get; private set; } = OperativeRegistry.GetProfile("Cyber Shogun");
 
@@ -163,18 +192,18 @@ public partial class StreetHero : CharacterBody3D
             return;
         if (_sinceHurt > RegenDelay)
             Shield = Mathf.Min(MaxShield, Shield + Profile.ShieldRegenRate * step);
-        Vector2 stick = Input.GetVector("world_left", "world_right", "world_up", "world_down");
+        Vector2 stick = Player == 2 ? CoOp.Stick() : Input.GetVector("world_left", "world_right", "world_up", "world_down");
         var wish = new Vector3(stick.X, 0, stick.Y);
 
-        if (Input.IsActionJustPressed("world_dodge") || Input.IsActionJustPressed("street_dodge"))
+        if (Pressed("world_dodge", "street_dodge"))
             Dodge(wish);
-        if (Input.IsActionJustPressed("world_attack") || Input.IsActionJustPressed("street_attack"))
+        if (Pressed("world_attack", "street_attack"))
             Attack();
-        if (Input.IsActionJustPressed("world_defend"))
+        if (Pressed("world_defend"))
             UseAbility();
-        if (Input.IsActionJustPressed("street_special"))
+        if (Pressed("street_special"))
             UseSpecial();
-        if (Input.IsActionJustPressed("world_swap"))
+        if (Pressed("world_swap"))
             Swap();
 
         if (_dodge > 0)
@@ -194,7 +223,7 @@ public partial class StreetHero : CharacterBody3D
         }
         else
         {
-            bool run = Input.IsActionPressed("world_run");
+            bool run = Player == 2 ? CoOp.Held("world_run") : Input.IsActionPressed("world_run");
             Velocity = wish * (run ? RunSpeed : WalkSpeed) * (Profile.MoveSpeed / 400);
             if (wish.LengthSquared() > 0.01f)
             {
@@ -210,7 +239,7 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>Left click also attacks; a screen touch, which Godot also reports as a click, does not.</summary>
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click
+        if (Player == 1 && @event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click
             && click.Device != Godot.InputEvent.DeviceIdEmulation && !TouchControls.IsActive)
             Attack();
     }
@@ -236,6 +265,16 @@ public partial class StreetHero : CharacterBody3D
     {
         if (_swapCooldown > 0 || _attack > 0 || _dodge > 0 || Defeated)
             return false;
+        if (Player == 2)
+        {
+            // Player 2 changes among the others without touching player 1's choice.
+            string other = CoOp.NextOperative(Profile.DisplayName, ((Mission3D)GetParent()).Hero.Profile.DisplayName);
+            if (other == Profile.DisplayName)
+                return false;
+            Become(other);
+            _swapCooldown = SwapCooldown;
+            return true;
+        }
         OperativeRoster roster = OperativeRoster.Current;
         string before = Profile.DisplayName;
         roster.SetActive(before);

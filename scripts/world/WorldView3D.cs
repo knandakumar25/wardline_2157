@@ -25,6 +25,9 @@ public partial class WorldView3D : CanvasLayer
     private (bool Car, int Paint)? _ridden;
     private readonly Dictionary<ParkedVehicle, Node3D> _parked = new();
     private Camera3D _camera;
+    private Node3D _mate, _mateBody;
+    private AnimationPlayer _mateAnimation;
+    private string _mateOperative = "";
     private float _pull;
     private DirectionalLight3D _sun;
     private AnimationPlayer _animation;
@@ -105,6 +108,7 @@ public partial class WorldView3D : CanvasLayer
         if (player == null)
             return;
         SyncHero(player);
+        SyncPartner();
         Mirror(_chunks, World.GetChildren().OfType<WorldChunkView>().Where(v => !v.IsQueuedForDeletion()), BuildChunk);
         Mirror(_markers, World.Markers.Where(m => !m.IsQueuedForDeletion()), BuildMarker);
         SyncDrones(player);
@@ -114,9 +118,12 @@ public partial class WorldView3D : CanvasLayer
         float eased = Mathf.SmoothStep(0f, 1f, _pull);
         // And a little at the wheel, to see further ahead.
         _drive = Mathf.MoveToward(_drive, player.IsDriving ? 0.35f : 0f, (float)GetProcessDeltaTime());
-        _camera.Position = _hero.Position + CameraOffset * (1f + 0.9f * eased + _drive * (1f - eased));
+        // With two playing, look between them and draw back as they separate.
+        Vector3 between = _mate is { Visible: true } ? (_mate.Position - _hero.Position) / 2 : Vector3.Zero;
+        float apart = Mathf.Clamp(between.Length() - 3, 0, 4) / 8;
+        _camera.Position = _hero.Position + between + CameraOffset * (1f + apart + 0.9f * eased + _drive * (1f - eased));
         // Looking a little north as well puts the building in the middle of the view.
-        _camera.LookAt(_hero.Position + new Vector3(0, 1, -9f * eased), Vector3.Up);
+        _camera.LookAt(_hero.Position + between + new Vector3(0, 1, -9f * eased), Vector3.Up);
         bool day = WorldQuestRules.IsDay(World.WorldTimeMinutes);
         _sun.LightEnergy = day ? 1.3f : 0.45f;
         _sun.LightColor = day ? new Color(1.0f, 0.94f, 0.82f) : new Color(0.65f, 0.7f, 1.0f);
@@ -125,6 +132,40 @@ public partial class WorldView3D : CanvasLayer
         ((ShaderMaterial)_environment.Sky.SkyMaterial).SetShaderParameter("day", day ? 1f : 0f);
         _clouds.Position = _hero.Position with { Y = 0.3f };
         SyncSky();
+    }
+
+    /// <summary>Places player 2's model.</summary>
+    private void SyncPartner()
+    {
+        WorldPartner partner = World.GetNodeOrNull<WorldPartner>("WorldPartner");
+        if (partner is not { Visible: true })
+        {
+            if (_mate != null)
+                _mate.Visible = false;
+            return;
+        }
+        if (_mate == null)
+        {
+            _mate = new Node3D { Name = "Partner" };
+            _root.AddChild(_mate);
+            _mate.AddChild(new Label3D { Text = "P2", Position = Vector3.Up * 2.4f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 64, PixelSize = 0.006f, OutlineSize = 12 });
+        }
+        if (_mateOperative != partner.Operative)
+        {
+            _mateOperative = partner.Operative;
+            _mateBody?.QueueFree();
+            _mateBody = new Node3D();
+            _mate.AddChild(_mateBody);
+            _mateAnimation = CharacterModel.Add(_mateBody, StreetHero.ModelOf(partner.Operative));
+        }
+        _mate.Visible = true;
+        _mate.Position = Ground(partner.Position);
+        _mateBody.Rotation = new Vector3(0, -partner.Facing * Mathf.Pi / 4, 0);
+        float speed = partner.Velocity.Length();
+        string wanted = partner.Attacking ? "attack-melee-right" : speed < 1 ? "idle"
+            : speed > 6 * ExplorationPlayer.PixelsPerMetre ? "sprint" : "walk";
+        if (_mateAnimation.HasAnimation(wanted) && _mateAnimation.CurrentAnimation != wanted)
+            _mateAnimation.Play(wanted);
     }
 
     /// <summary>Draws the weather the world clock gives and the era of the district the player is in.</summary>

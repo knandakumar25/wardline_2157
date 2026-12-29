@@ -219,10 +219,9 @@ public class ActorVisualAndSquadTests
             world._UnhandledInput(new InputEventAction { Action = "world_map", Pressed = true });
             await Frames();
             Assert.That(Get<bool>(player, "MovementEnabled"), Is.False);
-            var lists = world.FindChildren("*", "ItemList", true, false);
-            Assert.That(lists, Has.Count.EqualTo(1));
+            var map = (WorldMap)world.FindChild("WorldMapViewport", true, false);
             // 16 terminals, 48 landmarks, the Skyport, 2 listed safehouses and 256 stations.
-            Assert.That(((ItemList)lists[0]).ItemCount, Is.EqualTo(323));
+            Assert.That(map.Places.Count, Is.EqualTo(333));
         }
         finally
         {

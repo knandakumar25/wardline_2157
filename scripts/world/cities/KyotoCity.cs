@@ -16,8 +16,10 @@ public static class KyotoCity
         Id = "kyoto",
         Identity = "kyoto-2157-v1",
         DisplayName = "Kyoto",
-        MapTitle = "Kyoto 2157 · 32 × 32 km",
+        MapTitle = "Kyoto 2157 · 10 × 10 km",
         Size = 32000,
+        PlayMin = CityBuilder.PlayMin,
+        PlayMax = CityBuilder.PlayMax,
         RegionColumns = 2,
         RegionSize = 16000,
         Regions = new Region[]

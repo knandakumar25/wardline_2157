@@ -66,6 +66,12 @@ public sealed class WorldSave
     /// <summary>Operation id to times cleared.</summary>
     public Dict OperationClears = new();
 
+    /// <summary>Venue ids the player has been inside (set).</summary>
+    public Dict VisitedVenues = new();
+
+    /// <summary>Venue ids whose hidden item has been found (set).</summary>
+    public Dict VenueFinds = new();
+
     /// <summary>A first arrival in a city other than Los Angeles, which keeps its own record.</summary>
     public static WorldSave ArrivalIn(WorldDefinition city, int mission, string operative) => new()
     {
@@ -104,6 +110,8 @@ public sealed class WorldSave
         s.FactionReputation = FactionReputation.Duplicate();
         s.UnlockedHqAmenities = UnlockedHqAmenities.Duplicate();
         s.OperationClears = OperationClears.Duplicate();
+        s.VisitedVenues = VisitedVenues.Duplicate();
+        s.VenueFinds = VenueFinds.Duplicate();
         return s;
     }
 
@@ -146,7 +154,8 @@ public sealed class WorldSave
         && OperationClears.RecursiveEqual(other.OperationClears) && CompletedQuests.RecursiveEqual(other.CompletedQuests)
         && ActiveQuests.RecursiveEqual(other.ActiveQuests) && DistrictChoices.RecursiveEqual(other.DistrictChoices)
         && UnlockedVehicles.RecursiveEqual(other.UnlockedVehicles) && FactionReputation.RecursiveEqual(other.FactionReputation)
-        && UnlockedHqAmenities.RecursiveEqual(other.UnlockedHqAmenities);
+        && UnlockedHqAmenities.RecursiveEqual(other.UnlockedHqAmenities)
+        && VisitedVenues.RecursiveEqual(other.VisitedVenues) && VenueFinds.RecursiveEqual(other.VenueFinds);
 
     /// <summary>The keys of a set as an array.</summary>
     private static Godot.Collections.Array Keys(Dict set) => new(set.Keys);
@@ -171,6 +180,7 @@ public sealed class WorldSave
             { "WorldTimeMinutes", WorldTimeMinutes }, { "FactionReputation", FactionReputation.Duplicate() },
             { "UnlockedHqAmenities", Keys(UnlockedHqAmenities) }, { "CurrentCity", OrNull(CurrentCity) },
             { "OperationClears", OperationClears.Duplicate() },
+            { "VisitedVenues", Keys(VisitedVenues) }, { "VenueFinds", Keys(VenueFinds) },
         };
     }
 
@@ -220,6 +230,8 @@ public sealed class WorldSave
             UnlockedHqAmenities = Set("UnlockedHqAmenities"),
             CurrentCity = Text("CurrentCity"),
             OperationClears = Numbers("OperationClears"),
+            VisitedVenues = Set("VisitedVenues"),
+            VenueFinds = Set("VenueFinds"),
         };
         foreach (var (key, value) in Map("DistrictChoices"))
             s.DistrictChoices[key.ToString().ToInt()] = value;

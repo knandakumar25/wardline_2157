@@ -42,6 +42,12 @@ public static class CityBuilder
 
     private static Station[] _stations;
 
+    /// <summary>
+    /// The square of a compact city the player can reach, metres: 10 × 10 km holding all four district
+    /// hubs and everything placed around them. The rest of the 32 km surface is fenced off.
+    /// </summary>
+    public const int PlayMin = 11000, PlayMax = 21000;
+
     /// <summary>The late-game places unlock when the last mission is cleared.</summary>
     public static int FinalMission() => LevelCatalog.Count;
 
@@ -70,8 +76,10 @@ public static class CityBuilder
         Id = spec.Id,
         Identity = $"{spec.Id}-2157-v1",
         DisplayName = spec.DisplayName,
-        MapTitle = $"{spec.DisplayName} 2157 · 32 × 32 km",
+        MapTitle = $"{spec.DisplayName} 2157 · 10 × 10 km",
         Size = 32000,
+        PlayMin = PlayMin,
+        PlayMax = PlayMax,
         RegionColumns = 2,
         RegionSize = 16000,
         Regions = spec.Districts.Select((d, i) => new Region(i, d.Name, d.Biome)).ToArray(),

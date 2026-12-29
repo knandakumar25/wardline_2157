@@ -163,6 +163,26 @@ public sealed class WorldDefinition
         return Math.Abs(p.X - elevator.X) < 1024.0 && Math.Abs(p.Y - elevator.Y) < 1024.0;
     }
 
+    /// <summary>
+    /// The west/north and east/south limits, metres, of the square of the surface the player can reach.
+    /// Unset (0, 0) means the whole surface.
+    /// </summary>
+    public int PlayMin { get; init; }
+
+    /// <summary>See <see cref="PlayMin"/>.</summary>
+    public int PlayMax { get; init; }
+
+    /// <summary>The width of the reachable surface, metres.</summary>
+    public int PlaySize => PlayMax > PlayMin ? PlayMax - PlayMin : Size;
+
+    /// <summary>
+    /// In bounds and, on the surface, inside the reachable square. Saves are still checked against
+    /// <see cref="InBounds"/>, so a record made before the limit stays readable.
+    /// </summary>
+    public bool Playable(WorldPoint p) =>
+        InBounds(p) && (p.Layer != 0 || PlayMax <= PlayMin
+            || (p.X >= PlayMin && p.Y >= PlayMin && p.X < PlayMax && p.Y < PlayMax));
+
     /// <summary>Water is physical except where a route crosses it as a bridge.</summary>
     public bool Water(WorldPoint p)
     {

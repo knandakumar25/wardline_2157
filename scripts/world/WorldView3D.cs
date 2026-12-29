@@ -22,6 +22,7 @@ public partial class WorldView3D : CanvasLayer
     private readonly Dictionary<WorldHostile, Drone> _drones = new();
     private Node3D _root, _hero, _bike;
     private Camera3D _camera;
+    private float _pull;
     private DirectionalLight3D _sun;
     private AnimationPlayer _animation;
     private string _operative = "";
@@ -107,8 +108,12 @@ public partial class WorldView3D : CanvasLayer
         Mirror(_chunks, World.GetChildren().OfType<WorldChunkView>().Where(v => !v.IsQueuedForDeletion()), BuildChunk);
         Mirror(_markers, World.Markers.Where(m => !m.IsQueuedForDeletion()), BuildMarker);
         SyncDrones(player);
-        _camera.Position = _hero.Position + CameraOffset;
-        _camera.LookAt(_hero.Position + Vector3.Up, Vector3.Up);
+        // Near a building the camera draws back, so that all of it shows.
+        _pull = Mathf.MoveToward(_pull, NearVenue() ? 1f : 0f, (float)GetProcessDeltaTime() * 1.5f);
+        float eased = Mathf.SmoothStep(0f, 1f, _pull);
+        _camera.Position = _hero.Position + CameraOffset * (1f + 0.9f * eased);
+        // Looking a little north as well puts the building in the middle of the view.
+        _camera.LookAt(_hero.Position + new Vector3(0, 1, -9f * eased), Vector3.Up);
         bool day = WorldQuestRules.IsDay(World.WorldTimeMinutes);
         _sun.LightEnergy = day ? 1.3f : 0.45f;
         _sun.LightColor = day ? new Color(1.0f, 0.94f, 0.82f) : new Color(0.65f, 0.7f, 1.0f);
@@ -251,7 +256,15 @@ public partial class WorldView3D : CanvasLayer
         if (anyWater)
             chunk.AddChild(new MeshInstance3D { Mesh = water.Commit(), MaterialOverride = Nature.Water(), Position = new Vector3(0, ChunkHeight, 0) });
         if (outdoors)
-            Nature.Scatter(chunk, Vegetation(view.Data, biome));
+        {
+            // Nothing grows on a venue's ground: trees would stand in its walls and on its tracks.
+            List<(string, Transform3D)> plants = Vegetation(view.Data, biome);
+            double left = view.Data.Address.X * 128.0, top = view.Data.Address.Y * 128.0;
+            foreach (Venue venue in VenueCatalog.In(view.City.Id))
+                plants.RemoveAll(plant => Mathf.Abs(left + plant.Item2.Origin.X - venue.Door.X) < VenueFacade.Cleared(venue.Kind).Half
+                    && top + plant.Item2.Origin.Z > venue.Door.Y - VenueFacade.Cleared(venue.Kind).Depth && top + plant.Item2.Origin.Z < venue.Door.Y + 2);
+            Nature.Scatter(chunk, plants);
+        }
         AddKerbs(chunk, view.Data.Terrain, _kerb);
         AddStreetFurniture(chunk, view.Data);
 
@@ -437,6 +450,10 @@ public partial class WorldView3D : CanvasLayer
         marker.AddChild(Box(new Vector3(2.3f, 0.12f, 0.1f), new Vector3(0, 2.8f, 0.45f), NeonCity.Glow(colour)));
     }
 
+    /// <summary>True within sight of a venue's door.</summary>
+    private bool NearVenue() =>
+        VenueCatalog.In(World.Definition.Id).Any(venue => venue.Door.Distance(World.PositionMetres) < 45.0);
+
     /// <summary>A coloured beacon with its name, and a shape for landmarks and buildings.</summary>
     private Node3D BuildMarker(Node2D source)
     {
@@ -448,7 +465,13 @@ public partial class WorldView3D : CanvasLayer
         Vector2 canvas = source.Position;
         bool Here(WorldPoint p) => World.ProjectMetres(p).DistanceTo(canvas) < 1;
         Landmark landmark = World.Definition.Landmarks.FirstOrDefault(l => Here(l.Position) && label.Text == WorldText.GetText(l.Name));
-        if (landmark != null)
+        Venue venue = VenueCatalog.In(World.Definition.Id).FirstOrDefault(v => Here(v.Door) && label.Text == WorldText.GetText(v.Name));
+        if (venue != null)
+        {
+            VenueFacade.Build(marker, venue);
+            Doorway(marker, colour);
+        }
+        else if (landmark != null)
             Monument(marker, landmark, colour);
         else if (World.Definition.Content.Interiors.Any(i => Here(i.EntranceLocation) && label.Text == WorldText.GetText(i.Name)))
             Doorway(marker, colour);

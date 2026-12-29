@@ -64,6 +64,19 @@ public class AllCitiesTests
         foreach (var o in city.Content.Operations) { AssertStandable(city, o.TerminalLocation, o.Id); Assert.That(city.RegionAt(o.TerminalLocation).Id, Is.EqualTo(o.RegionId), o.Id); }
     }
 
+    /// <summary>The fence keeps every authored place and the four hub stations, and shuts out the rest.</summary>
+    [GdUnit4.TestCase]
+    [GdUnit4.DataPoint(nameof(Cities))]
+    public void EverythingToDoIsInsideTheReachableSquare(WorldDefinition city)
+    {
+        Assert.That(city.PlaySize, Is.EqualTo(10000), city.Id);
+        foreach (var p in city.ClearAreas.Concat(city.Landmarks.Select(l => l.Position)).Append(city.Skyport))
+            Assert.That(city.Playable(p), $"{city.Id}: {p}");
+        Assert.That(city.Stations.Count(s => city.Playable(s.Position)), Is.EqualTo(4), city.Id);
+        Assert.That(city.Playable(new WorldPoint(5000, 5000)), Is.False, city.Id);
+        Assert.That(city.InBounds(new WorldPoint(5000, 5000)), Is.True, "old saves stay readable");
+    }
+
     [GdUnit4.TestCase]
     [GdUnit4.DataPoint(nameof(Cities))]
     public void GeneratedPropsNeverCoverAuthoredPlaces(WorldDefinition city)

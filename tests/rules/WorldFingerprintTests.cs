@@ -21,8 +21,8 @@ namespace AxiomForce.Tests;
 [GdUnit4.TestSuite, GdUnit4.RequireGodotRuntime]
 public class WorldFingerprintTests
 {
-    /// <summary>SHA-256 of the Los Angeles fingerprint text, recorded before the refactor.</summary>
-    private const string Expected = "EBE76C3E2FDCB9D189FDC8BC37C1E42E3314D51FDF18C047CC11B13CBDAC5615";
+    /// <summary>SHA-256 of the Los Angeles fingerprint text. Recorded again when the walk-in buildings cleared props from their doors.</summary>
+    private const string Expected = "619B239AC2650B19E3C85394C8110747ABF65E69C1BEFF7D8855A52749FA21ED";
 
     /// <summary>Spread of surface and underground chunks: corners, river, reservoir, cities, elevators, rail.</summary>
     private static readonly ChunkAddress[] Samples =
@@ -57,8 +57,8 @@ public class WorldFingerprintTests
         return text.ToString().Replace("\r", "");
     }
 
-    /// <summary>SHA-256 of Kyoto's fingerprint text, recorded before city data moved onto the shared builder.</summary>
-    private const string ExpectedKyoto = "CEBE0B27C5FF3552F94899FC62E85AE987BC6F6968E959F9DA6B299D86A0A274";
+    /// <summary>SHA-256 of Kyoto's fingerprint text. Recorded again when the city was fenced to 10 × 10 km.</summary>
+    private const string ExpectedKyoto = "0AE19C75C47F257C6930A362E3848323D863BC7DF495CDA4C6F0C5009A464387";
 
     /// <summary>Describes Kyoto's geography, authored positions, written lines and sampled generated chunks.</summary>
     private static string DescribeKyoto()

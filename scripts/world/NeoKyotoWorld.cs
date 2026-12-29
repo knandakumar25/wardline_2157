@@ -46,10 +46,12 @@ public partial class NeoKyotoWorld : Node2D
     private Control _mapPanel;
     private WorldMap _map, _mini;
     private Label _status, _heading, _hint, _questLabel, _mapStatus, _mapTitle, _combatLabel;
+    private RichTextLabel _movementHelp, _combatHelp, _indoorHelp;
     private OptionButton _layers;
-    private ItemList _destinations;
-    private readonly List<WorldPoint> _destinationPoints = new();
-    private readonly List<Station> _destinationStations = new();
+    private readonly List<MapPlace> _places = new();
+
+    /// <summary>The station last chosen on the map, for free transit.</summary>
+    private Station _chosenStation;
     private Button _travel, _retry, _mapRetry;
     private Func<string> _retryOperation;
     private bool _busy = true, _loaded, _mapOpen;
@@ -208,7 +210,9 @@ public partial class NeoKyotoWorld : Node2D
         _encounter.WaveCleared += OnWaveCleared;
         _player.Defeated += OnPlayerDefeated;
         BuildHud();
-        AddChild(new WorldView3D { World = this });
+        GetNode<CanvasLayer>("WorldHUD").AddChild(new WaypointArrow { World = this });
+        _view = new WorldView3D { World = this };
+        AddChild(_view);
         InputPromptService.Instance?.SetContext("world", new Godot.Collections.Array<string>
         {
             "world_left", "world_right", "world_up", "world_down", "world_map", "world_interact", "world_swap",
@@ -263,6 +267,9 @@ public partial class NeoKyotoWorld : Node2D
         }
         _views.Clear();
         _encounter.Clear();
+        // A record from before the city was fenced in may stand outside it.
+        if (!Definition.Playable(p))
+            p = Definition.Skyport;
         _origin = p.Chunk();
         _player.Position = ExplorationPlayer.Project(p.X - _origin.X * 128, p.Y - _origin.Y * 128);
         RebuildMarkers();
@@ -285,6 +292,11 @@ public partial class NeoKyotoWorld : Node2D
     {
         if (!_loaded)
             return;
+        if (_venue != null)
+        {
+            UpdateIndoors(delta);
+            return;
+        }
         WorldPoint p = PositionMetres;
         Vector3I center = p.Chunk();
         if (center != _origin)
@@ -384,10 +396,7 @@ public partial class NeoKyotoWorld : Node2D
         CurrentAlert = _encounter.Alert;
         // No free transit during pursuit.
         if (_travel != null)
-        {
-            int[] selected = _destinations.GetSelectedItems();
-            _travel.Disabled = CurrentAlert == AlertState.Pursuit || selected.Length == 0 || _destinationStations[selected[0]] == null;
-        }
+            _travel.Disabled = CurrentAlert == AlertState.Pursuit || _chosenStation == null;
     }
 
     /// <summary>The tracked quest line.</summary>
@@ -447,6 +456,9 @@ public partial class NeoKyotoWorld : Node2D
             return $"{WorldText.GetText(resident.Name)} ({WorldText.GetText(resident.Title)}) / {interact}";
         if (interior != null)
             return $"{WorldText.GetText(interior.Name)} / {interact}";
+        Venue venue = VenueAt(p);
+        if (venue != null)
+            return $"{WorldText.GetText(venue.Name)} / {interact}";
         // Only a locked entrance can remain here.
         if (entrance != null)
             return $"{WorldText.GetText("Mission locked")} {entrance.Mission}";
@@ -479,6 +491,16 @@ public partial class NeoKyotoWorld : Node2D
             }
             return;
         }
+        // Indoors only interacting does anything; the way out is the door.
+        if (_venue != null)
+        {
+            if (input.IsActionPressed("world_interact"))
+            {
+                UseSpot();
+                GetViewport().SetInputAsHandled();
+            }
+            return;
+        }
         if (input.IsActionPressed("world_map"))
         {
             ToggleMap();
@@ -487,6 +509,11 @@ public partial class NeoKyotoWorld : Node2D
         }
         // The pad's attack button doubles as ui_cancel, so combat is read first when no menu is open.
         if (!_mapOpen && !_busy && _loaded && HandleCombatInput(input))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (_mapOpen && MapFocusInput(input))
         {
             GetViewport().SetInputAsHandled();
             return;
@@ -503,11 +530,11 @@ public partial class NeoKyotoWorld : Node2D
         if (_mapOpen)
         {
             if (input.IsActionPressed("world_zoom_in"))
-                _map.ChangeZoom(1.3f);
+                _map.ChangeZoom(1.5f);
             if (input.IsActionPressed("world_zoom_out"))
-                _map.ChangeZoom(1f / 1.3f);
+                _map.ChangeZoom(1f / 1.5f);
             if (input.IsActionPressed("world_interact"))
-                _map.SetCrosshairWaypoint();
+                _map.Choose();
             return;
         }
         if (input.IsActionPressed("world_bike"))
@@ -555,6 +582,12 @@ public partial class NeoKyotoWorld : Node2D
         if (interior != null)
         {
             EnterSafehouse(interior);
+            return;
+        }
+        Venue venue = VenueAt(p);
+        if (venue != null)
+        {
+            EnterVenue(venue);
             return;
         }
         SideOperationDefinition operation = OperationAt(p);
@@ -899,7 +932,7 @@ public partial class NeoKyotoWorld : Node2D
     /// <summary>Stores a validated waypoint; never teleports.</summary>
     public void SetWaypoint(WorldPoint p)
     {
-        if (_busy || !Definition.InBounds(p))
+        if (_busy || !Definition.Playable(p))
             return;
         WorldSave snapshot = BuildSnapshot();
         snapshot.Waypoint = p;
@@ -915,7 +948,7 @@ public partial class NeoKyotoWorld : Node2D
             marker.QueueFree();
         }
         _markers.Clear();
-        foreach (Station station in Definition.Stations)
+        foreach (Station station in Definition.Stations.Where(s => Definition.Playable(s.Position)))
             AddMarker(station.Position, $"{WorldText.GetText("Free transit")} {station.Id + 1}", new Color("4edee5"));
         foreach (Landmark landmark in Definition.Landmarks)
             AddMarker(landmark.Position, WorldText.GetText(landmark.Name), new Color("e8bd76"), true);
@@ -931,12 +964,32 @@ public partial class NeoKyotoWorld : Node2D
         }
         foreach (InteriorDefinition interior in Definition.Content.Interiors)
             AddMarker(interior.EntranceLocation, WorldText.GetText(interior.Name), new Color("ff80e5"));
+        foreach (Venue venue in VenueCatalog.In(Definition.Id))
+        {
+            AddMarker(venue.Door, WorldText.GetText(venue.Name), venue.Accent);
+            AddFacade(venue);
+        }
         bool isDay = WorldQuestRules.IsDay(_worldTimeMinutes);
         foreach (NamedResident resident in Definition.Content.Residents)
         {
             AddMarker(isDay ? resident.DayLocation : resident.EveningLocation,
                 $"{WorldText.GetText(resident.Name)} [{resident.Title}]", new Color("a0e080"));
         }
+    }
+
+    /// <summary>A building's solid body, behind its door marker.</summary>
+    private void AddFacade(Venue venue)
+    {
+        if (_markers.Count == 0)
+            return;
+        Node2D marker = _markers[^1];
+        // No marker was added when the door is outside the drawn chunks.
+        if (marker.Position != ExplorationPlayer.Project(venue.Door.X - _origin.X * 128, venue.Door.Y - _origin.Y * 128))
+            return;
+        Vector2 size = VenueFacade.Footprint(venue.Kind);
+        var body = new StaticBody2D { CollisionLayer = 1, CollisionMask = 2, Position = ExplorationPlayer.Project(0, -1 - size.Y / 2) };
+        body.AddChild(WorldChunkView.Box(ExplorationPlayer.Project(size.X, size.Y)));
+        marker.AddChild(body);
     }
 
     /// <summary>"Enter mission N" or "Mission locked N".</summary>
@@ -1008,7 +1061,7 @@ public partial class NeoKyotoWorld : Node2D
         _hint = new Label();
         header.AddChild(_hint);
         // Rich labels, so controller prompts can show button images.
-        RichTextLabel movementHelp = HelpLabel();
+        RichTextLabel movementHelp = _movementHelp = HelpLabel();
         movementHelp.Name = "MovementHelp";
         movementHelp.CustomMinimumSize = new Vector2(600, 0);
         header.AddChild(movementHelp);
@@ -1021,7 +1074,7 @@ public partial class NeoKyotoWorld : Node2D
             ("world_run", "Run"), ("world_bike", "Bike"), ("world_map", "Map"), ("world_interact", "Interact"),
             ("world_swap", "Squad"))));
 
-        RichTextLabel combatHelp = HelpLabel();
+        RichTextLabel combatHelp = _combatHelp = HelpLabel();
         combatHelp.Name = "CombatHelp";
         combatHelp.CustomMinimumSize = new Vector2(600, 0);
         header.AddChild(combatHelp);
@@ -1037,6 +1090,12 @@ public partial class NeoKyotoWorld : Node2D
         _refreshWorldHelp = () => ShowHelp(TouchControlsNode.IsShown);
         // Squad cycles only the unlocked roster.
         TouchControlsNode.SetButtonVisible("world_swap", OperativeRoster.Current.Unlocked().Count > 1);
+        _indoorHelp = HelpLabel();
+        _indoorHelp.Visible = false;
+        header.AddChild(_indoorHelp);
+        InputPromptBinding.Track(_indoorHelp, () => InputGlyphText.SetLabel(_indoorHelp, HelpLine("  |  ",
+            ("world_left", "Left"), ("world_right", "Right"), ("world_up", "Up"), ("world_down", "Down"),
+            ("world_interact", "Interact"))));
         _combatLabel = new Label();
         header.AddChild(_combatLabel);
 
@@ -1073,6 +1132,9 @@ public partial class NeoKyotoWorld : Node2D
             Name = "WorldMapViewport", World = this, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             FocusMode = Control.FocusModeEnum.All,
         };
+        // The stick moves the pointer, so it must not also walk focus off the map.
+        var itself = new NodePath(".");
+        _map.FocusNeighborLeft = _map.FocusNeighborRight = _map.FocusNeighborTop = _map.FocusNeighborBottom = itself;
         row.AddChild(_map);
 
         var panel = new VBoxContainer { CustomMinimumSize = new Vector2(320, 0) };
@@ -1095,36 +1157,19 @@ public partial class NeoKyotoWorld : Node2D
         AddButton(zoom, "+", () => _map.ChangeZoom(1.3f));
         AddButton(zoom, "−", () => _map.ChangeZoom(1f / 1.3f));
 
-        panel.AddChild(new Label { Text = WorldText.GetText("Transit · landmarks · safehouses · mission entrances") });
-        _destinations = new ItemList
+        panel.AddChild(new Label
         {
-            Name = "WorldDestinations", SizeFlagsVertical = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(320, 160),
-        };
-        panel.AddChild(_destinations);
-        _destinations.ItemSelected += index =>
-        {
-            _map.FocusPoint(_destinationPoints[(int)index]);
-            _layers.Select(_map.Layer);
-            _travel.Disabled = CurrentAlert == AlertState.Pursuit || _destinationStations[(int)index] == null;
-        };
+            Text = WorldText.GetText("Point at a place and select it to set a waypoint."),
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        });
 
         _travel = AddButton(panel, "Free transit", () =>
         {
-            int[] selected = _destinations.GetSelectedItems();
-            if (selected.Length > 0 && _destinationStations[selected[0]] != null && !_busy && CurrentAlert != AlertState.Pursuit)
+            if (_chosenStation != null && !_busy && CurrentAlert != AlertState.Pursuit)
             {
-                WorldPoint target = _destinationStations[selected[0]].Position;
+                WorldPoint target = _chosenStation.Position;
                 RunOperation(() => MoveCommitted(target));
             }
-        });
-
-        AddButton(panel, "Set waypoint", () =>
-        {
-            int[] selected = _destinations.GetSelectedItems();
-            if (selected.Length > 0)
-                SetWaypoint(_destinationPoints[selected[0]]);
-            else
-                _map.SetCrosshairWaypoint();
         });
 
         AddButton(panel, "Clear waypoint", () =>
@@ -1164,9 +1209,11 @@ public partial class NeoKyotoWorld : Node2D
         panel.AddChild(mapHelp);
         InputPromptBinding.Track(mapHelp, () =>
         {
-            string lines = HelpLine("\n", ("world_left", "Pan left"), ("world_right", "Pan right"),
-                ("world_zoom_in", "Zoom in"), ("world_zoom_out", "Zoom out"), ("world_map", "Close map"));
-            if (!(InputPromptService.Instance?.IsGamepad ?? false))
+            string lines = HelpLine("\n", ("world_interact", "Select"), ("world_zoom_in", "Zoom in"),
+                ("world_zoom_out", "Zoom out"), ("world_map", "Close map"));
+            bool pad = InputPromptService.Instance?.IsGamepad ?? false;
+            lines += "\n" + (pad ? "Menu" : "Tab") + ": " + WorldText.GetText("Map buttons");
+            if (!pad)
                 lines += "\n" + WorldText.GetText("Right-drag to pan · click for waypoint");
             InputGlyphText.SetLabel(mapHelp, lines);
         });
@@ -1184,37 +1231,56 @@ public partial class NeoKyotoWorld : Node2D
         return button;
     }
 
-    /// <summary>Lists all destinations; progress changes the text, not what is shown.</summary>
+    /// <summary>Gathers everything the map's pointer can choose.</summary>
     private void PopulateDestinations()
     {
-        _destinations.Clear();
-        _destinationPoints.Clear();
-        _destinationStations.Clear();
+        _places.Clear();
+        _chosenStation = null;
+        foreach (Venue venue in VenueCatalog.In(Definition.Id))
+            Destination(WorldText.GetText(venue.Name), venue.Door);
         foreach (Entrance entrance in Definition.Entrances)
             Destination(MissionLabel(entrance), entrance.Position);
         foreach (Landmark landmark in Definition.Landmarks)
             Destination(WorldText.GetText(landmark.Name), landmark.Position);
         Destination(WorldText.GetText("Skyport"), Definition.Skyport);
         foreach (SideOperationDefinition operation in Definition.Content.Operations)
-            Destination(WorldText.GetText(operation.Name), operation.TerminalLocation);
+            Destination(WorldText.GetText(operation.Name), operation.TerminalLocation, color: new Color("c9a0ff"));
         // Only safehouses in playable areas.
         foreach (InteriorDefinition safehouse in Definition.Content.Interiors)
         {
             if (Definition.Content.ListedSafehouseIds.Contains(safehouse.Id))
-                Destination(WorldText.GetText(safehouse.Name), safehouse.EntranceLocation);
+                Destination(WorldText.GetText(safehouse.Name), safehouse.EntranceLocation, color: new Color("ff80e5"));
         }
-        foreach (Station station in Definition.Stations)
+        foreach (Station station in Definition.Stations.Where(s => Definition.Playable(s.Position)))
             Destination($"{WorldText.GetText(Definition.RegionAt(station.Position).Name)} / {station.Id + 1}", station.Position, station);
-        _destinations.Select(0);
+        _map.Places = _places;
         _travel.Disabled = true;
     }
 
-    /// <summary>Keeps list indexes with their positions and transit endpoints.</summary>
-    private void Destination(string label, WorldPoint p, Station station = null)
+    /// <summary>Adds one place; a station is also a transit endpoint.</summary>
+    private void Destination(string label, WorldPoint p, Station station = null, Color? color = null) =>
+        _places.Add(new MapPlace(label, p, station, color));
+
+    /// <summary>A choice on the map: the waypoint goes there, and a station can be travelled to.</summary>
+    public void ChoosePlace(MapPlace place, WorldPoint ground)
     {
-        _destinations.AddItem(label);
-        _destinationPoints.Add(p);
-        _destinationStations.Add(station);
+        _chosenStation = place?.Station;
+        _travel.Disabled = CurrentAlert == AlertState.Pursuit || _chosenStation == null;
+        SetWaypoint(place?.Position ?? ground);
+    }
+
+    /// <summary>The pad's Menu button or Tab moves between the map and its buttons; cancel goes back.</summary>
+    private bool MapFocusInput(InputEvent input)
+    {
+        bool toggle = input is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start }
+            || input is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Tab };
+        if (toggle && _map.HasFocus())
+            _layers.GrabFocus();
+        else if (toggle || (input.IsActionPressed("ui_cancel") && !_map.HasFocus()))
+            _map.GrabFocus();
+        else
+            return false;
+        return true;
     }
 
     /// <summary>The map blocks movement and focuses the destination list.</summary>
@@ -1226,7 +1292,10 @@ public partial class NeoKyotoWorld : Node2D
         TouchControlsNode?.SetSuppressed(_mapOpen);
         _refreshWorldHelp?.Invoke();
         if (_mapOpen)
-            _destinations.GrabFocus();
+        {
+            _map.OpenAround(PositionMetres);
+            _map.GrabFocus();
+        }
     }
 
     /// <summary>Restores the menu cursor and prompt policy.</summary>

@@ -37,7 +37,7 @@ public static class WorldGeneration
             for (int x = 0; x < 16; x++)
             {
                 var p = new WorldPoint(address.X * 128 + x * 8 + 4, address.Y * 128 + y * 8 + 4, address.Z);
-                terrain[y * 16 + x] = (byte)(!world.InBounds(p) ? 3 : world.Water(p) ? 2 : world.Route(p) ? 1 : 0);
+                terrain[y * 16 + x] = (byte)(!world.Playable(p) ? 3 : world.Water(p) ? 2 : world.Route(p) ? 1 : 0);
             }
         }
         for (int y = 0; y < 4; y++)
@@ -49,7 +49,7 @@ public static class WorldGeneration
                 long py = y * 32 + 9 + (h >> 4) % 5;
                 var p = new WorldPoint(address.X * 128 + px, address.Y * 128 + py, address.Z);
                 bool urban = world.Urban(p);
-                if (!world.InBounds(p) || world.Water(p) || world.Route(p) || world.Arterial(p, 20.0))
+                if (!world.Playable(p) || world.Water(p) || world.Route(p) || world.Arterial(p, 20.0))
                     continue;
                 WorldPoint flat = p.WithLayer(0);
                 if (world.Entrances.Any(e => e.Position.Distance(p) < 48.0) || world.Landmarks.Any(l => l.Position.Distance(p) < 24.0)

@@ -94,7 +94,8 @@ public static class WorldCatalog
     };
 
     /// <summary>This world as data. The Skyport stands south of the Little Tokyo station.</summary>
-    public static WorldDefinition Definition => _definition ??= new WorldDefinition(BuildContent)
+    public static WorldDefinition Definition => _definition ??= new WorldDefinition(BuildContent,
+        _ => VenueCatalog.In("los-angeles").SelectMany(venue => venue.Ground).ToArray())
     {
         Id = "los-angeles",
         Identity = Identity,

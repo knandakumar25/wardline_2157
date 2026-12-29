@@ -260,8 +260,9 @@ public class WorldQuestPlayTests
     public async Task PursuitBlocksTransit()
     {
         await Open();
-        var list = (ItemList)_world.FindChildren("*", "ItemList", true, false)[0];
-        list.Select(list.ItemCount - 1);
+        var map = (WorldMap)_world.FindChild("WorldMapViewport", true, false);
+        MapPlace station = map.Places[map.Places.Count - 1];
+        _world.ChoosePlace(station, station.Position);
         Button transit = _world.FindChildren("*", "Button", true, false).Cast<Button>()
             .LastOrDefault(button => button.Text == _world.Tr("Free transit").ToString());
         await Place(43600, 44000);

@@ -1,6 +1,15 @@
 Wardline 2157: third-party notices
 
-This game includes the software and fonts listed below, under the licences shown.
+This game includes the software, fonts and 3D models listed below, under the licences shown.
+
+========================================================================
+3D models by Poly by Google
+
+Elephant, Giraffe, Lion, Zebra, Panda, monkey and Penguin, by Poly by Google,
+from https://poly.pizza. Licensed under Creative Commons Attribution 3.0:
+https://creativecommons.org/licenses/by/3.0/
+The models are resized and turned to fit the scenes.
+
 
 ========================================================================
 Godot Engine

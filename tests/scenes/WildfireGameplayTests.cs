@@ -301,7 +301,7 @@ public class WildfireGameplayTests
         player.EmitSignal(CyberShogun.SignalName.ComboChanged, 20);
         overlay.Finish();
         overlay.Finish();
-        await Frames();
+        await Frames(2);
         var card = mission.GetNode("CyberVictoryScorecard");
         Assert.That(card.GetNode<CanvasItem>("RootPanel").Visible, Is.True);
         Assert.That(card.GetNode<Label>("RootPanel/MainVBox/StatsGrid/ScoreLabel").Text, Does.Contain("150 PTS"));

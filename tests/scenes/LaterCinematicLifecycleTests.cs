@@ -44,7 +44,7 @@ public class LaterCinematicLifecycleTests
         }
         var button = (overlay.FindChild("Skip", true, false) ?? overlay.FindChild("SkipButton", true, false)) as Button;
         Assert.That(button, Is.Not.Null, "skip button");
-        await Frames();
+        await Frames(2);
         Vector2 centre = button!.GetGlobalRect().GetCenter();
         return route == "mouse" ? new InputEventMouseButton { Pressed = true, ButtonIndex = MouseButton.Left, Position = centre }
             : new InputEventScreenTouch { Pressed = true, Position = centre };

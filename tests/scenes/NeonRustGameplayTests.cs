@@ -289,7 +289,7 @@ public class NeonRustGameplayTests
         player.SwapOperative("Oceanus");
         Call(aftermath, "Finish");
         Call(aftermath, "Finish");
-        await Frames();
+        await Frames(2);
         Assert.That(card.Visible, Is.True);
         Assert.That(card.GetNode<Label>("MainVBox/StatsGrid/ScoreLabel").Text, Is.EqualTo($"FINAL SCORE: {score} PTS"));
         Assert.That(card.GetNode<Label>("MainVBox/StatsGrid/OperativeLabel").Text, Does.Contain("KAITO"));

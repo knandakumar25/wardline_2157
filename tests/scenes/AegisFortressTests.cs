@@ -34,7 +34,7 @@ public class AegisFortressTests
         CampaignProgress.PrepareMission(4);
         Node mission = Load("res://scenes/gameplay/level4.tscn");
         Call(mission.GetNode("ShatteredAegisIntro"), "Finish");
-        await Frames();
+        await Frames(2);
         return mission;
     }
 

@@ -124,7 +124,7 @@ public class ConcreteWildfireIntroTests
     {
         var mission = Load<ConcreteWildfireMission>(Level);
         mission.GetNode<ConcreteWildfireIntro>("ConcreteWildfireIntro").Finish();
-        await Frames();
+        await Frames(2);
         var player = mission.GetNode<CyberShogun>("Actors/CyberShogun");
         player.Position = new Vector2(player.Position.X, 3000);
         await Physics(3);
@@ -145,7 +145,7 @@ public class ConcreteWildfireIntroTests
         fallback.ArtPath = "res://absent-arrival/";
         fallback.Finished += () => original.Finish();
         mission.AddChild(fallback);
-        await Frames();
+        await Frames(2);
         Assert.That(Arrival(mission), Is.False);
         Assert.That(mission.GetNode("Actors/CyberShogun").CanProcess(), Is.True);
         Assert.That(mission.GetNode<CanvasLayer>("MissionHUD").Visible, Is.True);

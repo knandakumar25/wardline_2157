@@ -65,6 +65,7 @@ public static class SceneTest
     }
 
     /// <summary>Waits for process frames.</summary>
+    /// <remarks>Use two or more after anything deferred: the first frame signal can come before deferred calls run.</remarks>
     public static async Task Frames(int count = 1)
     {
         for (int i = 0; i < count; i++)

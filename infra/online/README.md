@@ -3,15 +3,17 @@
 A game server on your PC, registered with Amazon GameLift Servers Anywhere, and a small Lambda function that
 hands out join codes. Development builds only. Nothing here is in a released game.
 
-**Status:** the server side has not run against GameLift yet. It waits for AWS to raise this account's
-Anywhere fleet limit from 0.
+**Status:** the server side has not run against GameLift yet. AWS wrote on 2026-12-30 that this account now has
+the default limit of 30 Anywhere fleets.
 
 ## One-time setup
 
 1. Build the GameLift C# server SDK (5.5.4) and copy `GameLiftServerSDK.dll` and its `LICENSE` to
    `third_party/gamelift/`:
    `dotnet build src/GameLiftServerSDK/GameLiftServerSDK.csproj -c Release -f net10.0`
-2. Sign in to an AWS CLI container named `wl-aws` (`docker exec -it wl-aws aws login --remote --region us-east-1`).
+2. Sign in with the AWS CLI (`aws login --region us-east-1`). If antivirus web scanning makes the CLI report
+   `CERTIFICATE_VERIFY_FAILED`, set `AWS_CA_BUNDLE` to a PEM export of its root certificate from the Windows
+   certificate store; do not turn verification off.
 3. Deploy [template.yaml](template.yaml) as the stack `wardline-online-dev` in `us-east-1`, with
    `--capabilities CAPABILITY_IAM`.
 

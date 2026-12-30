@@ -19,7 +19,6 @@ Status (2026-12-25, from the project records): **wired up in GDScript and partly
 ## Owner setup
 
 1. In the Epic Developer Portal create the achievements `first_blood`, `act_1_clear`, `act_2_clear`, `act_3_clear`, `vanguard_x_down`, `all_bosses`, `squad_complete`, `open_world`, `skyport_open`, `far_cities`, `flawless_mission`, `parry_master`, `mirage_blade_dash`, and the stats `missions_cleared`, `bosses_defeated`, `operatives_unlocked`, `cities_unlocked`, `parries_landed`, `total_playtime_seconds`. Every stat must use **SUM** aggregation (the game sends only increases). Use a **Custom** client policy (the owner's is `GamePlayers`) with only these actions on: Achievements `findAchievementDefinitions`, `findAchievementsForLocalUser`, `readAchievementDefinition`, `unlockAchievementForLocalUser`; Stats `findStats`, `readStat`, `findStatsForLocalUser`, `ingestForLocalUser`. Leave every `...ForAnyUser` action and Connect off. The "GameClient w/ Unlock Achievements" preset lacks the stats ingest action (stat uploads failed with `ClientPolicyMissingAction`). Create achievements as "without stat".
-   For online voice (added 2026-12-29) the same client policy also needs Lobbies `connect` and Voice `createLobbyConference`, and nothing else from those two services (owner saved them 2026-12-29).
 2. Create `eos_config.cfg` in the project root (git-ignored, and packed into Windows and Android exports by their `include_filter`):
 
    ```ini

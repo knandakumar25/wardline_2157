@@ -3,21 +3,20 @@
 Runs a development game server on this PC under Amazon GameLift Servers Anywhere.
 .DESCRIPTION
 Needs the stack in infra/online/template.yaml, the SDK library in third_party/gamelift and a signed-in AWS
-CLI container. Registers this PC with the fleet, fetches a short-lived token for each game without printing it,
+CLI. Registers this PC with the fleet, fetches a short-lived token for each game without printing it,
 and runs one game at a time until you press Ctrl+C. See infra/online/README.md.
 #>
 param(
     [string]$Godot = "$env:USERPROFILE\Desktop\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe",
-    [string]$Container = "wl-aws",
     [string]$Stack = "wardline-online-dev",
     [string]$Region = "us-east-1",
     [string]$Compute = "wardline-dev-pc"
 )
 $ErrorActionPreference = "Stop"
 
-# Runs one AWS command in the container and returns its text.
+# Runs one AWS CLI command and returns its text.
 function Invoke-Aws {
-    $output = docker exec $Container aws @args --region $Region --output text
+    $output = aws @args --region $Region --output text
     if ($LASTEXITCODE -ne 0) { throw "AWS command failed: $($args[0]) $($args[1])" }
     return $output
 }

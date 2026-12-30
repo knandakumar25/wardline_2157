@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Epic.OnlineServices;
@@ -86,42 +85,10 @@ public sealed class EosPlatform
         };
         if (encryptionKey.Length > 0)
             options.EncryptionKey = encryptionKey;
-        Handle = CreateWithVoice(options);
+        Handle = PlatformInterface.Create(ref options);
         if (Handle == null)
             GD.Print("EOS: the platform was not created, playing offline.");
         return Handle != null;
-    }
-
-    /// <summary>
-    /// Creates the platform with Epic's voice component, which online voice needs. Windows takes its own options
-    /// type and the path of the XAudio library shipped with the SDK. Phones have no voice.
-    /// </summary>
-    private static PlatformInterface CreateWithVoice(Options options)
-    {
-#if EOS_PLATFORM_WINDOWS_64
-        string audio = new[] { AppContext.BaseDirectory, Path.GetDirectoryName(OS.GetExecutablePath()),
-                ProjectSettings.GlobalizePath("res://.godot/mono/temp/bin/Debug") }
-            .Where(folder => !string.IsNullOrEmpty(folder))
-            .Select(folder => Path.Combine(folder, "xaudio2_9redist.dll"))
-            .FirstOrDefault(File.Exists);
-        var windows = new Epic.OnlineServices.Platform.WindowsOptions
-        {
-            ProductId = options.ProductId, SandboxId = options.SandboxId, DeploymentId = options.DeploymentId,
-            ClientCredentials = options.ClientCredentials, Flags = options.Flags,
-            CacheDirectory = options.CacheDirectory, EncryptionKey = options.EncryptionKey,
-        };
-        if (audio != null)
-            windows.RTCOptions = new WindowsRTCOptions
-            {
-                PlatformSpecificOptions = new WindowsRTCOptionsPlatformSpecificOptions { XAudio29DllPath = audio },
-            };
-        return PlatformInterface.Create(ref windows);
-#else
-#if !__ANDROID__ && !__IOS__
-        options.RTCOptions = new RTCOptions();
-#endif
-        return PlatformInterface.Create(ref options);
-#endif
     }
 
     /// <summary>

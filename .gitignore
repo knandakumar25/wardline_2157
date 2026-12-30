@@ -62,7 +62,6 @@ eos_config.cfg
 
 # Epic EOS C# SDK, unpacked by tools/setup_eos_sdk.py; public repo, so never commit it
 thirdparty/eos_sdk/
-thirdparty/vosk/
 # Written by the gdUnit4 test adapter during `dotnet test`.
 gdunit4_testadapter_v5/
 

@@ -109,3 +109,7 @@ Each operative fights differently in the 3D missions:
 | Titan | Slow blow all around | Slam with a damaging shockwave | Magnetic Tether: hauls enemies in |
 | Aura | Wide sound wave | Pulse that pushes enemies away | Prism Reverberation: three widening pulses |
 | Mirage | Two fast blades | Blink that cuts what it passes | Holographic Decoy: sentries aim at a copy |
+
+## Online co-op (development only)
+
+See [infra/online/README.md](infra/online/README.md). The join code service needs an access key (`WARDLINE_ONLINE_KEY`).

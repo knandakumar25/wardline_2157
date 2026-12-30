@@ -3,7 +3,7 @@
 Runs a development game server on this PC under Amazon GameLift Servers Anywhere.
 .DESCRIPTION
 Needs the stack in infra/online/template.yaml, the SDK library in third_party/gamelift and a signed-in AWS
-CLI. Registers this PC with the fleet, fetches a short-lived token for each game without printing it,
+CLI. Each game window also needs the access key, kept outside the project. Registers this PC with the fleet, fetches a short-lived token for each game without printing it,
 and runs one game at a time until you press Ctrl+C. See infra/online/README.md.
 #>
 param(
@@ -32,6 +32,7 @@ if (-not $registered) {
 }
 
 Write-Host "Join code service (set WARDLINE_ONLINE_URL to this in each game window): $url"
+Write-Host 'Access key (run in each game window): $env:WARDLINE_ONLINE_KEY = Get-Content "$env:APPDATA\Wardline\online_key.txt"'
 $project = Split-Path $PSScriptRoot
 try {
     while ($true) {

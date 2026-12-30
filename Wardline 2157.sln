@@ -1,7 +1,6 @@
-
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.0.31903.59
+# Visual Studio Version 18
+VisualStudioVersion = 18.13.12514.329 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Wardline 2157", "Wardline 2157.csproj", "{A5DF28A3-AFC0-4BF0-B09D-E75C2C15CD3F}"
 EndProject
@@ -18,5 +17,11 @@ Global
 		{A5DF28A3-AFC0-4BF0-B09D-E75C2C15CD3F}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
 		{A5DF28A3-AFC0-4BF0-B09D-E75C2C15CD3F}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
 		{A5DF28A3-AFC0-4BF0-B09D-E75C2C15CD3F}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {04548C83-A25B-4DA1-8CDF-9C045473AEDF}
 	EndGlobalSection
 EndGlobal

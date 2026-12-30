@@ -71,3 +71,7 @@ thirdparty/kenney_zips/
 
 # Built locally from the Amazon GameLift server SDK (see infra/online/README.md)
 third_party/gamelift/
+
+# Left behind by a Visual Studio solution upgrade; the log holds local paths
+Backup/
+UpgradeLog.htm

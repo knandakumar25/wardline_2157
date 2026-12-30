@@ -1,6 +1,13 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: Wardline online co-op, development. A GameLift Anywhere fleet for a server on the developer's PC, and join codes.
 
+Parameters:
+  AccessKeyHash:
+    Type: String
+    NoEcho: true
+    Description: SHA-256, in lower-case hex, of the access key players must send. The key itself is never sent to AWS setup.
+    AllowedPattern: "[0-9a-f]{64}"
+
 Resources:
   Location:
     Type: AWS::GameLift::Location
@@ -76,10 +83,11 @@ Resources:
         Variables:
           FLEET: !Ref Fleet
           TABLE: !Ref Codes
+          KEY_HASH: !Ref AccessKeyHash
       Code:
         ZipFile: |
           """Hands out join codes: "host" starts a game and returns its code, "join" finds it."""
-          import base64, json, os, re, secrets, time, uuid
+          import base64, hashlib, hmac, json, os, re, secrets, time, uuid
           import boto3
 
           games = boto3.client("gamelift")
@@ -117,7 +125,16 @@ Resources:
               return seat(game, code, scene)
 
 
+          def allowed(event):
+              """True when the request carries the access key."""
+              key = (event.get("headers") or {}).get("x-wardline-key", "")
+              return hmac.compare_digest(hashlib.sha256(key.encode()).hexdigest(), os.environ["KEY_HASH"])
+
+
           def handler(event, context):
+              """Checks the access key first, then hosts or joins."""
+              if not allowed(event):
+                  return reply(403, error="Not allowed.")
               try:
                   body = event.get("body") or "{}"
                   if event.get("isBase64Encoded"):

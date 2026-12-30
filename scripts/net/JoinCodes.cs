@@ -29,7 +29,10 @@ public static class JoinCodes
     public static Task<(GamePlace Place, string Error)> Join(string url, string code) =>
         Ask(url, new { action = "join", code });
 
-    /// <summary>Sends one request. Only https is used, except to this computer.</summary>
+    /// <summary>
+    /// Sends one request, with the access key from WARDLINE_ONLINE_KEY, which the service requires. Only https
+    /// is used, except to this computer.
+    /// </summary>
     private static async Task<(GamePlace, string)> Ask(string url, object request)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out Uri address) || address.Scheme != "https" && !address.IsLoopback)
@@ -37,7 +40,11 @@ public static class JoinCodes
         try
         {
             using var content = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
-            using HttpResponseMessage response = await Client.PostAsync(address, content);
+            using var message = new HttpRequestMessage(HttpMethod.Post, address) { Content = content };
+            string key = System.Environment.GetEnvironmentVariable("WARDLINE_ONLINE_KEY")?.Trim();
+            if (!string.IsNullOrEmpty(key))
+                message.Headers.TryAddWithoutValidation("x-wardline-key", key);
+            using HttpResponseMessage response = await Client.SendAsync(message);
             using JsonDocument reply = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
             JsonElement body = reply.RootElement;
             if (!response.IsSuccessStatusCode)

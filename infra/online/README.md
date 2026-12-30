@@ -3,8 +3,8 @@
 A game server on your PC, registered with Amazon GameLift Servers Anywhere, and a small Lambda function that
 hands out join codes. Development builds only. Nothing here is in a released game.
 
-**Status:** the server side has not run against GameLift yet. AWS wrote on 2026-12-30 that this account now has
-the default limit of 30 Anywhere fleets.
+**Status:** deployed and tried on 2026-12-30: one hosted server and two headless games on one PC, joined by code.
+Movement and combat were not exercised over the hosted server, and two computers have not been tried. The stack was deleted after the test; deploy it again first.
 
 ## One-time setup
 

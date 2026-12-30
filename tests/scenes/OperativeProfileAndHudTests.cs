@@ -195,7 +195,7 @@ public class OperativeProfileAndHudTests
         Node level = Load($"res://scenes/gameplay/level{number}.tscn");
         if (intro != "")
             Call(level.GetNode(intro), "Finish");
-        await Frames();
+        await Frames(2);
         if (encounter != "")
         {
             Node group = level.GetNode("Actors/" + encounter);

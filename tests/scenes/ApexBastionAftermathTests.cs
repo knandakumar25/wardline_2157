@@ -36,7 +36,7 @@ public class ApexBastionAftermathTests
             overlay.Finish();
             Assert.That(overlay.HasFinished, Is.True);
             Assert.That(overlay.GetNode<AudioStreamPlayer>("Atmosphere").Playing, Is.False);
-            await Frames();
+            await Frames(2);
             Assert.That(count, Is.EqualTo(1));
             Cleanup();
         }

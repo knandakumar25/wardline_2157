@@ -69,7 +69,7 @@ public class HazardAndBossSceneTests
     {
         Node level = Load($"{Gameplay}level{number}.tscn");
         Call(level.GetNode(intro), "Finish");
-        await Frames();
+        await Frames(2);
         int hazards = level.GetNode("Actors").GetChildren().Count(node => node is CyberLaserGrid2D or CyberHazardFloor2D or AbilityGate);
         Assert.That(hazards, Is.GreaterThanOrEqualTo(2));
     }
@@ -121,7 +121,7 @@ public class HazardAndBossSceneTests
     {
         Node level = Load(Gameplay + "level4.tscn");
         Call(level.GetNode("ShatteredAegisIntro"), "Finish");
-        await Frames();
+        await Frames(2);
         Assert.That(level.FindChild("CyberBossMech2D", true, false), Is.Null);
         var player = level.GetNode<Node2D>("Actors/CyberShogun");
         // The objective ledger is seeded; traversal and abilities are covered elsewhere.

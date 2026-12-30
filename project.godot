@@ -21,6 +21,8 @@ config/windows_native_icon="res://assets/icons/axiom_force.ico"
 [audio]
 
 buses/default_bus_layout="uid://bkxvlkqrtv1ay"
+driver/enable_input.windows=true
+driver/enable_input.linuxbsd=true
 
 [autoload]
 

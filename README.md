@@ -23,6 +23,8 @@ The last tree of the earlier engine port is commit `d7a613ca` in the Git history
 
 The game scripts are C# (ported back from GDScript; the GDScript was deleted on 2026-12-25). Epic Online Services (achievements, stats, optional sign-in and cloud saves) runs on Epic's EOS C# SDK; see `docs/EOS_PLAN.md`.
 
+Online co-op (debug builds only) has quick messages and typed chat: T or the right stick button opens the menu, Enter types. Chat is only for players who say they are 18 or older. Push-to-talk voice (V or the on-screen button) is off until turned on; each clip is checked for abuse on the speaker's computer before Epic carries it. Voice needs the Epic client policy actions Lobbies `connect` and Voice `createLobbyConference`, and the speech model: `python -I tools/setup_voice_model.py <vosk-model-small-en-us-0.15.zip>`. Safety rules, limits and open legal points: `docs/ONLINE_CHAT_SAFETY.md`.
+
 ## The game in 3D
 
 Everything you play is 3D, using Kenney's CC0 models (`assets/3d/kenney/`). The open world is seen from above, and missions from an angled overhead camera. There is no jumping.

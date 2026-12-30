@@ -92,6 +92,15 @@ public sealed class EosBackend : IAccountBackend
     /// <inheritdoc/>
     public string PlayerId => _user?.ToString() ?? "";
 
+    /// <summary>The signed-in player, or null before <see cref="ConnectAsync"/> succeeds. Used by online voice.</summary>
+    public ProductUserId User => _user;
+
+    /// <summary>Lobbies, which carry the online voice room.</summary>
+    public Epic.OnlineServices.Lobby.LobbyInterface Lobbies => _platform.Handle.GetLobbyInterface();
+
+    /// <summary>The voice room's sound.</summary>
+    public Epic.OnlineServices.RTCAudio.RTCAudioInterface Audio => _platform.Handle.GetRTCInterface().GetAudioInterface();
+
     private ConnectInterface Connect => _platform.Handle.GetConnectInterface();
     private PlayerDataStorageInterface Storage => _platform.Handle.GetPlayerDataStorageInterface();
 

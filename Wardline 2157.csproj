@@ -33,6 +33,7 @@
   <!-- The native library sits next to the built assembly, where the runtime looks for it. -->
   <ItemGroup Condition="'$(GodotTargetPlatform)' == 'windows'">
     <None Include="thirdparty\eos_sdk\SDK\Bin\EOSSDK-Win64-Shipping.dll" Link="EOSSDK-Win64-Shipping.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="thirdparty\eos_sdk\SDK\Bin\x64\xaudio2_9redist.dll" Link="xaudio2_9redist.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup Condition="'$(GodotTargetPlatform)' == 'linuxbsd'">
     <None Include="thirdparty\eos_sdk\SDK\Bin\libEOSSDK-Linux-Shipping.so" Link="libEOSSDK-Linux-Shipping.so" CopyToOutputDirectory="PreserveNewest" />
@@ -51,6 +52,11 @@
   </ItemGroup>
   <ItemGroup Condition="'$(Configuration)' != 'Debug'">
     <Compile Remove="tests/**/*.cs;tools/**/*.cs;gdunit4_testadapter_v5/**/*.cs;addons/gdUnit4/**/*.cs" />
+  </ItemGroup>
+
+  <!-- Speech recognition on the player's computer, to check voice messages; desktop only. -->
+  <ItemGroup Condition="'$(GodotTargetPlatform)' != 'android' And '$(GodotTargetPlatform)' != 'ios'">
+    <PackageReference Include="Vosk" Version="0.3.38" />
   </ItemGroup>
 
   <!-- Online hosting with Amazon GameLift, for development only; see infra/online/README.md. -->

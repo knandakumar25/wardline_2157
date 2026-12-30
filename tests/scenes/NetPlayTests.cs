@@ -62,6 +62,116 @@ public class NetPlayTests
         await Until(() => second.Net.Slot == 1 && server.Partner == null && second.Partner == null);
     }
 
+    /// <summary>
+    /// Messages pass only between adults, typed ones after the check; a block stops all of them and the hero stands
+    /// still while the chat box is open.
+    /// </summary>
+    [GdUnit4.TestCase]
+    public async Task ChatReachesOnlyThoseWhoMayHaveIt()
+    {
+        InputActionDefaults.Initialize();
+        var adult = new ChatSettings { BirthYear = 1990 };
+        var childChoices = new ChatSettings { BirthYear = System.DateTime.Now.Year - 10 };
+        Mission3D server = Side("Server", new NetPlay { Server = true, Port = Port });
+        Mission3D first = Side("First", new NetPlay { Port = Port, Chat = adult });
+        await Until(() => first.Net.Slot == 1);
+        Mission3D second = Side("Second", new NetPlay { Port = Port, Chat = childChoices });
+        await Until(() => second.Net.Slot == 2);
+        ChatPanel one = first.Net.Panel, two = second.Net.Panel;
+        await Until(() => server.Net.ChatChoices == 2);
+
+        first.Net.SendPreset(0);
+        await Until(() => one.Text.Contains("cannot get messages"));
+        second.Net.SendPreset(0);
+        await Until(() => two.Text.Contains("not available"));
+        Assert.That(two.Text, Does.Not.Contain("Follow me"));
+        Assert.That(one.Text, Does.Not.Contain("Partner:"));
+        two.Show(true);
+        Assert.That(two.Entry, Is.Null, "a child has no box to type in");
+        two.Show(false);
+
+        childChoices.BirthYear = 1990;
+        second.Net.DeclareChat();
+        // The two games' messages can arrive in either order.
+        for (int i = 0; i < 30; i++)
+            await Root.ToSignal(SceneTest.Tree, SceneTree.SignalName.ProcessFrame);
+        first.Net.SendPreset(0);
+        await Until(() => two.Text.Contains("Partner: Follow me"));
+        first.Net.SendTyped("hello again");
+        await Until(() => two.Text.Contains("Partner: hello again"));
+        first.Net.SendTyped("you idiot");
+        await Until(() => one.Text.Contains("breaks the chat rules"));
+        Assert.That(two.Text, Does.Not.Contain("idiot"));
+
+        float hero = server.Hero.Position.X, partner = server.Partner.Position.X;
+        one.Show(true);
+        Input.ActionPress("world_right");
+        await Until(() => server.Partner.Position.X > partner + 1);
+        Assert.That(server.Hero.Position.X, Is.EqualTo(hero).Within(0.1f));
+        Input.ActionRelease("world_right");
+        one.Show(false);
+
+        second.Net.BlockPartner();
+        await Until(() => two.Text.Contains("Partner blocked"));
+        first.Net.SendPreset(1);
+        await Until(() => one.Text.Contains("cannot get messages"));
+        Assert.That(two.Text, Does.Not.Contain("Wait here"));
+    }
+
+    /// <summary>
+    /// A voice room opens only between two adults with voice on, only checked clips are sent, and a block closes it.
+    /// </summary>
+    [GdUnit4.TestCase]
+    public async Task VoiceOpensOnlyBetweenAdultsAndSendsOnlyCheckedClips()
+    {
+        InputActionDefaults.Initialize();
+        var other = new ChatSettings { BirthYear = System.DateTime.Now.Year - 10, Voice = true };
+        var hostRoom = new FakeRoom();
+        var guestRoom = new FakeRoom();
+        Mission3D server = Side("Server", new NetPlay { Server = true, Port = Port });
+        Mission3D first = Side("First", new NetPlay { Port = Port, VoiceRoom = hostRoom, Chat = new ChatSettings { BirthYear = 1990, Voice = true } });
+        await Until(() => first.Net.Slot == 1);
+        Mission3D second = Side("Second", new NetPlay { Port = Port, VoiceRoom = guestRoom, Chat = other });
+        await Until(() => second.Net.Slot == 2 && server.Net.ChatChoices == 2);
+        for (int i = 0; i < 30; i++)
+            await Root.ToSignal(SceneTest.Tree, SceneTree.SignalName.ProcessFrame);
+        Assert.That(first.Net.Voice.Active || second.Net.Voice.Active, Is.False, "no voice with a child");
+
+        other.BirthYear = 1990;
+        second.Net.DeclareChat();
+        await Until(() => first.Net.Voice.Active && second.Net.Voice.Active);
+        Assert.That(guestRoom.Joined, Is.EqualTo("room1"));
+
+        VoiceChat voice = first.Net.Voice;
+        var clip = new short[16000];
+        voice.Check = (_, _) => "That breaks the chat rules.";
+        await voice.Submit(clip, 16000);
+        for (int i = 0; i < 10; i++)
+            await Root.ToSignal(SceneTest.Tree, SceneTree.SignalName.ProcessFrame);
+        Assert.That(hostRoom.Frames, Is.Zero, "a refused clip is never sent");
+        voice.Check = (_, _) => null;
+        await voice.Submit(clip, 16000);
+        // One second of sound is a hundred pieces of 10 ms.
+        await Until(() => hostRoom.Frames == 100);
+
+        second.Net.BlockPartner();
+        await Until(() => !first.Net.Voice.Active && !second.Net.Voice.Active);
+        Assert.That(hostRoom.Left && guestRoom.Left, Is.True);
+    }
+
+    /// <summary>Stands in for Epic's voice room and counts what is sent.</summary>
+    private sealed class FakeRoom : IVoiceRoom
+    {
+        public string Joined;
+        public int Frames;
+        public bool Left;
+        public Task<string> HostAsync() => Task.FromResult("room1");
+        public Task<bool> JoinAsync(string id) => Task.FromResult((Joined = id) != null);
+        public bool Send(short[] frame) => ++Frames > 0 && frame.Length == 480;
+        public void SetPartnerMuted(bool muted) { }
+        public void Leave() => Left = true;
+    }
+
     /// <summary>The server's sentries fight, and the game sees the same sentries, shots, damage and beacon.</summary>
     [GdUnit4.TestCase]
     public async Task TheServerRunsTheFight()

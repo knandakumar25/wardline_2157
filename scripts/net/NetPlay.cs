@@ -181,6 +181,8 @@ public partial class NetPlay : Node
             _status.AddThemeConstantOverride("outline_size", 6);
             layer.AddChild(_status);
             _mission.Hero.Puppet = true;
+            OpenChat();
+            OpenVoice();
             Multiplayer.ConnectedToServer += OnConnected;
             Multiplayer.ConnectionFailed += OnLost;
             Multiplayer.ServerDisconnected += OnLost;
@@ -348,12 +350,12 @@ public partial class NetPlay : Node
         Admit(id);
     }
 
-    /// <summary>Sends this player's controls, or none while the game is paused.</summary>
+    /// <summary>Sends this player's controls, or none while the game is paused or the chat box is open.</summary>
     private void SendControls()
     {
         Vector2 stick = Vector2.Zero;
         int held = 0;
-        if (!GetTree().Paused)
+        if (!GetTree().Paused && !Chatting)
         {
             stick = Input.GetVector("world_left", "world_right", "world_up", "world_down");
             for (int i = 0; i < NetInput.Names.Length; i++)
@@ -398,11 +400,13 @@ public partial class NetPlay : Node
     private void OnLeft(long id)
     {
         _waiting.Remove(id);
+        _chatters.Remove(id);
         if (!_slots.Remove(id, out int slot))
             return;
         if (_tickets.Remove(id, out string ticket))
             Host?.Remove(ticket);
         _inputs[slot - 1].Clear();
+        SettleVoice();
         GD.Print($"Online: player {slot} left.");
         // Player 1 drives the mission, so player 2 takes over, from where their hero stands.
         if (slot == 1 && _slots.Count > 0)
@@ -429,6 +433,7 @@ public partial class NetPlay : Node
         Slot = slot;
         _status.Text = $"Online: you are player {slot}" + (Code == null ? "" : $". Join code {Code}");
         GD.Print($"Online: joined as player {slot}.");
+        DeclareChat();
     }
 
     /// <summary>Game: the server is gone or never answered.</summary>

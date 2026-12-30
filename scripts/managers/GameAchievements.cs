@@ -40,6 +40,9 @@ public partial class GameAchievements : Node
 
     private bool _persist = true;
     private IAchievementBackend _backend;
+
+    /// <summary>The Epic connection, or null when there is none; online voice shares it.</summary>
+    public EosBackend Epic => _backend as EosBackend;
     private bool _connected;
     private bool _flushing;
     private bool _dirty;

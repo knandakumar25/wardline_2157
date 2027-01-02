@@ -12,7 +12,7 @@ namespace Wardline;
 public abstract partial class Mission3D : Node3D, ISpeechHost
 {
     protected const float HalfWidth = 6.0f;
-    private static readonly Vector3 CameraOffset = new(0, 19, 15);
+    private static readonly Vector3 CameraOffset = new(0, 12.5f, 9.9f);
     protected static readonly Color Cyan = new(0.25f, 0.95f, 1.0f), Pink = new(1.0f, 0.25f, 0.75f), Gold = new(1.0f, 0.75f, 0.25f);
 
     /// <summary>The player's hero.</summary>
@@ -411,8 +411,12 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
         _shield.MaxValue = Hero.MaxShield;
         _health.Value = Hero.Health;
         _shield.Value = Hero.Shield;
-        _objective.Text = Objective()
-            + (Hero.SpecialReady ? $"\n{T("Special", "Special")}: {StreetHero.SpecialNameOf(Hero.Profile)} ({Binding("street_special")})" : "");
+        _objective.Text = Objective() + Hero.SkillLines(action => Binding(action));
+        Touch.SetButtonVisible("street_skill3", Hero.IsKaito);
+        Touch.SetButtonVisible("street_ultimate", Hero.IsKaito);
+        // The ultimate's button is dim until it is charged.
+        if (Touch.ButtonFor("street_ultimate") is { } ultimate)
+            ultimate.Modulate = new Color(1, 1, 1, Hero.UltimateReady ? 1 : 0.4f);
         Collect();
     }
 
@@ -713,7 +717,7 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
     /// <summary>Pad button names, shown while a controller is the device in use.</summary>
     private string PadHint() => $"{T("Move", "Move")}: L-Stick    {T("Run", "Run")}: {Binding("world_run")}    {T("Attack", "Attack")}: {Binding("street_attack")} / {Binding("world_attack")}    "
         + (AbilityLabel != "Ability" ? T("Parry", "Parry") : T("Ability", "Ability")) + $": {Binding("world_defend")}    "
-        + $"{T("Dodge", "Dodge")}: {Binding("street_dodge")} / {Binding("world_dodge")}    "
+        + $"{T("Jump", "Jump")}: {Binding("world_jump")}    {T("Dodge", "Dodge")}: {Binding("street_dodge")}    "
         + (AbilityLabel == "Ability" ? $"{T("Squad", "Squad")}: {Binding("world_swap")}    " : "")
         + $"{T("Pause", "Pause")}: {Binding("escape")}";
 
@@ -724,9 +728,10 @@ public abstract partial class Mission3D : Node3D, ISpeechHost
     private string KeyHint() => InputPromptService.Instance?.UsingController == true ? PadHint() : AbilityLabel != "Ability"
         ? WildfireText.Format("GRIDLOCK3D_HINT",
             "Move: WASD / left stick    Run: {run}    Attack: {attack} or left click    Parry: {parry}    Dodge: {dodge}    Pause: Esc",
-            ("run", Binding("world_run")), ("attack", Binding("world_attack")), ("parry", Binding("world_defend")), ("dodge", Binding("world_dodge")))
+            ("run", Binding("world_run")), ("attack", Binding("world_attack")), ("parry", Binding("world_defend")), ("dodge", Binding("street_dodge")))
+            + $"    {T("Jump", "Jump")}: {Binding("world_jump")}"
         : $"{T("Move", "Move")}: WASD    {T("Run", "Run")}: {Binding("world_run")}    {T("Attack", "Attack")}: {Binding("world_attack")}    {T("Ability", "Ability")}: {Binding("world_defend")}    "
-            + $"{T("Dodge", "Dodge")}: {Binding("world_dodge")}    {T("Squad", "Squad")}: {Binding("world_swap")}    {T("Pause", "Pause")}: Esc";
+            + $"{T("Jump", "Jump")}: {Binding("world_jump")}    {T("Dodge", "Dodge")}: {Binding("street_dodge")}    {T("Squad", "Squad")}: {Binding("world_swap")}    {T("Pause", "Pause")}: Esc";
 
     /// <summary>Makes room for the on-screen controls, or takes it back.</summary>
     private void OnTouchShown(bool shown)

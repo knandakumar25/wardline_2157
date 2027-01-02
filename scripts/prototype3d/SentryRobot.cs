@@ -51,7 +51,22 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
     }
 
     private int _burst;
-    private float _between;
+    private float _between, _stagger;
+
+    /// <summary>True while a perfect parry or Ancestral Strike holds it still.</summary>
+    public bool Staggered => _stagger > 0;
+
+    /// <summary>Stops the sentry for a while and cancels the shot it was lining up.</summary>
+    public void Stagger(float seconds)
+    {
+        if (!Alive)
+            return;
+        _stagger = Mathf.Max(_stagger, seconds);
+        _windup = 0;
+        _burst = 0;
+        _warning.Visible = false;
+        _animation.Play("emote-no", -1, 1.0f);
+    }
 
     /// <inheritdoc/>
     public bool Alive => Health > 0;
@@ -105,6 +120,12 @@ public partial class SentryRobot : CharacterBody3D, IStrikeable
         _cooldown -= step;
         _contact -= step;
         _hurt -= step;
+        // A staggered sentry neither moves, shoots nor bumps.
+        if (_stagger > 0)
+        {
+            _stagger -= step;
+            return;
+        }
         // A decoy draws the sentry's eye and aim; only the real hero can be bumped.
         StreetHero foe = Hero.Nearest(Position);
         Vector3 to = (foe.Lure ?? foe.Position) - Position;

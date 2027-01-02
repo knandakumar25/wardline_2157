@@ -4,7 +4,8 @@ namespace Wardline;
 
 /// <summary>
 /// A laser barrier or surge plate across part of the street: it hurts while lit, switches on and off on a
-/// cycle (or stays on). A dodge roll or Phase Blink passes through it, except a curtain only Phase Blink can cross.
+/// cycle (or stays on). A dodge roll, a jump or Phase Blink passes
+/// it, except a curtain only Phase Blink can cross.
 /// </summary>
 public partial class StreetHazard : Node3D
 {
@@ -75,7 +76,7 @@ public partial class StreetHazard : Node3D
         foreach (StreetHero hero in Hero.Party)
         {
             Vector3 to = hero.Position - Position;
-            if (hero.Phased || Mathf.Abs(to.X) >= Size.X / 2 + 0.3f || Mathf.Abs(to.Z) >= Size.Y / 2 + 0.3f)
+            if (hero.Phased || (hero.Vaulting && !PhaseOnly) || Mathf.Abs(to.X) >= Size.X / 2 + 0.3f || Mathf.Abs(to.Z) >= Size.Y / 2 + 0.3f)
                 continue;
             if (PhaseOnly)
                 hero.Position = new Vector3(Position.X + (to.X < 0 ? -1 : 1) * (Size.X / 2 + 0.4f), hero.Position.Y, hero.Position.Z);

@@ -30,6 +30,25 @@ public partial class VenueInterior : CanvasLayer
     /// <summary>Where the operative stands, metres from the room's centre.</summary>
     public Vector2 Position { get; private set; }
 
+    private readonly JumpArc _air = new();
+
+    /// <summary>How far off the floor the operative is, in metres.</summary>
+    public float Height => _air.Height;
+
+    /// <summary>Jumps, unless a conversation or save has paused the room.</summary>
+    public void Jump()
+    {
+        if (!Paused)
+            _air.Jump();
+    }
+
+    /// <summary>From the air, slams the floor. Nothing indoors can be hurt by it.</summary>
+    public void GroundPound()
+    {
+        if (!Paused)
+            _air.Pound();
+    }
+
     /// <summary>Builds the viewport, room, scenery, spots and operative.</summary>
     public override void _Ready()
     {
@@ -82,12 +101,15 @@ public partial class VenueInterior : CanvasLayer
     /// <summary>Walks with the movement actions.</summary>
     public override void _Process(double delta)
     {
-        Vector2 direction = Paused ? Vector2.Zero : Input.GetVector("world_left", "world_right", "world_up", "world_down");
+        _air.Tick((float)delta);
+        Vector2 direction = Paused || _air.Rooted ? Vector2.Zero : Input.GetVector("world_left", "world_right", "world_up", "world_down");
         Walk(direction * Speed * (float)delta);
-        if (direction != Vector2.Zero)
-            _hero.Rotation = new Vector3(0, Mathf.Atan2(direction.X, direction.Y), 0);
-        string wanted = direction == Vector2.Zero ? "idle" : "walk";
-        if (_animation.HasAnimation(wanted) && _animation.CurrentAnimation != wanted)
+        float heading = direction != Vector2.Zero ? Mathf.Atan2(direction.X, direction.Y) : _hero.Rotation.Y;
+        _hero.Rotation = new Vector3(_air.Bend(_animation), heading, 0);
+        string wanted = _air.Pounding ? JumpArc.Clip(_animation, "pound-fall", "crouch")
+            : _air.Recovering ? JumpArc.Clip(_animation, "pound-land", "crouch")
+            : _air.Airborne ? "jump" : direction == Vector2.Zero ? "idle" : "walk";
+        if (_animation.HasAnimation(wanted) && _animation.AssignedAnimation != wanted)
             _animation.Play(wanted);
     }
 
@@ -124,9 +146,11 @@ public partial class VenueInterior : CanvasLayer
     /// <summary>Draws the operative and camera at the current position.</summary>
     private void Follow()
     {
-        _hero.Position = new Vector3(Position.X, 0, Position.Y);
-        _camera.Position = _hero.Position + CameraOffset;
-        _camera.LookAt(_hero.Position + Vector3.Up, Vector3.Up);
+        _hero.Position = new Vector3(Position.X, _air.Height, Position.Y);
+        // The camera stays on the floor, so a jump shows as one.
+        Vector3 floor = _hero.Position with { Y = 0 };
+        _camera.Position = floor + CameraOffset;
+        _camera.LookAt(floor + Vector3.Up, Vector3.Up);
     }
 
     /// <summary>The floor, three full walls, low front walls either side of the door, and the door frame.</summary>

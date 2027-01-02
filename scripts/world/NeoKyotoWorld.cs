@@ -215,6 +215,8 @@ public partial class NeoKyotoWorld : Node2D
         AddChild(new WorldPartner { Name = "WorldPartner", World = this, Lead = _player, Encounter = _encounter });
         AddChild(new CoOpJoin { Name = "CoOpJoin" });
         _player.Defeated += OnPlayerDefeated;
+        _player.PoundLanded += () => _encounter.ResolvePound(PositionMetres,
+            OperativeRegistry.GetProfile(OperativeRoster.Current.Active).MeleePrimaryDamage * JumpArc.PoundPower);
         BuildHud();
         GetNode<CanvasLayer>("WorldHUD").AddChild(new WaypointArrow { World = this });
         _view = new WorldView3D { World = this };
@@ -451,6 +453,17 @@ public partial class NeoKyotoWorld : Node2D
         return (quest, resident, interior);
     }
 
+    /// <summary>True when Interact would do something here; follows <see cref="Interact"/>.</summary>
+    private bool CanInteract(WorldPoint p)
+    {
+        var (quest, resident, interior) = ResolveInteractable(p);
+        Entrance entrance = Definition.NearbyEntrance(p);
+        WorldPoint ground = p.WithLayer(0);
+        return quest != null || resident != null || interior != null || (entrance != null && entrance.Mission <= Progress)
+            || VenueAt(p) != null || OperationAt(p) != null || AtSkyport(p)
+            || Definition.Elevators.Any(e => e.Distance(ground) < 8.0) || Definition.NearestStation(p).Position.Distance(ground) < 12.0;
+    }
+
     /// <summary>Names the nearest interactable.</summary>
     private string NearbyHint(WorldPoint p)
     {
@@ -503,11 +516,15 @@ public partial class NeoKyotoWorld : Node2D
         // Indoors only interacting does anything; the way out is the door.
         if (_venue != null)
         {
-            if (input.IsActionPressed("world_interact"))
+            if (input.IsActionPressed("world_interact") && _venue.Nearest() != null)
             {
                 UseSpot();
                 GetViewport().SetInputAsHandled();
             }
+            else if (input.IsActionPressed("world_jump"))
+                _venue.Jump();
+            else if (input.IsActionPressed("world_dodge"))
+                _venue.GroundPound();
             return;
         }
         if (input.IsActionPressed("world_map"))
@@ -659,9 +676,18 @@ public partial class NeoKyotoWorld : Node2D
             }
             return true;
         }
+        // Pad A is also Interact, which wins where there is something to use.
+        if (input.IsActionPressed("world_jump") && !(input.IsActionPressed("world_interact") && CanInteract(PositionMetres)))
+        {
+            _player.ExecuteJump();
+            return true;
+        }
         if (input.IsActionPressed("world_dodge"))
         {
-            _player.ExecuteDodge();
+            if (_player.Air.Airborne)
+                _player.ExecuteGroundPound();
+            else
+                _player.ExecuteDodge();
             return true;
         }
         if (input.IsActionPressed("world_defend"))
@@ -1088,7 +1114,7 @@ public partial class NeoKyotoWorld : Node2D
         combatHelp.CustomMinimumSize = new Vector2(600, 0);
         header.AddChild(combatHelp);
         InputPromptBinding.Track(combatHelp, () => InputGlyphText.SetLabel(combatHelp, HelpLine("  |  ",
-            ("world_attack", "Attack"), ("world_dodge", "Dodge"), ("world_defend", "Guard"))));
+            ("world_attack", "Attack"), ("world_jump", "Jump"), ("world_dodge", "Dodge"), ("world_defend", "Guard"))));
         void ShowHelp(bool touchShown)
         {
             movementHelp.Visible = !touchShown && !_mapOpen;

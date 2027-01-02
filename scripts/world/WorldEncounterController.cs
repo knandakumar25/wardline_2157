@@ -107,6 +107,22 @@ public partial class WorldEncounterController : Node2D
         return hits;
     }
 
+    /// <summary>A ground pound: hits every drone around the spot, whichever way the hero faces.</summary>
+    public int ResolvePound(WorldPoint at, double damage)
+    {
+        int hits = 0;
+        foreach (WorldHostile hostile in _live.ToList())
+        {
+            double dx = hostile.XMetres - at.X, dy = hostile.YMetres - at.Y;
+            if (Math.Sqrt(dx * dx + dy * dy) > JumpArc.PoundRadius)
+                continue;
+            hits++;
+            if (hostile.Hit(damage))
+                Remove(hostile);
+        }
+        return hits;
+    }
+
     /// <summary>Removes all drones and forgets the wave.</summary>
     public void Clear()
     {

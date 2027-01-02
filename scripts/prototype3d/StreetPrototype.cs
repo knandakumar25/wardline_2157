@@ -17,7 +17,7 @@ public partial class StreetPrototype : Node3D
     /// <summary>Road tiles either side of the middle one.</summary>
     private const int HalfLength = 5;
 
-    private static readonly Vector3 CameraOffset = new(0, 19, 15);
+    private static readonly Vector3 CameraOffset = new(0, 12.5f, 9.9f);
 
     /// <summary>The player's hero.</summary>
     public StreetHero Hero { get; private set; }
@@ -54,7 +54,7 @@ public partial class StreetPrototype : Node3D
         {
             Position = new Vector2(16, 1040),
             Text = "3D prototype    Move: WASD / left stick    Run: Shift / press stick    "
-                + "Attack: F, left click / B    Dodge: Space / right shoulder    Quit: Esc",
+                + "Attack: F, left click / B    Jump: Space / A    Dodge: V / right shoulder (in the air: ground pound)    Quit: Esc",
         });
     }
 

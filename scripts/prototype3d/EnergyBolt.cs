@@ -69,7 +69,7 @@ public partial class EnergyBolt : Node3D
         {
             StreetHero foe = null;
             foreach (StreetHero hero in Hero.Party)
-                if (Flat(hero.Position - Position).Length() <= HitRadius && !hero.Defeated && !hero.Dodging)
+                if (Flat(hero.Position - Position).Length() <= HitRadius && !hero.Defeated && !hero.Dodging && (!hero.Vaulting || hero.Parrying))
                 {
                     foe = hero;
                     break;
@@ -82,6 +82,7 @@ public partial class EnergyBolt : Node3D
                 Direction = -Direction;
                 _age = 0;
                 _material.AlbedoColor = _material.Emission = new Color(0.3f, 1.0f, 0.9f);
+                foe.ShotParried();
                 Parried?.Invoke();
                 GameAchievements.Instance?.ParryLanded();
             }

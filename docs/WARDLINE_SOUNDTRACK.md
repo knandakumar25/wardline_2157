@@ -21,15 +21,17 @@ The local renderer was `acestep.cpp` revision `9eb75e8` from the ACE-Step Studio
 
 Wardline uses a score player on the Music bus (`Global`'s `ScorePlayer`, plus each mission's own player). It keeps the menu playhead between related screens and resumes an interrupted mission at the saved position when its arrival scene ends. Cinematic seeks reposition the bed as well as the scene. Pause lowers the playing score by 9 dB. Voiced mission lines lower it by 7 dB, and loading lowers the menu theme by 8 dB. The results bed plays 8 dB lower during the scorecard fanfare, then returns to its normal level. The master volume setting applies to all cues. Gameplay and support target −29 LUFS and the cinematic beds target −36 LUFS. True peaks are limited to −1 dBTP after gain.
 
-The existing asset importer loads the score as stereo Vorbis streams. After replacing score files, run `python tools/assets/music_gain.py` from this checkout with FFmpeg on PATH then run `--import`. Godot imports the files as looping Vorbis streams; the pause, voice and fanfare lowering lives in `scripts/managers/global.gd` (the duck table).
+The existing asset importer loads the score as stereo Vorbis streams. After replacing score files, run `python tools/assets/music_gain.py` from this checkout with FFmpeg on PATH then run `--import`. Godot imports the files as looping Vorbis streams; the pause, voice and fanfare lowering lives in `scripts/managers/Global.cs` (the duck table).
 
 ## Credits and listening
 
-The final scorecard uses the campaign save gate. The credits show documented game, art, voice, soundtrack, and controller-art attributions. Role labels are localized in all 17 locales. The Skip button and the configured cinematic input work with keyboard and controller.
+The final scorecard uses the campaign save gate. The credits show documented game, art, voice, soundtrack, and controller-art attributions. Role labels are in English. The Skip button and the configured cinematic input work with keyboard and controller.
 
 The local [full-track playlist](../.validation/wardline-soundtrack-audition/full-tracks.m3u8) contains all 21 pieces. The [loop-seam playlist](../.validation/wardline-soundtrack-audition/loop-seams.m3u8) contains 20 lossless excerpts across the wrap points. Listening review is pending.
 
 ## Verification
+
+These results are from the earlier engine port and have not been repeated in the current project.
 
 All 21 masters have distinct hashes and decode as 48 kHz stereo Vorbis. Gameplay loops run 100.588–110.625 seconds. Supporting loops run 60.000–63.529 seconds, and the credits cue runs 45 seconds. The highest true peak is −10.4 dBTP. The largest measured difference between the last and first decoded samples is 0.00534 of full scale. The source files total 32.61 MiB. old-engine resolved all 21 indexed streams and reported **16,524,544 bytes (15.76 MiB)** of compressed audio. The two pilots also produced nonzero old-engine output through the persistent score player and listener.
 

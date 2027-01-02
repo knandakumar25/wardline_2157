@@ -119,16 +119,26 @@ public static class InputActionDefaults
         Buttons("world_swap", Key.Tab, new[] { JoyButton.Y });
         Buttons("world_zoom_in", Key.Equal, new[] { JoyButton.RightShoulder });
         Buttons("world_zoom_out", Key.Minus, new[] { JoyButton.LeftShoulder });
-        Buttons("world_bike", Key.V, new[] { JoyButton.X });
+        Buttons("world_bike", Key.B, new[] { JoyButton.X });
         Buttons("world_attack", Key.F, new[] { JoyButton.B });
-        Buttons("world_dodge", Key.Space, new[] { JoyButton.RightShoulder });
+        Buttons("world_dodge", Key.V, new[] { JoyButton.RightShoulder });
+        // Pad A also interacts: the open world jumps only when there is nothing to interact with.
+        Buttons("world_jump", Key.Space, new[] { JoyButton.A });
         Buttons("world_defend", Key.Q, new[] { JoyButton.LeftShoulder });
         // Extra pad buttons for the 3D missions only: the open world already uses X and A.
         Add("street_attack", Button(JoyButton.X));
-        Add("street_dodge", Button(JoyButton.A));
+        Add("street_dodge", Keyboard(Key.V));
+        Add("street_dodge", Button(JoyButton.RightShoulder));
         // The 3D missions' special move.
         Add("street_special", Keyboard(Key.R));
         Add("street_special", Axis(JoyAxis.TriggerRight, 1));
+        // Kaito's kit. X also stays on street_attack, which only the other operatives read.
+        Add("street_heavy", Mouse(MouseButton.Right));
+        Add("street_heavy", Button(JoyButton.X));
+        Add("street_skill3", Keyboard(Key.C));
+        Add("street_skill3", Axis(JoyAxis.TriggerLeft, 1));
+        Add("street_ultimate", Keyboard(Key.G));
+        Add("street_ultimate", Button(JoyButton.RightStick));
 
         Buttons("cinematic_skip", Key.Escape, new[] { JoyButton.Start, JoyButton.A });
         Add("cinematic_skip", Keyboard(Key.Space));

@@ -32,7 +32,7 @@ public sealed record TouchLayout(string Name, string Left, string Right, string 
     /// <summary>The open world. Guard and Run are held.</summary>
     public static TouchLayout World() => new("world", "world_left", "world_right", "world_up", "world_down", new ButtonSpec[]
     {
-        new("world_attack", "Attack"), new("world_dodge", "Dodge"), new("world_defend", "Guard"),
+        new("world_attack", "Attack"), new("world_jump", "Jump"), new("world_dodge", "Dodge"), new("world_defend", "Guard"),
         new("world_interact", "Interact"), new("world_run", "Run"), new("world_bike", "Vehicle"),
         new("world_map", "Map", TouchZone.TopRow), new("world_swap", "Squad", TouchZone.TopRow),
     });
@@ -40,8 +40,11 @@ public sealed record TouchLayout(string Name, string Left, string Right, string 
     /// <summary>The 3D missions. Run is held; Squad is hidden until a second operative joins.</summary>
     public static TouchLayout Street3D(string ability = "Parry") => new("street3d", "world_left", "world_right", "world_up", "world_down", new ButtonSpec[]
     {
-        new("world_attack", "Attack"), new("world_dodge", "Dodge"), new("world_defend", ability), new("street_special", "Special"),
+        new("world_attack", "Attack"), new("world_jump", "Jump"), new("street_dodge", "Dodge"), new("world_defend", ability),
+        new("street_special", "Special"),
         new("world_run", "Run"),
+        // Shown only while Kaito is the active operative.
+        new("street_skill3", "Wave"), new("street_ultimate", "Ultimate"),
         new("escape", "Pause", TouchZone.TopRow), new("world_swap", "Squad", TouchZone.TopRow),
     });
 

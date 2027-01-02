@@ -40,7 +40,7 @@ public class GridlockMissionTests
         _mission.Touch.SetWanted(true);
         await Frames(2);
         Assert.That(_mission.Touch.IsShown, Is.True);
-        foreach (string action in new[] { "world_attack", "world_dodge", "world_defend", "world_run", "escape" })
+        foreach (string action in new[] { "world_attack", "world_jump", "street_dodge", "world_defend", "world_run", "escape" })
             Assert.That(_mission.Touch.ButtonFor(action), Is.Not.Null, action);
         Assert.That(TouchLayout.Street3D().Actions().TrueForAll(a => InputMap.HasAction(a)), Is.True);
     }

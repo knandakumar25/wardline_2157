@@ -181,7 +181,7 @@ public partial class Cutscene3D : SubViewportContainer
         _world.AddChild(node);
         string model = name switch
         {
-            K => "character-male-a", O => "character-female-b", T => "character-male-d", A => "character-female-d",
+            K => CharacterModel.Kaito, O => "character-female-b", T => "character-male-d", A => "character-female-d",
             M => "character-male-e", S => "character-male-f", "CIVILIAN AMARA" => "character-female-c",
             "VOID COMMANDER" => "character-alien", _ => "character-robot",
         };

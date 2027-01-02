@@ -3,8 +3,8 @@ using Godot;
 namespace Wardline;
 
 /// <summary>
-/// The prototype's player: moves on the ground plane, faces where it walks, rolls to dodge and swings a
-/// sword, parries shots and can be hurt. Uses the existing world_* actions, so keyboard and Xbox or
+/// The prototype's player: moves on the ground plane, faces where it walks, rolls to dodge, jumps and
+/// swings a sword, parries shots and can be hurt. Uses the existing world_* actions, so keyboard and Xbox or
 /// PlayStation pads work. Health, shield and ability follow the active operative's profile; a mission can
 /// let the squad swap, sharing one health and shield ratio so swapping never heals.
 /// </summary>
@@ -68,7 +68,10 @@ public partial class StreetHero : CharacterBody3D
     {
         if (operative != Profile.DisplayName)
             Become(operative);
-        Position = position;
+        // A puppet's jump arrives as the height of its position.
+        Position = new Vector3(position.X, 0, position.Z);
+        _air.Show(position.Y);
+        _body.Position = new Vector3(0, position.Y, 0);
         _body.Rotation = turn;
         if (animation.Length > 0 && _animation.CurrentAnimation != animation && _animation.HasAnimation(animation))
             _animation.Play(animation, 0.12f);
@@ -156,6 +159,8 @@ public partial class StreetHero : CharacterBody3D
     private AnimationPlayer _animation;
     private float _dodge, _cooldown, _attack;
     private bool _hit;
+    // Length of the swing under way and how far into it the hit lands; heavy swings differ.
+    private float _swingSeconds, _swingHitAfter;
 
     /// <summary>Loads the character, puts a sword in its right hand and adds its collider.</summary>
     public override void _Ready()
@@ -174,10 +179,13 @@ public partial class StreetHero : CharacterBody3D
         "Aura Phoenicia" => "character-female-d",
         "Mirage Blade" => "character-male-e",
         "Surya Prime" => "character-male-f",
-        _ => "character-male-a",
+        _ => CharacterModel.Kaito,
     };
 
-    /// <summary>The model of the active operative, with a sword in its right hand.</summary>
+    /// <summary>
+    /// The model of the active operative, with its weapon in its hand. Kaito's model has its own blade, so
+    /// nothing is attached to it.
+    /// </summary>
     private void BuildModel()
     {
         foreach (Node child in _body.GetChildren())
@@ -188,7 +196,7 @@ public partial class StreetHero : CharacterBody3D
         _animation = CharacterModel.Add(_body, ModelOf(Profile.DisplayName));
 
         _style = StyleOf(Profile.DisplayName);
-        if (_style.Weapon != null)
+        if (_style.Weapon != null && ModelOf(Profile.DisplayName) != CharacterModel.Kaito)
         {
             var skeleton = (Skeleton3D)_body.FindChildren("*", nameof(Skeleton3D), true, false)[0];
             foreach (string arm in _style.Pair ? new[] { "arm-right", "arm-left" } : new[] { "arm-right" })
@@ -219,16 +227,38 @@ public partial class StreetHero : CharacterBody3D
         _bulwark = Mathf.Max(0, _bulwark - step);
         _sinceHurt += step;
         TickSpecial(step);
+        TickKaito(step);
+        TickAir(step);
         if (Defeated)
             return;
         if (_sinceHurt > RegenDelay)
             Shield = Mathf.Min(MaxShield, Shield + Profile.ShieldRegenRate * step);
         Vector2 stick = Remote != null ? Remote.Stick : Player == 2 ? CoOp.Stick() : Input.GetVector("world_left", "world_right", "world_up", "world_down");
         var wish = new Vector3(stick.X, 0, stick.Y);
+        // Ancestral Strike roots the hero until it lands.
+        if (Striking)
+            return;
 
-        if (Pressed("world_dodge", "street_dodge"))
-            Dodge(wish);
-        if (Pressed("world_attack", "street_attack"))
+        // A ground pound and its landing root the hero.
+        if (_air.Rooted)
+        {
+            Velocity = Vector3.Zero;
+            return;
+        }
+
+        if (Pressed("world_jump"))
+            Jump();
+        if (Pressed("street_dodge"))
+        {
+            if (Airborne)
+                GroundPound();
+            else
+                Dodge(wish);
+        }
+        // Kaito reads pad X as the heavy attack; for the others it stays a second attack button.
+        if (IsKaito)
+            ReadKaito(step);
+        else if (Pressed("world_attack", "street_attack"))
             Attack();
         if (Pressed("world_defend"))
             UseAbility();
@@ -245,12 +275,16 @@ public partial class StreetHero : CharacterBody3D
         else if (_attack > 0)
         {
             _attack = Mathf.Max(0, _attack - step);
-            Velocity = Vector3.Zero;
-            if (!_hit && _attack <= _style.Seconds - _style.HitAfter)
+            // A swing roots the hero on the ground but not in the air.
+            Velocity = Airborne ? wish * WalkSpeed * (Profile.MoveSpeed / 400) : Vector3.Zero;
+            if (!_hit && _attack <= _swingSeconds - _swingHitAfter)
             {
                 _hit = true;
                 Strike();
             }
+            // A press during a swing chains the next hit of the combo.
+            if (_attack <= 0 && _queued)
+                Attack();
         }
         else
         {
@@ -259,10 +293,10 @@ public partial class StreetHero : CharacterBody3D
             if (wish.LengthSquared() > 0.01f)
             {
                 Face(wish);
-                Play(run ? "sprint" : "walk");
+                Play(Airborne ? "jump" : run ? "sprint" : "walk");
             }
             else
-                Play("idle");
+                Play(Airborne ? "jump" : "idle");
         }
         MoveAndSlide();
     }
@@ -278,7 +312,7 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>Rolls toward the held direction, or straight ahead when none is held.</summary>
     public void Dodge(Vector3 wish)
     {
-        if (_cooldown > 0)
+        if (_cooldown > 0 || Airborne)
             return;
         if (wish.LengthSquared() > 0.01f)
             Face(wish);
@@ -286,6 +320,7 @@ public partial class StreetHero : CharacterBody3D
         _dodge = DodgeSeconds;
         _cooldown = DodgeCooldown;
         _attack = 0;
+        _queued = false;
         Play("crouch");
         // The roll is the 3D form of a dash; only Mirage Blade's count.
         GameAchievements.Instance?.Dashed(Profile.DisplayName);
@@ -294,7 +329,7 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>Swaps to the next operative who has joined; false when there is none or the hero cannot.</summary>
     public bool Swap()
     {
-        if (_swapCooldown > 0 || _attack > 0 || _dodge > 0 || Defeated)
+        if (_swapCooldown > 0 || _attack > 0 || _dodge > 0 || Striking || Defeated)
             return false;
         if (Player == 2)
         {
@@ -425,7 +460,7 @@ public partial class StreetHero : CharacterBody3D
     {
         if (_parryCooldown > 0 || Defeated)
             return;
-        _parry = ParrySeconds;
+        _parry = ParryWindow;
         _parryCooldown = ParryCooldown;
         _animation.Stop();
         _animation.Play("holding-right", -1, 2.0f);
@@ -435,11 +470,12 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>Hurts the hero, shield first. A dodge roll avoids everything.</summary>
     public void TakeDamage(float damage)
     {
-        if (Puppet || Defeated || Dodging || Bulwarked)
+        if (Puppet || Defeated || Dodging || Bulwarked || Striking)
             return;
         _sinceHurt = 0;
         GameAchievements.Instance?.PlayerDamaged();
         damage *= 1 - Profile.DamageReduction;
+        AddCharge(damage * ChargePerTaken);
         float absorbed = Mathf.Min(Shield, damage);
         Shield -= absorbed;
         Health = Mathf.Max(0, Health - (damage - absorbed));
@@ -459,31 +495,53 @@ public partial class StreetHero : CharacterBody3D
         Shield = MaxShield;
         _dodge = _attack = _parry = _phase = _bulwark = _abilityCooldown = 0;
         ResetSpecial();
+        ResetKaito();
+        ResetJump();
         _body.Rotation = new Vector3(0, Mathf.Pi / 2, 0);
         _animation.Play("idle");
     }
 
-    /// <summary>Starts a swing, turning toward the nearest target when one is close.</summary>
+    /// <summary>
+    /// Starts a swing. For Kaito it is the next hit of a three-hit combo, and a press during a swing
+    /// is kept for when it ends.
+    /// </summary>
     public void Attack()
     {
-        if (_attack > 0 || _dodge > 0 || Defeated)
+        if (IsKaito && _attack > 0 && !_heavy)
+            _queued = true;
+        if (_attack > 0 || _dodge > 0 || Striking || Defeated)
             return;
-        _attack = _style.Seconds;
+        _combo = _combo < 3 && _sinceSwing <= ComboWindow ? _combo + 1 : 1;
+        _heavy = _queued = false;
+        StartSwing(_style.Seconds, _style.HitAfter, _style.Reach);
+        _animation.Play(_style.Swing, -1, 1.4f);
+    }
+
+    /// <summary>Begins a swing of a given length, turning toward the nearest target when one is close.</summary>
+    private void StartSwing(float seconds, float hitAfter, float reach)
+    {
+        _attack = _swingSeconds = seconds;
+        _swingHitAfter = hitAfter;
+        _sinceSwing = 0;
         _hit = false;
         IStrikeable nearest = null;
         foreach (IStrikeable target in Targets())
-            if (Position.DistanceTo(target.Position) <= _style.Reach + 0.8f
+            if (Position.DistanceTo(target.Position) <= reach + 0.8f
                 && (nearest == null || Position.DistanceTo(target.Position) < Position.DistanceTo(nearest.Position)))
                 nearest = target;
         if (nearest != null)
             Face(nearest.Position - Position);
         _animation.Stop();
-        _animation.Play(_style.Swing, -1, 1.4f);
     }
 
     /// <summary>Damages every target within reach and in front.</summary>
     private void Strike()
     {
+        if (IsKaito)
+        {
+            KaitoStrike();
+            return;
+        }
         foreach (IStrikeable target in Targets())
         {
             Vector3 to = target.Position - Position;
@@ -506,7 +564,8 @@ public partial class StreetHero : CharacterBody3D
     /// <summary>Changes animation without restarting one that is already playing.</summary>
     private void Play(string name)
     {
-        if (_animation.CurrentAnimation != name)
+        // The jump plays once and holds its last pose, rather than starting again near the top.
+        if (_animation.CurrentAnimation != name && !(name == "jump" && _animation.AssignedAnimation == name))
             _animation.Play(name, 0.12f);
     }
 }

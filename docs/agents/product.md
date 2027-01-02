@@ -1,8 +1,12 @@
 # Product
 
-- 2D cyber-action platformer set in Los Angeles in 2157: a 12-mission, 3-act campaign and six operatives unlocked through the story.
-- Finishing Mission 1 opens a top-down open world. In Los Angeles only Little Tokyo and Concrete Wards have playable quests and combat. Ten more places are reached from the Skyport: six cities opened by operatives, and Rio de Janeiro, Reykjavik, Sydney and the Xelthara Mothership once Mission 12 is cleared.
+- 3D cyber-action game set in Los Angeles in 2157: a 12-mission, 3-act campaign and six operatives unlocked through the story. Missions are seen from an angled overhead camera and all six heroes can jump and ground pound there and in the open world (added 2027-01-02). The earlier 2D platformer scenes are still in the repository, but the campaign no longer opens them.
+- Finishing Mission 1 opens an open world, drawn in 3D and seen from above. Los Angeles has playable quests and combat in Little Tokyo and Concrete Wards. Ten more places are reached from the Skyport: six cities opened by operatives, and Rio de Janeiro, Reykjavik, Sydney and the Xelthara Mothership once Mission 12 is cleared. The ten cities have walk-in buildings, cars and motorbikes. Sixteen optional city operations are built.
+- Local co-op for two players on one computer. Online co-op is development only (`infra/online/README.md`).
+- English only (translations were removed on 2026-12-29).
 - Optional Google or Amazon sign-in through EOS on Windows, macOS and Linux (Settings, Account; added 2026-12-23, tried on one Windows computer; a second computer not tried). Saves are local, in `user://saves/local/saves.json` under Godot's user-data folder (`%APPDATA%\Godot\app_userdata\Wardline 2157\` on Windows). Signed-in players' saves are also kept in EOS Player Data Storage (`scripts/managers/CloudSync.cs`, added 2026-12-23; upload and read-back tried on one computer). The account panel can delete the account (added 2026-12-23; the Epic player record is then removed by hand in the developer portal). There is no online leaderboard. Epic Online Services gives achievements and stats through a silent Device ID login, which a signed-in account is linked to (`docs/EOS_PLAN.md`).
 - Release targets (owner, 2026-12-26): itch.io, Windows, macOS, iOS, Linux and Android. Consoles are dropped. Windows includes the Steam and Epic Games Store releases. Release order: itch.io, Steam, Epic Games Store.
-- Art is pixel art made with SpriteCook.
+- Steam and Epic Games Store releases are planned for later, not now (owner, 2026-12-31).
+- Open: what the itch.io page carries. On 2026-12-27 the owner decided that Windows, macOS and Linux builds go out only through Epic and Steam. A browser build is not possible, because Godot 4 cannot export C# games to the web.
+- The 3D game uses Kenney's CC0 models (`assets/3d/kenney/`) and seven CC BY 3.0 animal models (`assets/3d/poly_by_google/`, credited in `THIRD_PARTY_NOTICES.txt`). 2D art is pixel art made with SpriteCook.
 - The game is not signed off. See `docs/OPEN_ITEMS.md`.

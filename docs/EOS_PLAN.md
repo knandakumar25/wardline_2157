@@ -1,6 +1,6 @@
 # Epic Online Services (EOS)
 
-Status (2026-12-25, from the project records): **wired up in GDScript and partly tried against Epic, on one computer only.** No leaderboard, no presence.
+Status (2026-12-31, from the project records): **runs on Epic's EOS C# SDK 1.20.1.3 and partly tried against Epic, on one computer only.** No leaderboard, no presence.
 
 - Worked: Device ID login, stats upload, the `first_blood` unlock and progress read-back (2026-12-21); cloud-save upload and read-back, Google and Amazon sign-in (2026-12-23); email sign-in (2026-12-24).
 - Not tried: the other 12 unlocks, a second computer (including cloud-save download), the conflict choice, a real in-game account deletion, an exported build.
@@ -10,16 +10,16 @@ Status (2026-12-25, from the project records): **wired up in GDScript and partly
 
 | Piece | Where |
 |---|---|
-| EOSG plugin 3.1.0 (3ddelano, MIT, GDExtension) | `addons/epic-online-services-godot/`. Its `bin/` is git-ignored (Epic's SDK may not be redistributed); download the plugin's release again after a fresh clone, or the game's scripts that load it will error. Its C# wrappers were deleted. |
-| Connection: silent Device ID login, unlock, stat ingest | `scripts/managers/eos_backend.gd` |
-| Rules for 13 achievements and 6 stats | `scripts/managers/achievement_rules.gd` |
-| Events, local file, queue | `scripts/managers/achievements.gd` (autoload `GameAchievements`; `user://saves/local/achievements.json`). EOS is not started in headless runs. |
-| Tests | `tests/test_achievements.gd` (fake backend) |
+| Epic's EOS C# SDK, unpacked by `tools/setup_eos_sdk.py` | git-ignored `thirdparty/eos_sdk/` (Epic's SDK may not be redistributed) |
+| Connection: silent Device ID login, unlock, stat ingest | `scripts/managers/EosPlatform.cs`, `EosBackend.cs` |
+| Rules for 13 achievements and 6 stats | `scripts/managers/AchievementRules.cs` |
+| Events, local file, queue | `scripts/managers/GameAchievements.cs` (autoload `GameAchievements`; `user://saves/local/achievements.json`). EOS is not started in headless runs. |
+| Tests | `tests/scenes/AchievementTests.cs` |
 
 ## Owner setup
 
 1. In the Epic Developer Portal create the achievements `first_blood`, `act_1_clear`, `act_2_clear`, `act_3_clear`, `vanguard_x_down`, `all_bosses`, `squad_complete`, `open_world`, `skyport_open`, `far_cities`, `flawless_mission`, `parry_master`, `mirage_blade_dash`, and the stats `missions_cleared`, `bosses_defeated`, `operatives_unlocked`, `cities_unlocked`, `parries_landed`, `total_playtime_seconds`. Every stat must use **SUM** aggregation (the game sends only increases). Use a **Custom** client policy (the owner's is `GamePlayers`) with only these actions on: Achievements `findAchievementDefinitions`, `findAchievementsForLocalUser`, `readAchievementDefinition`, `unlockAchievementForLocalUser`; Stats `findStats`, `readStat`, `findStatsForLocalUser`, `ingestForLocalUser`. Leave every `...ForAnyUser` action and Connect off. The "GameClient w/ Unlock Achievements" preset lacks the stats ingest action (stat uploads failed with `ClientPolicyMissingAction`). Create achievements as "without stat".
-2. Create `eos_config.cfg` in the project root (git-ignored, and packed into Windows and Android exports by their `include_filter`):
+2. Create `eos_config.cfg` in the project root (git-ignored, and packed into exports by their `include_filter`):
 
    ```ini
    [eos]
@@ -30,7 +30,7 @@ Status (2026-12-25, from the project records): **wired up in GDScript and partly
    client_secret="..."
    ```
 
-   Do **not** type these into Project Settings > `eosg/credentials`: `project.godot` is committed to a public repository. The client secret ships inside the exported game, so the client policy above matters: anyone who extracts the secret can only act as a new device, on its own achievements and stats. If the secret leaks, create a new client in the portal and ship the new secret.
+   Do **not** put these in `project.godot`, which is committed to a public repository. The client secret ships inside the exported game, so the client policy above matters: anyone who extracts the secret can only act as a new device, on its own achievements and stats. If the secret leaks, create a new client in the portal and ship the new secret.
 
 Verified against Epic on 2026-12-21: login, stats upload, `first_blood` unlock, read-back of progress, and all 13 achievement ids match the portal. The other 12 unlocks have not been played through.
 3. Run the game in a window and watch the output for `EOS:` and `HAuth` lines.
@@ -39,12 +39,13 @@ Achievement icons (locked and unlocked, 512x512) are in `store/eos_achievements/
 
 ## Notes
 
-- Android: the plugin requires **Use Gradle Build** in the Android export preset and a minimum SDK it states in the export dialog. EOS sends a device identifier to Epic, so declare it in the Play Store data safety form.
+- Android: EOS sends a device identifier to Epic, so declare it in the Play Store data safety form.
 - Android (2026-12-26, C# SDK): `addons/eos_android/` replaces the removed add-on's Android code. Build its library with `python -I tools/build_eos_android_plugin.py`, then export with the Android build template installed. The C# side (`__ANDROID__` in the `.csproj`, `EosPlatform`) compiles for Android; device login only, account sign-in is on desktop systems only (Windows, macOS, Linux; tried on Windows). Not done: any export or device test.
-- Headless tests while the editor is open: the editor locks the plugin's temporary library copy and a second Godot cannot load the plugin. Close the editor first.
 - First blood means the first enemy defeated (Mission 1 has no encounters).
 
-## Google and Amazon sign-in with cloud saves (approved 2026-12-23, proof stage)
+## History: Google and Amazon sign-in with cloud saves (2026-12-23)
+
+The notes below were written when the game code was GDScript. The file names and test commands in them no longer exist.
 
 Optional sign-in; guests stay local. Saves and settings go to EOS Player Data Storage. The website only signs in, shows the account and takes deletion requests. A small Vercel service holds the secrets.
 

@@ -160,11 +160,12 @@ public partial class WorldView3D : CanvasLayer
         }
         _mate.Visible = true;
         _mate.Position = Ground(partner.Position);
-        _mateBody.Rotation = new Vector3(0, -partner.Facing * Mathf.Pi / 4, 0);
+        _mateBody.Rotation = new Vector3(partner.Air.Bend(_mateAnimation), -partner.Facing * Mathf.Pi / 4, 0);
+        _mateBody.Position = Vector3.Up * partner.Air.Height;
         float speed = partner.Velocity.Length();
-        string wanted = partner.Attacking ? "attack-melee-right" : speed < 1 ? "idle"
-            : speed > 6 * ExplorationPlayer.PixelsPerMetre ? "sprint" : "walk";
-        if (_mateAnimation.HasAnimation(wanted) && _mateAnimation.CurrentAnimation != wanted)
+        string wanted = AirClip(partner.Air, _mateAnimation) ?? (partner.Attacking ? "attack-melee-right" : partner.Air.Airborne ? "jump"
+            : speed < 1 ? "idle" : speed > 6 * ExplorationPlayer.PixelsPerMetre ? "sprint" : "walk");
+        if (_mateAnimation.HasAnimation(wanted) && _mateAnimation.AssignedAnimation != wanted)
             _mateAnimation.Play(wanted);
     }
 
@@ -256,16 +257,24 @@ public partial class WorldView3D : CanvasLayer
         {
             // The driver is inside the car; the rider sits on the motorbike.
             model.Visible = !player.IsDriving;
-            model.Position = player.IsRidingBike ? new Vector3(0, 0.35f, -0.25f) : Vector3.Zero;
+            model.Position = player.IsRidingBike ? new Vector3(0, 0.35f, -0.25f) : Vector3.Up * player.Air.Height;
+            model.Rotation = new Vector3(player.Air.Bend(_animation), 0, 0);
         }
         float speed = player.Velocity.Length();
-        string wanted = player.IsAttacking ? "attack-melee-right"
+        string wanted = AirClip(player.Air, _animation) ?? (player.IsAttacking ? "attack-melee-right"
             : player.IsRidingBike ? "drive"
+            : player.Air.Airborne ? "jump"
             : speed < 1 ? "idle"
-            : speed > 6 * ExplorationPlayer.PixelsPerMetre ? "sprint" : "walk";
-        if (_animation.HasAnimation(wanted) && _animation.CurrentAnimation != wanted)
+            : speed > 6 * ExplorationPlayer.PixelsPerMetre ? "sprint" : "walk");
+        // Compared with the assigned animation, so that one played once holds its last pose.
+        if (_animation.HasAnimation(wanted) && _animation.AssignedAnimation != wanted)
             _animation.Play(wanted);
     }
+
+    /// <summary>The animation of a ground pound or its landing, or null when there is neither.</summary>
+    private static string AirClip(JumpArc air, AnimationPlayer animation) =>
+        air.Pounding ? JumpArc.Clip(animation, "pound-fall", "crouch")
+        : air.Recovering ? JumpArc.Clip(animation, "pound-land", "crouch") : null;
 
     /// <summary>Draws the drones the encounter controller holds, with their windup rings and health.</summary>
     private void SyncDrones(ExplorationPlayer player)

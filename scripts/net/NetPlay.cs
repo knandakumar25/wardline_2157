@@ -457,8 +457,8 @@ public partial class NetPlay : Node
             return;
         StreetHero one = _mission.Hero, two = partner ?? _mission.Hero;
         foreach (long id in _slots.Keys.ToArray())
-            RpcId(id, MethodName.ReceiveState, one.Position, one.Turn, one.Animation, one.Profile.DisplayName,
-                partner != null, two.Position, two.Turn, two.Animation, two.Profile.DisplayName);
+            RpcId(id, MethodName.ReceiveState, one.Position + Vector3.Up * one.Height, one.Turn, one.Animation, one.Profile.DisplayName,
+                partner != null, two.Position + Vector3.Up * two.Height, two.Turn, two.Animation, two.Profile.DisplayName);
         Godot.Collections.Array state = _mission.NetState(), changes = _mission.SceneryChanges();
         if (changes.Count > 0)
             foreach (long id in _slots.Keys.ToArray())
@@ -488,7 +488,8 @@ public sealed class NetInput
 {
     /// <summary>The controls a game sends, one bit each, in this order.</summary>
     public static readonly string[] Names =
-        { "world_dodge", "street_dodge", "world_attack", "street_attack", "world_defend", "street_special", "world_swap", "world_run" };
+        { "world_dodge", "street_dodge", "world_attack", "street_attack", "world_defend", "street_special", "world_swap", "world_run",
+          "street_heavy", "street_skill3", "street_ultimate", "world_jump" };
 
     /// <summary>Movement, no longer than 1.</summary>
     public Vector2 Stick;

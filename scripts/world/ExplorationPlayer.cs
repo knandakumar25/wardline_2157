@@ -45,6 +45,30 @@ public partial class ExplorationPlayer : CharacterBody2D
     /// <summary>True during the dodge burst, when damage is ignored.</summary>
     public bool IsDodging => _dodgeTimer > 0.0;
 
+    /// <summary>The jump and ground pound under way.</summary>
+    public JumpArc Air { get; } = new();
+
+    /// <summary>Raised when a ground pound hits the street.</summary>
+    public event Action PoundLanded;
+
+    /// <summary>Leaves the ground; false while mounted, dodging, in the air or just after a pound.</summary>
+    public bool ExecuteJump()
+    {
+        if (IsRidingBike || IsRidingBoat || IsDodging || !Air.Jump())
+            return false;
+        IsDefending = false;
+        return true;
+    }
+
+    /// <summary>From the air, drops and slams the ground; false on the ground or just after a pound.</summary>
+    public bool ExecuteGroundPound()
+    {
+        if (!Air.Pound())
+            return false;
+        IsDefending = false;
+        return true;
+    }
+
     /// <summary>Creates the foot collider, sprites and camera.</summary>
     public override void _Ready()
     {
@@ -143,7 +167,7 @@ public partial class ExplorationPlayer : CharacterBody2D
             _bikeEngine?.Stop();
             return true;
         }
-        if (InInterior || IsRidingBoat || City.Water(metres))
+        if (InInterior || IsRidingBoat || Air.Airborne || City.Water(metres))
             return false;
         IsRidingBike = true;
         Paint = 0;
@@ -172,7 +196,7 @@ public partial class ExplorationPlayer : CharacterBody2D
                 _boatSprite.Visible = false;
             return true;
         }
-        if (InInterior || IsRidingBike || !City.Water(metres))
+        if (InInterior || IsRidingBike || Air.Airborne || !City.Water(metres))
             return false;
         IsRidingBoat = true;
         if (_boatSprite != null)
@@ -183,7 +207,7 @@ public partial class ExplorationPlayer : CharacterBody2D
     /// <summary>A light attack; false while busy or mounted.</summary>
     public bool ExecuteAttack()
     {
-        if (IsAttacking || AttackCooldown > 0.0 || IsRidingBike || IsRidingBoat)
+        if (IsAttacking || AttackCooldown > 0.0 || IsRidingBike || IsRidingBoat || Air.Rooted)
             return false;
         IsAttacking = true;
         AttackCooldown = 0.45;
@@ -206,7 +230,7 @@ public partial class ExplorationPlayer : CharacterBody2D
     /// <summary>Evasive dash; false on cooldown or mounted.</summary>
     public bool ExecuteDodge()
     {
-        if (DodgeCooldown > 0.0 || IsRidingBike || IsRidingBoat)
+        if (DodgeCooldown > 0.0 || IsRidingBike || IsRidingBoat || Air.Airborne || Air.Recovering)
             return false;
         DodgeCooldown = 1.0;
         _dodgeTimer = DodgeSeconds;
@@ -220,7 +244,8 @@ public partial class ExplorationPlayer : CharacterBody2D
     /// <summary>Applies damage after armour (halved while guarding); the shield absorbs first.</summary>
     public void TakeDamage(double rawDamage)
     {
-        if (IsDodging || _defeatRaised)
+        // A jump carries the hero over a drone's ground strike.
+        if (IsDodging || Air.Vaulting || _defeatRaised)
             return;
         double mitigated = rawDamage * (1.0 - OperativeRegistry.GetProfile(_operative).DamageReduction);
         if (IsDefending)
@@ -246,6 +271,7 @@ public partial class ExplorationPlayer : CharacterBody2D
         CurrentHealth = MaxHealth;
         CurrentShield = MaxShield;
         _defeatRaised = false;
+        Air.Reset();
     }
 
     /// <summary>Moves at 4 m/s, 8 sprinting, 20 on the bike, up to 32 in the car or 14 on the boat.</summary>
@@ -261,6 +287,8 @@ public partial class ExplorationPlayer : CharacterBody2D
         }
         if (DodgeCooldown > 0.0)
             DodgeCooldown = Math.Max(0.0, DodgeCooldown - delta);
+        if (Air.Tick((float)delta) && !_defeatRaised)
+            PoundLanded?.Invoke();
         if (ShieldRegenTimer > 0.0)
             ShieldRegenTimer -= delta;
         else if (CurrentShield < MaxShield)
@@ -281,6 +309,9 @@ public partial class ExplorationPlayer : CharacterBody2D
             _carSpeed = direction == Vector2.Zero ? 0f : Mathf.MoveToward(Mathf.Max(_carSpeed, 10f), 32f, 16f * (float)delta);
             speed = IsDriving ? _carSpeed : IsRidingBike ? 20f : IsRidingBoat ? 14f : Input.IsActionPressed("world_run") ? 8f : 4f;
         }
+        // A ground pound and its landing hold the hero still.
+        if (Air.Rooted)
+            direction = Vector2.Zero;
         Velocity = new Vector2(direction.X, direction.Y * GroundAngle) * (speed * PixelsPerMetre);
         MoveAndSlide();
         bool moving = direction.LengthSquared() > 0f;

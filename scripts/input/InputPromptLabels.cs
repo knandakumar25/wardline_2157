@@ -113,9 +113,13 @@ public static class InputPromptLabels
         "world_zoom_out" => "Zoom out",
         "world_run" => "Run",
         "world_bike" => "Vehicle",
-        "world_dodge" => "Dodge",
+        "world_dodge" or "street_dodge" => "Dodge",
+        "world_jump" => "Jump",
         "world_defend" => "Guard",
         "street_special" => "Special",
+        "street_heavy" => "Heavy attack",
+        "street_skill3" => "Blade Wave",
+        "street_ultimate" => "Ultimate",
         _ => action,
     });
 }

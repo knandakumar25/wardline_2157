@@ -29,8 +29,11 @@ public partial class WorldPartner : CharacterBody2D
     /// <summary>True during a swing.</summary>
     public bool Attacking => _swing > 0;
 
+    /// <summary>Player 2's jump and ground pound.</summary>
+    public JumpArc Air { get; } = new();
+
     private WorldPoint _at;
-    private bool _in, _attackWas, _swapWas;
+    private bool _in, _attackWas, _swapWas, _jumpWas, _dodgeWas;
     private double _swing;
 
     /// <summary>Collides with walls only.</summary>
@@ -50,6 +53,7 @@ public partial class WorldPartner : CharacterBody2D
         if (!CoOp.Active)
         {
             _in = Visible = false;
+            Air.Reset();
             return;
         }
         if (!_in)
@@ -59,6 +63,9 @@ public partial class WorldPartner : CharacterBody2D
             Operative = CoOp.NextOperative("", OperativeRoster.Current.Active);
         }
         bool attack = CoOp.Held("world_attack"), swap = CoOp.Held("world_swap");
+        bool jump = CoOp.Held("world_jump"), dodge = CoOp.Held("world_dodge");
+        if (Air.Tick((float)delta))
+            Encounter.ResolvePound(_at, OperativeRegistry.GetProfile(Operative).MeleePrimaryDamage * JumpArc.PoundPower);
         WorldPoint lead = World.PositionMetres;
         Visible = !Lead.IsRidingBike && !Lead.IsRidingBoat;
         if (!Visible || _at.Layer != lead.Layer || _at.Distance(lead) > Tether)
@@ -67,7 +74,12 @@ public partial class WorldPartner : CharacterBody2D
         Position = World.CanvasOf(_at);
         if (Visible && Lead.MovementEnabled)
         {
-            Vector2 stick = CoOp.Stick();
+            if (jump && !_jumpWas)
+                Air.Jump();
+            // Player 2 has no dodge here; in the air the button pounds.
+            if (dodge && !_dodgeWas)
+                Air.Pound();
+            Vector2 stick = Air.Rooted ? Vector2.Zero : CoOp.Stick();
             float speed = CoOp.Held("world_run") ? 8f : 4f;
             Velocity = new Vector2(stick.X, stick.Y * ExplorationPlayer.GroundAngle) * (speed * ExplorationPlayer.PixelsPerMetre);
             MoveAndSlide();
@@ -76,7 +88,7 @@ public partial class WorldPartner : CharacterBody2D
             _at = World.MetresOf(Position);
             if (swap && !_swapWas)
                 Operative = CoOp.NextOperative(Operative, OperativeRoster.Current.Active);
-            if (attack && !_attackWas && _swing <= 0)
+            if (attack && !_attackWas && _swing <= 0 && !Air.Rooted)
             {
                 _swing = 0.45;
                 Encounter.ResolveAttack(_at, Facing, OperativeRegistry.GetProfile(Operative).MeleePrimaryDamage);
@@ -84,6 +96,6 @@ public partial class WorldPartner : CharacterBody2D
         }
         else
             Velocity = Vector2.Zero;
-        (_attackWas, _swapWas) = (attack, swap);
+        (_attackWas, _swapWas, _jumpWas, _dodgeWas) = (attack, swap, jump, dodge);
     }
 }

@@ -5,8 +5,9 @@ using Godot;
 namespace Wardline;
 
 /// <summary>
-/// Each operative's special move: a large attack on a long cooldown, apart from the signature ability that
-/// opens barriers. The cooldown is shared, so changing operative does not give another one.
+/// Each operative's special move: a large attack on a cooldown, apart from the signature ability that
+/// opens barriers. Shogun's Flash has its own short cooldown; the other five share a longer one, so changing
+/// among them does not give another one.
 /// </summary>
 public partial class StreetHero
 {
@@ -21,7 +22,7 @@ public partial class StreetHero
     private Node3D _decoyModel;
 
     /// <summary>True when a special move can be used.</summary>
-    public bool SpecialReady => _specialCooldown <= 0 && !Defeated;
+    public bool SpecialReady => (IsKaito ? _flashCooldown : _specialCooldown) <= 0 && !Defeated;
 
     /// <summary>Where sentries should aim instead of at the hero, while the decoy stands.</summary>
     public Vector3? Lure => _decoy > 0 ? _decoyAt : null;
@@ -36,9 +37,12 @@ public partial class StreetHero
     /// <summary>Uses the active operative's special move, if it is ready.</summary>
     public void UseSpecial()
     {
-        if (!SpecialReady || _dodge > 0)
+        if (!SpecialReady || _dodge > 0 || Striking)
             return;
-        _specialCooldown = SpecialCooldown;
+        if (IsKaito)
+            _flashCooldown = FlashCooldown;
+        else
+            _specialCooldown = SpecialCooldown;
         _animation.Stop();
         _animation.Play(_style.Swing, -1, 1.2f);
         switch (Profile.DisplayName)
@@ -87,7 +91,7 @@ public partial class StreetHero
                 MoveAndCollide(_body.Basis.Z * 7);
                 foreach (IStrikeable target in Targets().ToList())
                     if (target.Position.DistanceTo(Geometry3D.GetClosestPointToSegment(target.Position, from, Position)) <= 1.8f)
-                        target.TakeHit(90);
+                        Hit(target, 90);
                 Ring(Position, 2);
                 break;
         }

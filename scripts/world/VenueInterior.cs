@@ -14,7 +14,7 @@ public partial class VenueInterior : CanvasLayer
     public const float Reach = 2.4f;
 
     private const float Speed = 5.5f, Radius = 0.4f, DoorWidth = 3.2f;
-    private static readonly Vector3 CameraOffset = new(0, 21, 17);
+    private static readonly Vector3 CameraOffset = new(0, 12.5f, 9.9f);
 
     /// <summary>The building shown.</summary>
     public Venue Venue;
@@ -445,7 +445,7 @@ public partial class VenueInterior : CanvasLayer
             Modulate = spot.Kind == SpotKind.Person ? new Color("a0e080") : Venue.Accent,
             OutlineSize = 16,
             FontSize = 56,
-            PixelSize = 0.009f,
+            PixelSize = 0.0055f,
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             NoDepthTest = true,
             Position = at + Vector3.Up * 2.8f,

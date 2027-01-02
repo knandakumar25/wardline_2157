@@ -37,7 +37,7 @@ The game scripts are C# (ported back from GDScript; the GDScript was deleted on 
 
 ## The game in 3D
 
-Everything you play is 3D, using Kenney's CC0 models (`assets/3d/kenney/`). The open world is seen from above, and missions from an angled overhead camera. There is no jumping.
+Everything you play is 3D, using Kenney's CC0 models (`assets/3d/kenney/`). The open world, its buildings and the missions are seen from an angled overhead camera at the same distance. All six operatives can jump and ground pound.
 
 | Part | Where | Notes |
 |---|---|---|

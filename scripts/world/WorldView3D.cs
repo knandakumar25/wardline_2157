@@ -12,7 +12,8 @@ namespace Wardline;
 public partial class WorldView3D : CanvasLayer
 {
     private const float Cell = 8, ChunkHeight = 0.02f;
-    private static readonly Vector3 CameraOffset = new(0, 30, 23);
+    /// <summary>Where the camera sits from the hero: the same as in missions, so the hero is as big here.</summary>
+    private static readonly Vector3 CameraOffset = new(0, 12.5f, 9.9f);
 
     /// <summary>The 2D world being drawn.</summary>
     public NeoKyotoWorld World;
@@ -123,7 +124,7 @@ public partial class WorldView3D : CanvasLayer
         float apart = Mathf.Clamp(between.Length() - 3, 0, 4) / 8;
         _camera.Position = _hero.Position + between + CameraOffset * (1f + apart + 0.9f * eased + _drive * (1f - eased));
         // Looking a little north as well puts the building in the middle of the view.
-        _camera.LookAt(_hero.Position + between + new Vector3(0, 1, -9f * eased), Vector3.Up);
+        _camera.LookAt(_hero.Position + between + new Vector3(0, 1, -4f * eased), Vector3.Up);
         bool day = WorldQuestRules.IsDay(World.WorldTimeMinutes);
         _sun.LightEnergy = day ? 1.3f : 0.45f;
         _sun.LightColor = day ? new Color(1.0f, 0.94f, 0.82f) : new Color(0.65f, 0.7f, 1.0f);
@@ -577,7 +578,7 @@ public partial class WorldView3D : CanvasLayer
             Modulate = colour,
             OutlineSize = 16,
             FontSize = 64,
-            PixelSize = 0.014f,
+            PixelSize = 0.007f,
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             NoDepthTest = true,
             // A tower's name hangs in front of its door, where it stays on screen.
